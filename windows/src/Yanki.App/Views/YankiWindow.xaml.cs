@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using CouchSubs.Core;
 using CouchSubs.Shell;
 using Microsoft.Win32;
@@ -33,6 +34,9 @@ public partial class YankiWindow : Window
         stats = new SessionStats(action => Dispatcher.BeginInvoke(action));
         foreach (var line in DemoStatLines) stats.OnLine(line);
         InitializeComponent();
+        PlaceOnScreen();
+        SizeChanged += (_, _) => FitContent();
+        Closing += (_, _) => WindowPlacement.Save(this);
         controller.PropertyChanged += OnChanged;
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SourceInitialized += (_, _) =>
@@ -71,6 +75,35 @@ public partial class YankiWindow : Window
                 try { await controller.StartAsync(); }
                 catch (Exception error) { StartupGuard.Log("Okuma açılışta başlatılamadı", error); }
             };
+    }
+
+    /// <summary>Tasarımın sığdığı en küçük alan; pencere bundan küçükse içerik orantılı küçülür, taşmaz.</summary>
+    internal const double DesignWidth = 1180, DesignHeight = 760;
+
+    /// <summary>
+    /// Son bırakılan yer ve boyut (ekranlardan biri hâlâ varsa); yoksa ekranın çalışma alanının %88'i, en çok 1440×900,
+    /// ortada. Eskiden 1440×900 sabitti: laptop ekranını (1536×816) baştan kaplıyordu.
+    /// </summary>
+    private void PlaceOnScreen()
+    {
+        if (WindowPlacement.Load() is { } saved)
+        {
+            (Left, Top, Width, Height) = (saved.Left, saved.Top, saved.Width, saved.Height);
+            if (saved.Maximized) WindowState = WindowState.Maximized;
+            return;
+        }
+        var area = SystemParameters.WorkArea;
+        Width = Math.Max(MinWidth, Math.Min(1440, Math.Round(area.Width * 0.88)));
+        Height = Math.Max(MinHeight, Math.Min(900, Math.Round(area.Height * 0.88)));
+        Left = area.Left + (area.Width - Width) / 2;
+        Top = area.Top + (area.Height - Height) / 2;
+    }
+
+    private void FitContent()
+    {
+        var size = Frame.Margin.Left > 0 ? new Size(ActualWidth - 14, ActualHeight - 14) : new Size(ActualWidth, ActualHeight);
+        var scale = Math.Min(1, Math.Min(size.Width / DesignWidth, size.Height / DesignHeight));
+        Frame.LayoutTransform = scale >= 0.999 ? Transform.Identity : new ScaleTransform(scale, scale);
     }
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e)

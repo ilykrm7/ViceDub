@@ -29,7 +29,19 @@ public class SpeakerPrefixTests
     [InlineData("Very Long Name Of Four: words")]
     [InlineData("Bartholomew Montgomeryson: Hi.")]
     [InlineData("ARTHUR:")]
+    [InlineData("DOB: 06/13/1959 ARE REQUIRED TO CALL HOUR HOTLINE")]
     public void FalseMatchesAreLeftAlone(string text) => Assert.Null(SpeakerPrefix.Parse(text));
+
+    // Lucia'nın ceketindeki "DON'T TRIP" yazısı adın önüne yapışıyordu.
+    [Theory]
+    [InlineData("DONTT Linda: Thank you, you're excused.", "Linda")]
+    [InlineData("ONT Vicki: Sure, hop in.", "Vicki")]
+    [InlineData("DONTTRIP Local: Hey!", "Local")]
+    [InlineData("NTTRIP Linda Wade: Hi.", "Linda Wade")]
+    [InlineData("ICE Parole Officer: Sit down.", "ICE Parole Officer")]
+    [InlineData("OLD MAN: Hm.", "OLD MAN")]
+    [InlineData("Staff Member: Hey, come on in.", "Staff Member")]
+    public void SceneryStuckToTheNameIsDropped(string text, string name) => Assert.Equal(name, SpeakerPrefix.Parse(text)?.Name);
 
     [Fact]
     public void PresentAddsOrHidesTheName()

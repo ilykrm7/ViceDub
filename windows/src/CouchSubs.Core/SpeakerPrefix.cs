@@ -28,7 +28,16 @@ public static partial class SpeakerPrefix
         "location", "chapter", "mission", "task", "tutorial", "update", "info", "status", "level", "controls",
         "press", "hold", "tap", "remember", "example", "question", "answer", "result", "results", "time",
         "listen", "look", "wait", "okay", "ok", "well", "so", "yes", "no", "now", "then", "and", "but",
+        // Yankı: kimlik/belge alanları ("DOB: 06/13/1959" ekrandaki kimlik kartı konuşan sanılıp seslendiriliyordu)
+        "dob", "id", "age", "sex", "height", "weight", "eyes", "hair", "address", "date", "case", "plate", "ssn", "dl",
     ];
+
+    /// <summary>Ad başında büyük harfle yazılan ama adın parçası olan kısaltmalar ("ICE Parole Officer", "DJ Pooh").</summary>
+    private static readonly HashSet<string> Acronyms =
+        ["ICE", "FBI", "DEA", "CIA", "ATF", "SWAT", "FIB", "IAA", "NOOSE", "LSPD", "VCPD", "DJ", "MC", "TV", "US", "EMT", "K9"];
+
+    [GeneratedRegex(@"^\d{1,4}[/.\-]\d{1,2}[/.\-]\d{2,4}")]
+    private static partial Regex DateLike();
 
     /// <summary>Baştaki konuşan adı ve cümle; ad yoksa (saat "10:30", adres "https://", oran "16:9", "Note:" gibi başlıklar) null.</summary>
     public static Split? Parse(string text)
@@ -36,13 +45,30 @@ public static partial class SpeakerPrefix
         var trimmed = text.Trim();
         var match = Pattern().Match(trimmed);
         if (!match.Success) return null;
-        var name = match.Groups[1].Value;
+        var name = WithoutScenery(match.Groups[1].Value);
         var body = trimmed[match.Length..].Trim();
         if (name.Length > MaxNameLength) return null;
         if (!name.Contains(' ') && NotNames.Contains(name.ToLowerInvariant())) return null;
-        if (!body.Any(char.IsLetter) || body.StartsWith('/')) return null;
+        if (!body.Any(char.IsLetter) || body.StartsWith('/') || DateLike().IsMatch(body)) return null;
         return new Split(name, body);
     }
+
+    /// <summary>
+    /// Adın önüne yapışan sahne yazısı atılır: Lucia'nın ceketindeki "DON'T TRIP" altyazıyla aynı hizada okununca
+    /// "DONTT Linda:", "ONT Vicki:" gibi sahte konuşanlar çıkıyor, aynı cümle başka sesle yeniden okunuyordu. Baştaki
+    /// BÜYÜK HARF sözcük(ler)den sonra Baş Harfi Büyük bir ad geliyorsa baştakiler ada ait değildir (kısaltmalar hariç).
+    /// </summary>
+    private static string WithoutScenery(string name)
+    {
+        var words = name.Split(' ');
+        if (words.Length < 2 || !IsTitleCase(words[^1])) return name;
+        var kept = words.SkipWhile(word => IsShouted(word) && !Acronyms.Contains(word)).ToArray();
+        return kept.Length is > 0 && kept.Length < words.Length ? string.Join(' ', kept) : name;
+    }
+
+    private static bool IsShouted(string word) => word.Count(char.IsLetter) >= 2 && !word.Any(char.IsLower);
+
+    private static bool IsTitleCase(string word) => word.Length > 1 && char.IsUpper(word[0]) && word.Skip(1).Any(char.IsLower);
 
     /// <summary>
     /// Gösterilecek metin: çeviri <paramref name="source"/>'un baştaki adıyla başlar ("ARTHUR: Gitmeliyiz.");
