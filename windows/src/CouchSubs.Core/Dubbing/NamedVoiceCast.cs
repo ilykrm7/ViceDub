@@ -41,6 +41,8 @@ public interface INamedVoiceCast
     /// <summary>Cinsiyeti kaydeder; karakterin sesi o cinsiyetten değilse uygun ses verilir. Bir şey değiştiyse true.</summary>
     bool SetGender(string name, VoiceGender gender);
     NamedVoice? Find(string name);
+    /// <summary>Karakterin sesini ve bilinen cinsiyetini unutur (bozuk okunmuş sahte ad); bir sonraki satırda yeniden ses seçilir.</summary>
+    bool Forget(string name);
     /// <summary>Motor yanıt vermezse aynı karakterin Pocket TTS'teki yedek sesi (aynı cinsiyet, hep aynı ses).</summary>
     DubbingVoice FallbackFor(string voice);
     INamedVoiceCast CopyCast();
@@ -102,6 +104,13 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
     public VoiceGender GenderOf(string name) => Genders.TryGetValue(Key(name), out var known) ? known : NameGender.Likely(name);
 
     public bool KnowsGender(string name) => Genders.ContainsKey(Key(name));
+
+    public bool Forget(string name)
+    {
+        var key = Key(name);
+        var removed = Assignments.Remove(key);
+        return Genders.Remove(key) || removed;
+    }
 
     public bool SetGender(string name, VoiceGender gender)
     {

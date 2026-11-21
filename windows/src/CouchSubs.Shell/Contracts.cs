@@ -667,6 +667,9 @@ public interface IAppServices
     PackUpdater? PackUpdates => null;
     /// <summary>Altyazı geçmişinin dosyası (%LOCALAPPDATA%\CouchSubs\history.json); testlerde null (diske yazılmaz).</summary>
     string? HistoryFile => null;
+
+    /// <summary>Yankı: kullanıcının düzelttiği çeviriler (duzeltmeler.json); testlerde null.</summary>
+    string? CorrectionsFile => null;
 }
 
 /// <param name="Launched">false ise TV uygulaması açılamadı; büyük olasılıkla TV'de kurulu değil.</param>

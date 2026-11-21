@@ -1,0 +1,92 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<UserControl x:Class="Yanki.App.Views.HistoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="24,16,24,14">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Border Width="270" Height="36" CornerRadius="9" Background="{StaticResource YBg2}" BorderBrush="{StaticResource YLine}" BorderThickness="1" Margin="0,0,10,0">
+          <Grid>
+            <TextBlock x:Name="SearchHint" Text="Cümle ya da karakter ara" Style="{StaticResource YSmall}" VerticalAlignment="Center" Margin="12,0" IsHitTestVisible="False"/>
+            <TextBox x:Name="Search" Style="{StaticResource YTextBox}" Background="Transparent" BorderBrush="Transparent" FontSize="13"
+                     VerticalContentAlignment="Center" Padding="10,9,10,0" TextChanged="OnSearch"/>
+          </Grid>
+        </Border>
+        <Button Content="Panoya kopyala" Style="{StaticResource YGhostButton}" Click="OnCopy"/>
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Text="Geçmiş" Style="{StaticResource YPageTitle}"/>
+        <TextBlock x:Name="Summary" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" FontSize="13" Margin="0,2,0,0"/>
+      </StackPanel>
+    </DockPanel>
+
+    <WrapPanel x:Name="Filters" Grid.Row="1" Margin="0,14,0,0"/>
+
+    <Grid Grid.Row="2" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="14"/>
+        <ColumnDefinition Width="384"/>
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource YPanel}">
+        <Grid>
+          <ScrollViewer x:Name="ListScroll" Style="{StaticResource YScroll}">
+            <StackPanel x:Name="Rows" Margin="0,0,0,8"/>
+          </ScrollViewer>
+          <TextBlock x:Name="Empty" Text="Henüz replik yok. Oyunda konuşma başlayınca burada görünür." Style="{StaticResource YSmall}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+        </Grid>
+      </Border>
+
+      <!-- Seçili replik -->
+      <Border Grid.Column="2" Style="{StaticResource YPanel}">
+        <Grid>
+          <TextBlock x:Name="NoSelection" Text="Ayrıntı ve düzeltme için soldan bir replik seç." Style="{StaticResource YSmall}" TextAlignment="Center" Margin="30" VerticalAlignment="Center"/>
+          <DockPanel x:Name="Detail" Visibility="Collapsed">
+            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource YLine}" BorderThickness="0,1,0,0" Padding="16,14">
+              <StackPanel>
+                <TextBlock Text="Çeviriyi düzelt" Style="{StaticResource YRowTitle}"/>
+                <TextBlock Text="Kaydedince bu cümle oyunda bir daha hep böyle çevrilir ve seslendirilir." Style="{StaticResource YRowHint}" Margin="0,2,0,8"/>
+                <TextBox x:Name="EditBox" Style="{StaticResource YTextBox}" AcceptsReturn="False" TextWrapping="Wrap" MinHeight="40" KeyDown="OnEditKey"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <Button Content="Kaydet" Style="{StaticResource YPrimaryButton}" Click="OnSaveCorrection"/>
+                  <Button x:Name="RemoveCorrection" Content="Düzeltmeyi kaldır" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnRemoveCorrection"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <ScrollViewer Style="{StaticResource YScroll}">
+              <StackPanel Margin="16,14,16,10">
+                <DockPanel>
+                  <TextBlock x:Name="DetailTime" DockPanel.Dock="Right" Style="{StaticResource YMonoText}"/>
+                  <TextBlock Text="SEÇİLİ REPLİK" Style="{StaticResource YCap}"/>
+                </DockPanel>
+                <TextBlock x:Name="DetailTurkish" Style="{StaticResource YBody}" FontSize="20" FontWeight="SemiBold" LineHeight="26" Margin="0,8,0,0"/>
+                <TextBlock x:Name="DetailEnglish" Style="{StaticResource YBody}" FontSize="13" Foreground="{StaticResource YMuted}" Margin="0,8,0,0"/>
+                <Border x:Name="OriginalBox" Margin="0,12,0,0" CornerRadius="9" BorderBrush="{StaticResource YLine2}" BorderThickness="1" Background="{StaticResource YBg2}" Padding="11,9" Visibility="Collapsed">
+                  <StackPanel>
+                    <TextBlock Text="Motorun ilk çevirisi (düzeltmenden önce)" Style="{StaticResource YRowHint}" FontSize="11"/>
+                    <TextBlock x:Name="OriginalText" Style="{StaticResource YBody}" FontSize="12.5" Foreground="{StaticResource YMuted}" Margin="0,3,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Grid Margin="0,16,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                  <TextBlock Text="Konuşan" Style="{StaticResource YRowHint}" Foreground="{StaticResource YMuted}"/>
+                  <TextBlock x:Name="DetailSpeaker" Grid.Column="1" Style="{StaticResource YMonoText}" Foreground="{StaticResource YText}"/>
+                  <TextBlock Grid.Row="1" Text="Çeviri kaynağı" Style="{StaticResource YRowHint}" Foreground="{StaticResource YMuted}" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="DetailOrigin" Grid.Row="1" Grid.Column="1" Style="{StaticResource YMonoText}" Foreground="{StaticResource YText}" Margin="0,6,0,0"/>
+                  <TextBlock Grid.Row="2" Text="Ses üretimi" Style="{StaticResource YRowHint}" Foreground="{StaticResource YMuted}" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="DetailVoice" Grid.Row="2" Grid.Column="1" Style="{StaticResource YMonoText}" Foreground="{StaticResource YText}" Margin="0,6,0,0"/>
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

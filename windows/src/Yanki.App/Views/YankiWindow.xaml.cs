@@ -181,19 +181,23 @@ public partial class YankiWindow : Window
     private void KeepPage()
     {
         if (Host.Content is PhonePage) RailPhone.IsChecked = true;
+        else if (Host.Content is SettingsPage) RailSettings.IsChecked = true;
+        else if (Host.Content is SubtitlePage) RailAppearance.IsChecked = true;
+        else if (Host.Content is HistoryPage) RailHistory.IsChecked = true;
+        else if (Host.Content is CastPage) RailCast.IsChecked = true;
         else RailLive.IsChecked = true;
     }
 
     private void OnRailCast(object sender, RoutedEventArgs e)
     {
-        KeepPage();
-        SettingsWindow.Open(this, controller);
+        TitleText.Text = "Yankı — Kadro";
+        Host.Content = new CastPage(controller);
     }
 
     private void OnRailAppearance(object sender, RoutedEventArgs e)
     {
-        KeepPage();
-        SettingsWindow.Open(this, controller, SettingsSection.Appearance);
+        TitleText.Text = "Yankı — Altyazı görünümü";
+        Host.Content = new SubtitlePage(controller);
     }
 
     private void OnRailArea(object sender, RoutedEventArgs e)
@@ -204,14 +208,21 @@ public partial class YankiWindow : Window
 
     private void OnRailHistory(object sender, RoutedEventArgs e)
     {
-        KeepPage();
-        HistoryWindow.Open(this, controller);
+        TitleText.Text = "Yankı — Geçmiş";
+        Host.Content = new HistoryPage(controller, stats);
     }
 
     private void OnRailSettings(object sender, RoutedEventArgs e)
     {
-        KeepPage();
-        SettingsWindow.Open(this, controller);
+        TitleText.Text = "Yankı — Ayarlar";
+        Host.Content = new SettingsPage(controller, stats, () => RailCast.IsChecked = true);
+    }
+
+    /// <summary>Raydaki bir sayfayı açar ("ayarlar", "altyazi", "gecmis", "kadro"); ekran görüntüsü aracı da kullanır.</summary>
+    internal void Open(string page)
+    {
+        var rail = page switch { "ayarlar" => RailSettings, "altyazi" => RailAppearance, "gecmis" => RailHistory, "kadro" => RailCast, _ => RailLive };
+        rail.IsChecked = true;
     }
 
     private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

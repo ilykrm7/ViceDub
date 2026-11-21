@@ -8,6 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme/Styles.xaml" />
                 <ResourceDictionary Source="Theme/Yanki.xaml" />
+                <ResourceDictionary Source="Theme/YankiControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

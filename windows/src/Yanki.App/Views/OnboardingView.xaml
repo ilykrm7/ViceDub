@@ -13,14 +13,14 @@
 
         <!-- Sol: logo, "Kurulum", adımlar, sayaç ve ilerleme -->
         <c:Card Width="{DynamicResource size.sidebarWidth}" Padding="12,16" Margin="0,0,12,0">
+            <Grid>
+            <!-- Yankı: altta gün batımı, üstte neon logo -->
+            <c:SunsetScene VerticalAlignment="Bottom" Height="190" Opacity="0.45" Margin="-12,0,-12,-16"/>
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,0,12,16">
-                    <Grid Width="32" Height="32">
-                        <Image Source="/Assets/logo.png" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <!-- Koyu temada logonun kenarı zeminden ayrılsın. -->
-                        <Border BorderBrush="{DynamicResource borderBrush}" BorderThickness="1" CornerRadius="7.2" />
-                    </Grid>
-                    <TextBlock Text="{t:T 'Setup'}" Style="{StaticResource TitleText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <StackPanel DockPanel.Dock="Top" Margin="4,0,4,14">
+                    <Image Source="/Assets/yanki-logo.png" Height="92" HorizontalAlignment="Left" Margin="-34,-18,0,-8" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="GTA 6'yı Türkçe altyazı ve Türkçe dublajla oyna." Style="{StaticResource YBody}" FontSize="13" Foreground="{StaticResource YMuted}" Margin="8,0,8,0" />
+                    <TextBlock Text="KURULUM" Style="{StaticResource YCap}" Margin="8,14,8,0" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom" Margin="12,16,12,0">
                     <Button Content="{t:T 'Reset setup'}" Style="{StaticResource SecondaryButton}" Margin="0,0,0,14"
@@ -32,6 +32,7 @@
                     <StackPanel x:Name="StepList" />
                 </ScrollViewer>
             </DockPanel>
+            </Grid>
         </c:Card>
 
         <!-- Sağ: adım ve alttaki düğmeler -->

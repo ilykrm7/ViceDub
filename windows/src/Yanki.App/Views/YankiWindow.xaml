@@ -45,14 +45,14 @@
       <!-- Sol ray -->
       <Border Grid.Column="0" Background="{StaticResource YBg1}" BorderBrush="{StaticResource YLine}" BorderThickness="0,0,1,0">
         <DockPanel Margin="0,14,0,14">
-          <RadioButton x:Name="RailSettings" DockPanel.Dock="Bottom" Style="{StaticResource YRailButton}" ToolTip="Ayarlar" Click="OnRailSettings">
+          <RadioButton x:Name="RailSettings" DockPanel.Dock="Bottom" Style="{StaticResource YRailButton}" ToolTip="Ayarlar" Checked="OnRailSettings">
             <c:LineIcon Data="{StaticResource IconSettings}"/>
           </RadioButton>
           <StackPanel HorizontalAlignment="Center">
             <RadioButton x:Name="RailLive" Style="{StaticResource YRailButton}" ToolTip="Canlı" IsChecked="True" Checked="OnRailLive">
               <c:LineIcon Data="{StaticResource IconLive}"/>
             </RadioButton>
-            <RadioButton x:Name="RailCast" Style="{StaticResource YRailButton}" ToolTip="Kadro: karakter sesleri" Click="OnRailCast">
+            <RadioButton x:Name="RailCast" Style="{StaticResource YRailButton}" ToolTip="Kadro: karakter sesleri" Checked="OnRailCast">
               <c:LineIcon Data="{StaticResource IconCast}"/>
             </RadioButton>
             <RadioButton x:Name="RailPhone" Style="{StaticResource YRailButton}" ToolTip="Oyundaki telefon" Checked="OnRailPhone">
@@ -61,13 +61,13 @@
                 <Ellipse Width="7" Height="7" Fill="{StaticResource YTeal}" Stroke="{StaticResource YBg1}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-5,0"/>
               </Grid>
             </RadioButton>
-            <RadioButton Style="{StaticResource YRailButton}" ToolTip="Altyazı görünümü" Click="OnRailAppearance">
+            <RadioButton x:Name="RailAppearance" Style="{StaticResource YRailButton}" ToolTip="Altyazı görünümü" Checked="OnRailAppearance">
               <c:LineIcon Data="{StaticResource IconCaptions}"/>
             </RadioButton>
             <RadioButton Style="{StaticResource YRailButton}" ToolTip="Okuma alanı" Click="OnRailArea">
               <c:LineIcon Data="{StaticResource IconArea}"/>
             </RadioButton>
-            <RadioButton Style="{StaticResource YRailButton}" ToolTip="Geçmiş" Click="OnRailHistory">
+            <RadioButton x:Name="RailHistory" Style="{StaticResource YRailButton}" ToolTip="Geçmiş" Checked="OnRailHistory">
               <c:LineIcon Data="{StaticResource IconHistory}"/>
             </RadioButton>
           </StackPanel>

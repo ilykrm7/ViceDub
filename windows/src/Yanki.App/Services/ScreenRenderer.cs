@@ -62,6 +62,7 @@ public static class ScreenRenderer
     public static void RunYanki(Application app, string folder)
     {
         Directory.CreateDirectory(folder);
+        Theme.ThemeManager.Apply(app.Resources, forceDark: true);
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         app.DispatcherUnhandledException += (_, e) =>
         {
@@ -86,7 +87,27 @@ public static class ScreenRenderer
             FrameSource = FrameSource.RemotePlayWindow,
             Dubbing = new DubbingSettings { Enabled = true, Engine = DubbingEngine.Local, Output = DubbingOutput.Computer, LocalCast = cast },
         };
-        var controller = new AppController(new DemoServices(), new DemoStore(true), new DemoSettings(settings), new DemoSleep(), Localizer.Current, action => action());
+        // Geçmiş sayfası için bugünkü oyundan örnek replikler (yeniden eskiye).
+        var historyFile = Path.Combine(folder, "demo-history.json");
+        var demoLines = new (string Source, string Translation, int Seconds)[]
+        {
+            ("Linda: then let me remind you, I do not rent rooms to junkies.", "Linda: O zaman hatırlatayım, keşlere oda vermem.", 0),
+            ("Linda: There's an Eager Beaver in Port Gellhorn.", "Linda: Port Gellhorn'da bir Eager Beaver var.", 5),
+            ("Lucia: Listen, do you know where I can get some painkillers?", "Lucia: Baksana, nereden ağrı kesici bulabilirim, biliyor musun?", 10),
+            ("Ask around the motel about painkillers for Jason", "Motelde Jason için ağrı kesici sor", 28),
+            ("Lucia: I'll ask around.", "Lucia: Etrafa sorarım.", 41),
+            ("Jason: You find 'em, I'll take 'em, baby.", "Jason: Sen onları bul, ben alırım, bebeğim.", 44),
+            ("Lucia: I gotta get you some painkillers. Real ones.", "Lucia: Sana ağrı kesici almam lazım. Gerçek olanlar.", 65),
+            ("Jason: Hey...", "Jason: Hey...", 72),
+        };
+        var start = DateTime.UtcNow.AddMinutes(-3);
+        File.WriteAllText(historyFile, System.Text.Json.JsonSerializer.Serialize(new
+        {
+            version = 1,
+            entries = demoLines.Select((l, i) => new { id = 100 - i, date = start.AddSeconds(-l.Seconds).ToString("yyyy-MM-ddTHH:mm:ssZ"), source = l.Source, translation = l.Translation, origin = "engine" }),
+        }));
+        var controller = new AppController(new DemoServices { HistoryFile = historyFile }, new DemoStore(true), new DemoSettings(settings), new DemoSleep(), Localizer.Current, action => action());
+        controller.Corrections.Set("You find 'em, I'll take 'em, baby.", "Sen bul, ben yutarım bebeğim.");
         foreach (var line in new[]
         {
             "Dublaj: ses hazır 948 ms (lucia) \"Alo?\"", "Dublaj: ses hazır 1705 ms (jason) \"Şey, selam.\"",
@@ -98,6 +119,14 @@ public static class ScreenRenderer
         })
             YankiWindow.DemoStatLines.Add(line);
         Save(() => Detach(new YankiWindow(controller)), 1440, 900, Path.Combine(folder, "yanki-canli.png"));
+        foreach (var (page, file) in new[] { ("ayarlar", "yanki-ayarlar.png"), ("altyazi", "yanki-altyazi.png"), ("gecmis", "yanki-gecmis.png"), ("kadro", "yanki-kadro.png") })
+            Save(() =>
+            {
+                var window = new YankiWindow(controller);
+                window.Open(page);
+                return Detach(window);
+            }, 1440, 900, Path.Combine(folder, file));
+        Save(() => Detach(new YankiWindow(Demo(OnboardingStep.SecondAccount))), 1440, 900, Path.Combine(folder, "yanki-kurulum.png"));
         app.Shutdown();
     }
 
@@ -187,6 +216,7 @@ public static class ScreenRenderer
     private sealed class DemoServices : IAppServices
     {
         public IDubbingModel? GoogleDubbing { get; init; }
+        public string? HistoryFile { get; init; }
         public ITranslationModel Translation { get; } = new DemoTranslation();
         public Task<IReadOnlyList<ConsoleInfo>> DiscoverConsolesAsync() => Task.FromResult<IReadOnlyList<ConsoleInfo>>([new("192.168.1.20", "PS5-123", true)]);
         public Task<byte[]> AccountIdFromRedirectAsync(Uri redirect) => Task.FromResult(new byte[8]);

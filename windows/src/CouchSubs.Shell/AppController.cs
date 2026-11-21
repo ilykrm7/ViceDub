@@ -157,6 +157,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         services.Translation.EngineFailure += OnEngineFailure;
         services.Translation.GpuFallback += OnGpuFallback;
         history = services.HistoryFile is { } file ? SubtitleHistory.Load(file) : new SubtitleHistory();
+        corrections = new UserCorrections(services.CorrectionsFile);
     }
 
     /// <summary>
@@ -364,6 +365,19 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     public bool GpuFallbackWarning { get => gpuFallbackWarning; private set => Set(ref gpuFallbackWarning, value); }
     /// <summary>Çevrimiçi çeviri (DeepL ya da yapay zekâ) şu an çeviremiyor; o satırlar cihaz üstü modelle çevriliyor.</summary>
     public OnlineKeyState? OnlineIssue { get => onlineIssue; private set => Set(ref onlineIssue, value); }
+
+    private readonly UserCorrections corrections;
+
+    /// <summary>Yankı: Geçmiş'te düzeltilen çeviriler; okuma hattı önce bunlara bakar.</summary>
+    public UserCorrections Corrections => corrections;
+
+    /// <summary>Bir cümlenin Türkçesini düzeltir (konuşan adı olmadan); boş çeviri düzeltmeyi kaldırır.</summary>
+    public void SaveCorrection(string source, string translation)
+    {
+        corrections.Set(source, translation);
+        SubtitleLog.Write($"düzeltme kaydedildi: \"{source}\" → \"{translation}\"");
+        Changed(nameof(Corrections));
+    }
     /// <summary>Bilgisayarda yazı tanıma dili yok; ayarlardan eklenmesi gerekir.</summary>
     public bool OcrMissing { get => ocrMissing; private set => Set(ref ocrMissing, value); }
     /// <summary>Canlı altyazı çevirisi duraklatıldı (Num 0); ek bölge ve serbest alan çevirileri çalışmaya devam eder.</summary>
@@ -1968,7 +1982,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if (reader is null) return;
         var scheduler = new ReadScheduler(maxReuse: settings.FastSubtitleDetection
             ? ReadScheduler.FastMaxReuse : ReadScheduler.DefaultMaxReuse);
-        var built = new SubtitlePipeline(reader, MakeTranslator(), server, scheduler)
+        var built = new SubtitlePipeline(reader, new CorrectedTranslator(MakeTranslator(), corrections), server, scheduler)
         {
             ShowSpeakerNames = settings.ShowSpeakerNames,
             SkipsTurkish = settings.TargetLanguage == "tr",
@@ -2679,6 +2693,12 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if (name.Length == 0) return;
         UpdateNamedCast(cast => cast.VoiceFor(new SpokenLine("", "", name), out _));
     }
+
+    /// <summary>Kadro: karakterin cinsiyetini kullanıcı belirler (kalıcı); sesi o cinsiyetten değilse uygun ses verilir.</summary>
+    public void SetNamedGender(string name, VoiceGender gender) => UpdateNamedCast(cast => cast.SetGender(name, gender));
+
+    /// <summary>Kadro: sahte ya da yanlış okunmuş karakteri listeden siler.</summary>
+    public void ForgetNamedCharacter(string name) => UpdateNamedCast(cast => cast.Forget(name));
 
     public void SetNamedRoles(string? narrator = null, string? partner = null) => UpdateNamedCast(cast =>
     {
