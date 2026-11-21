@@ -114,6 +114,21 @@ public class NameGenderLikelyTests
     }
 
     [Fact]
+    public void MisreadNamesKeepTheCharactersVoice()
+    {
+        var cast = new OmniCast();
+        cast.Assign("erkek-sert", "Méndez");
+        cast.Assign("erkek-genc", "Galecki");
+        Assert.Equal("erkek-sert", cast.VoiceFor(new SpokenLine("", "", "MNDEZ"), out _));
+        Assert.Equal("erkek-sert", cast.VoiceFor(new SpokenLine("", "", "MENDEZ"), out _));
+        Assert.Equal("erkek-genc", cast.VoiceFor(new SpokenLine("", "", "GALÈCKI"), out _));
+        // Ana karakterin ayrılmış sesi tek harf farkla başkasına geçmez.
+        Assert.NotEqual("jason", cast.VoiceFor(new SpokenLine("", "", "Mason"), out _));
+        // Bambaşka ad yeni ses alır.
+        Assert.NotEqual("erkek-sert", cast.VoiceFor(new SpokenLine("", "", "Castro"), out _));
+    }
+
+    [Fact]
     public void WrongGenderVoicesFromTheOldRuleAreFixedButGroupsAndLeadsStay()
     {
         var cast = new OmniCast();

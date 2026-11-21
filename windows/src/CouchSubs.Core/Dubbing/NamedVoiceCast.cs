@@ -71,6 +71,13 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
             _lastWasPartner = false;
             var key = Key(speaker);
             if (Assignments.TryGetValue(key, out var known) && Find(known) is not null) return known;
+            // OCR adı bozuk okuduysa ("MNDEZ", "GALÈCKI") yeni karakter açılmaz; bilinen karakterin sesi kullanılır.
+            if (SameCharacter(key) is { } alias && Find(Assignments[alias]) is not null)
+            {
+                Assignments[key] = Assignments[alias];
+                assigned = true;
+                return Assignments[key];
+            }
             var voice = Pick(NameGender.Likely(speaker));
             Assignments[key] = voice;
             assigned = true;
@@ -81,6 +88,49 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
     }
 
     public void Assign(string voice, string name) => Assignments[Key(name)] = voice;
+
+    /// <summary>
+    /// Yeni görünen adın, bilinen bir karakterin OCR'la bozulmuş hâli olup olmadığı: aksanlar atılınca aynıysa ya da
+    /// (en az 4 harfli adlarda) tek harf farkı varsa o karakterin anahtarı. Ana karakterlerin ayrılmış sesleri yalnız
+    /// aksan farkında geçer ("MASON" Jason'ın sesini almasın).
+    /// </summary>
+    internal string? SameCharacter(string key)
+    {
+        var plain = Plain(key);
+        string? close = null;
+        foreach (var (known, voice) in Assignments)
+        {
+            var other = Plain(known);
+            if (other == plain) return known;
+            // Rakamla ayrılan adlar ("Polis 1", "Polis 2") ayrı kişilerdir.
+            if (close is null && plain.Length >= 4 && other.Length >= 4 && !plain.Any(char.IsDigit) && !other.Any(char.IsDigit)
+                && !MainCharacterKeys.Contains(known) && Find(voice) is { Reserved: false }
+                && Distance(plain, other) <= 1)
+                close = known;
+        }
+        return close;
+    }
+
+    private static string Plain(string key) =>
+        string.Concat(key.Normalize(System.Text.NormalizationForm.FormD)
+            .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark && char.IsLetterOrDigit(c)))
+            .ToUpperInvariant();
+
+    /// <summary>Levenshtein uzaklığı (en çok 2'ye kadar doğru; daha fazlası 2 sayılır).</summary>
+    private static int Distance(string a, string b)
+    {
+        if (Math.Abs(a.Length - b.Length) > 1) return 2;
+        var previous = Enumerable.Range(0, b.Length + 1).ToArray();
+        for (var i = 1; i <= a.Length; i++)
+        {
+            var current = new int[b.Length + 1];
+            current[0] = i;
+            for (var j = 1; j <= b.Length; j++)
+                current[j] = Math.Min(Math.Min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+            previous = current;
+        }
+        return Math.Min(2, previous[b.Length]);
+    }
 
     /// <summary>
     /// Eski kuralla (cinsiyet bilinmeyince herhangi bir ses) verilmiş, adına uymayan sesleri düzeltir: adı kesin
