@@ -137,6 +137,10 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         };
         // Uygulama oturum sürerken kapandıysa oyunun profili açık kalmış olabilir: açılışta genel alanlar geri gelir.
         if (settings.ActiveAreaProfile is not null || settings.GeneralAreas is not null) settings = settings.WithGeneralAreas();
+        // Yankı: cinsiyet bilinmeyince rastgele verilmiş, adına uymayan yan karakter sesleri bir kez düzeltilir
+        // (polis "Méndez" kadın sesiyle konuşuyordu).
+        var localCast = settings.Dubbing.LocalCast.Copy();
+        if (localCast.FixGenders()) settings = settings with { Dubbing = settings.Dubbing with { LocalCast = localCast } };
         services.Translation.SelectCpuThreads(settings.CpuTranslationThreads);
         services.Translation.SelectDevice(settings.TranslationDevice);
         // Listede olmayan model varsayılana döndüyse ayar hemen kaydedilir.

@@ -71,7 +71,7 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
             _lastWasPartner = false;
             var key = Key(speaker);
             if (Assignments.TryGetValue(key, out var known) && Find(known) is not null) return known;
-            var voice = Pick(NameGender.Guess(speaker));
+            var voice = Pick(NameGender.Likely(speaker));
             Assignments[key] = voice;
             assigned = true;
             return voice;
@@ -81,6 +81,27 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
     }
 
     public void Assign(string voice, string name) => Assignments[Key(name)] = voice;
+
+    /// <summary>
+    /// Eski kuralla (cinsiyet bilinmeyince herhangi bir ses) verilmiş, adına uymayan sesleri düzeltir: adı kesin
+    /// tanınan ya da tahmini cinsiyeti sesin cinsiyetinden farklı olan yan karaktere uygun ses verilir. Ana karakterlere
+    /// ve grup etiketlerine ("LOCALS", "IN SPANISH") dokunulmaz. Bir şey değiştiyse true.
+    /// </summary>
+    public bool FixGenders(IEnumerable<string>? keys = null)
+    {
+        var changed = false;
+        foreach (var key in (keys ?? Assignments.Keys).ToList())
+        {
+            if (MainCharacterKeys.Contains(key) || key.Contains(' ') || key.EndsWith('S') || !Assignments.TryGetValue(key, out var current)) continue;
+            if (Find(current) is not { } voice) continue;
+            var wanted = NameGender.Likely(key);
+            if (voice.Gender == wanted) continue;
+            Assignments.Remove(key);
+            Assignments[key] = Pick(wanted);
+            changed = true;
+        }
+        return changed;
+    }
 
     public NamedVoice? Find(string name) =>
         Voices.FirstOrDefault(voice => string.Equals(voice.Name, name, StringComparison.OrdinalIgnoreCase));

@@ -63,6 +63,14 @@ public partial class YankiWindow : Window
         };
         ShowScreen(force: true);
         ShowStatus();
+        // "Yanki.exe --baslat": açılır açılmaz okumayı başlatır (kısayoldan ya da uzaktan açınca düğmeye basmak gerekmez).
+        if (Environment.GetCommandLineArgs().Contains("--baslat", StringComparer.OrdinalIgnoreCase))
+            Loaded += async (_, _) =>
+            {
+                if (controller.Step != OnboardingStep.Done || controller.IsRunning || !controller.CanStart) return;
+                try { await controller.StartAsync(); }
+                catch (Exception error) { StartupGuard.Log("Okuma açılışta başlatılamadı", error); }
+            };
     }
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e)

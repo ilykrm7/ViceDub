@@ -100,6 +100,16 @@ public static class NameGender
         "girl", "woman", "sister", "aunt", "grandma", "witch", "goddess", "daughter", "wife",
         // GTA 6
         "lucia", "roxy", "waitress", "mrs", "miss", "ms",
+        // Yankı: yaygın kadın adları (İngilizce, İspanyolca, İtalyanca) ve unvanlar
+        "kat", "kathy", "katherine", "catherine", "peggy", "shirley", "barbara", "patricia", "jennifer", "jessica", "amanda",
+        "stephanie", "nicole", "michelle", "kimberly", "deborah", "samantha", "megan", "brittany", "tiffany", "crystal",
+        "destiny", "jasmine", "mercedes", "carmen", "rosa", "ana", "isabel", "gabriela", "valeria", "camila", "daniela",
+        "paola", "lupe", "guadalupe", "marisol", "yolanda", "esperanza", "amber", "heather", "tanya", "tasha", "keisha",
+        "brianna", "aaliyah", "ebony", "monique", "latoya", "priscilla", "veronica", "tracy", "wendy", "molly", "holly",
+        "jenny", "becky", "debbie", "donna", "carol", "diane", "janet", "joan", "judy", "cheryl", "denise", "tammy",
+        "brandy", "candy", "cindy", "mandy", "sandy", "stacy", "kelly", "erin", "dana", "gina", "tina", "nina", "rita",
+        "lola", "bianca", "giulia", "francesca", "chiara", "sara", "elena", "natalia", "nadia", "olga", "irina", "yuki",
+        "madam", "madame", "ma'am", "girlfriend", "nurse", "stewardess", "actress", "hostess", "grandmother", "granny",
     };
 
     private static readonly HashSet<string> Male = new(StringComparer.Ordinal)
@@ -117,7 +127,27 @@ public static class NameGender
         // GTA 6
         "jason", "cal", "raul", "brian", "boobie", "dre'quan", "drequan", "donnie", "mr", "bouncer", "police", "cop", "officer",
         "trooper", "deputy", "sheriff", "thug", "gangster", "dealer",
+        // Yankı: yaygın erkek adları; -a ile bittiği hâlde erkek olanlar (mattia, luca, andrea...) da burada
+        "mattia", "luca", "andrea", "nicola", "joshua", "ezra", "elijah", "noah", "jonah", "isaiah", "micah", "nikita",
+        "carlos", "juan", "jose", "luis", "miguel", "pedro", "diego", "javier", "alejandro", "mateo", "marco", "antonio",
+        "francisco", "ricardo", "eduardo", "fernando", "roberto", "manuel", "rafael", "sergio", "oscar", "victor", "hector",
+        "andres", "pablo", "jorge", "tony", "frank", "mike", "joe", "dave", "steve", "rick", "ray", "eddie", "vince", "nick",
+        "rico", "leo", "sal", "vinny", "tito", "chico", "papi", "bro", "dude", "guy", "mister", "boss", "chief", "detective",
+        "agent", "sergeant", "lieutenant", "pilot", "aviator", "driver", "bartender", "doorman", "janitor", "priest",
     };
+
+    /// <summary>
+    /// Kesin tanınmayan ad için tahmin: kadın adı kalıbıyla (-a, -ia, -ina, -elle, -ette, -lyn) biten ad kadın; geri kalan
+    /// (çoğunlukla soyadı: "Méndez", "Galecki") erkek. GTA'da yan karakterlerin çoğu erkek; eskiden en az kullanılan ses
+    /// verildiği için polisler kadın sesiyle konuşuyordu.
+    /// </summary>
+    public static VoiceGender Likely(string name)
+    {
+        if (Guess(name) is { } known) return known;
+        var last = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "";
+        string[] femaleEndings = ["a", "elle", "ette", "lyn", "lynn", "een", "anne"];
+        return last.Length > 2 && femaleEndings.Any(last.EndsWith) ? VoiceGender.Female : VoiceGender.Male;
+    }
 
     public static VoiceGender? Guess(string name)
     {

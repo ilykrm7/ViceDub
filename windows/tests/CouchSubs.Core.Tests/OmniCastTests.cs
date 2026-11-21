@@ -87,3 +87,47 @@ public class SoundTagTests
     [InlineData("Peki (güler) neden?", "Peki neden?")]
     public void SoundDescriptionsAreNotSpoken(string text, string spoken) => Assert.Equal(spoken, SpeechNames.WithoutSoundTags(text));
 }
+
+public class NameGenderLikelyTests
+{
+    [Theory]
+    [InlineData("Méndez", VoiceGender.Male)]
+    [InlineData("GALECKI", VoiceGender.Male)]
+    [InlineData("Mattia", VoiceGender.Male)]
+    [InlineData("Kat", VoiceGender.Female)]
+    [InlineData("Gabriela", VoiceGender.Female)]
+    [InlineData("Jessica", VoiceGender.Female)]
+    [InlineData("Officer Ramirez", VoiceGender.Male)]
+    [InlineData("Lucia", VoiceGender.Female)]
+    public void UnknownSurnamesGetAMaleVoiceAndFemaleNamesAFemaleOne(string name, VoiceGender gender) =>
+        Assert.Equal(gender, NameGender.Likely(name));
+
+    [Fact]
+    public void NewSideCharactersWithUnknownNamesGetMaleVoices()
+    {
+        var cast = new OmniCast();
+        foreach (var name in new[] { "Méndez", "Galecki", "Torres", "Hendricks" })
+        {
+            var voice = cast.VoiceFor(new SpokenLine("", "", name), out _);
+            Assert.Equal(VoiceGender.Male, cast.Find(voice)!.Gender);
+        }
+    }
+
+    [Fact]
+    public void WrongGenderVoicesFromTheOldRuleAreFixedButGroupsAndLeadsStay()
+    {
+        var cast = new OmniCast();
+        cast.Assign("kadin-tatli", "Méndez");
+        cast.Assign("erkek-tiz", "Kat");
+        cast.Assign("kadin-genc", "In Spanish");
+        cast.Assign("kadin-kalin", "Tourists");
+        cast.Assign("lucia", "Lucia");
+        Assert.True(cast.FixGenders());
+        Assert.Equal(VoiceGender.Male, cast.Find(cast.Assignments[OmniCast.Key("Méndez")])!.Gender);
+        Assert.Equal(VoiceGender.Female, cast.Find(cast.Assignments[OmniCast.Key("Kat")])!.Gender);
+        Assert.Equal("kadin-genc", cast.Assignments[OmniCast.Key("In Spanish")]);
+        Assert.Equal("kadin-kalin", cast.Assignments[OmniCast.Key("Tourists")]);
+        Assert.Equal("lucia", cast.Assignments[OmniCast.Key("Lucia")]);
+        Assert.False(cast.FixGenders());
+    }
+}
