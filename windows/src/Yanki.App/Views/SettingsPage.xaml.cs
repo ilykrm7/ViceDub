@@ -47,6 +47,7 @@ public partial class SettingsPage : UserControl
         Load();
         ShowStats();
         timer.Tick += (_, _) => ShowStats();
+        waitSave.Tick += (_, _) => SaveWaits();
         Loaded += (_, _) =>
         {
             controller.PropertyChanged += OnControllerChanged;
@@ -325,6 +326,18 @@ public partial class SettingsPage : UserControl
         MisreadValue.Text = $"{misread} ms";
         PartialValue.Text = $"{partial} ms";
         if (loading) return;
+        // Sürüklerken her adımda kaydedilmez (her kayıt okuma hattını yeniden kurar); bırakınca bir kez.
+        waitSave.Stop();
+        waitSave.Start();
+    }
+
+    private readonly DispatcherTimer waitSave = new() { Interval = TimeSpan.FromMilliseconds(450) };
+
+    private void SaveWaits()
+    {
+        waitSave.Stop();
+        var misread = (int)(Math.Round(MisreadWait.Value / 50) * 50);
+        var partial = (int)(Math.Round(PartialWait.Value / 50) * 50);
         var s = controller.Settings;
         if (s.MisreadWaitMs != misread || s.PartialWaitMs != partial) Change(x => x with { MisreadWaitMs = misread, PartialWaitMs = partial });
     }

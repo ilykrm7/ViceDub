@@ -38,6 +38,7 @@ public partial class SubtitlePage : UserControl
         this.controller = controller;
         InitializeComponent();
         foreach (var preset in PresetList) Presets.Children.Add(MakePresetCard(preset));
+        saveLater.Tick += (_, _) => { saveLater.Stop(); Save(); };
         Load();
         Loaded += (_, _) => controller.PropertyChanged += OnControllerChanged;
         Unloaded += (_, _) => controller.PropertyChanged -= OnControllerChanged;
@@ -97,11 +98,16 @@ public partial class SubtitlePage : UserControl
             controller.Settings = controller.Settings with { Style = style, ShowSpeakerNames = names };
     }
 
+    /// <summary>Kaydırıcı sürüklenirken her adımda kaydedilmez (her kayıt okuma hattını yeniden kurar); bırakınca bir kez.</summary>
+    private readonly System.Windows.Threading.DispatcherTimer saveLater = new() { Interval = TimeSpan.FromMilliseconds(450) };
+
     private void OnStyleSlider(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (BoldText is null) return; // InitializeComponent sürerken denetimlerin hepsi henüz yok
         ShowPreview();
-        Save();
+        if (loading) return;
+        saveLater.Stop();
+        saveLater.Start();
     }
 
     private void OnStyleChoice(object sender, RoutedEventArgs e)
