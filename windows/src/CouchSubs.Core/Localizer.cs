@@ -25,7 +25,24 @@ public sealed class Localizer
     public string Language => language;
 
     public string this[string key] =>
-        Catalog.Value.TryGetValue(key, out var values) && values.TryGetValue(language, out var value) ? value : key;
+        Brand(Catalog.Value.TryGetValue(key, out var values) && values.TryGetValue(language, out var value) ? value : key);
+
+    /// <summary>Uygulamanın adı. Metin kataloğu CouchSubs'tan geldi; ekranda her yerde bu ad görünür.</summary>
+    public const string AppName = "Yankı";
+
+    private static readonly (string From, string To)[] BrandForms =
+    [
+        ("CouchSubs'ın", "Yankı'nın"), ("CouchSubs'ı", "Yankı'yı"), ("CouchSubs'ta", "Yankı'da"), ("CouchSubs'tan", "Yankı'dan"),
+        ("CouchSubs'a", "Yankı'ya"), ("CouchSubs'un", "Yankı'nın"), ("CouchSubs'u", "Yankı'yı"), ("CouchSubs", AppName),
+    ];
+
+    /// <summary>"CouchSubs" geçen metinde adı ve Türkçe ekini Yankı'ya uyarlar ("CouchSubs'ı" → "Yankı'yı").</summary>
+    internal static string Brand(string text)
+    {
+        if (!text.Contains("CouchSubs", StringComparison.Ordinal)) return text;
+        foreach (var (from, to) in BrandForms) text = text.Replace(from, to, StringComparison.Ordinal);
+        return text;
+    }
 
     /// <summary>xcstrings biçim belirteçlerini (%@, %lld, %1$@ …) verilen değerlerle doldurur.</summary>
     public string Format(string key, params object[] args) => Fill(this[key], args);

@@ -148,7 +148,7 @@ internal sealed class XboxStreamSession(XboxBridge bridge, XboxConsole console, 
             Content = browser, Width = 1280, Height = 720, Left = -10000, Top = -10000,
             WindowStartupLocation = WindowStartupLocation.Manual, WindowStyle = WindowStyle.None,
             ShowInTaskbar = false, ShowActivated = false, ResizeMode = ResizeMode.NoResize,
-            Title = "CouchSubs Xbox reader",
+            Title = "Yankı Xbox reader",
         };
         browserEnded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         window.Closed += (_, _) => browserEnded?.TrySetResult(true);

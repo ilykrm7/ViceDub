@@ -7,12 +7,13 @@
         WindowStartupLocation="CenterOwner" Background="{DynamicResource windowBackgroundBrush}" Foreground="{DynamicResource textPrimaryBrush}">
     <StackPanel Margin="{DynamicResource pad.screen}">
         <Grid Width="88" Height="88">
-                        <Image Source="/Assets/logo.png" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Image Source="/Assets/Yanki.ico" RenderOptions.BitmapScalingMode="HighQuality" />
                         <!-- Koyu temada logonun kenarı zeminden ayrılsın. -->
                         <Border BorderBrush="{DynamicResource borderBrush}" BorderThickness="1" CornerRadius="19.9" />
                     </Grid>
-        <TextBlock Text="CouchSubs" Style="{StaticResource TitleText}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+        <TextBlock Text="Yankı" Style="{StaticResource TitleText}" HorizontalAlignment="Center" Margin="0,12,0,0" />
         <TextBlock x:Name="Version" Style="{StaticResource HintText}" HorizontalAlignment="Center" Margin="0,4,0,12" />
+        <TextBlock Text="CouchSubs (github.com/yorulmazsinan/couchsubs) kodundan türetilmiştir." Style="{StaticResource SecondaryText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4" />
         <TextBlock Text="Copyright © 2026 Sinan Yorulmaz" Style="{StaticResource SecondaryText}" TextAlignment="Center" Margin="0,0,0,8" />
         <TextBlock Text="{t:T 'Free and open source under the GNU AGPL-3.0 license.'}" TextAlignment="Center" />
         <TextBlock Text="{t:T 'Remote Play connection by chiaki-ng (AGPL-3.0). Thanks to its developers.'}" Style="{StaticResource SecondaryText}" TextAlignment="Center" Margin="0,12,0,0" />

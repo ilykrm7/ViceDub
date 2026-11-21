@@ -48,11 +48,8 @@ public partial class App : Application
             ScreenRenderer.Run(this, renderFolder);
             return;
         }
-        // Fork: ilk açılışta resmi uygulamanın ayarları kendi klasörüne kopyalanır (resmi klasöre yazılmaz).
         // Remote Play öndeyken Windows bu uygulamayı "arka plan" sayıp kısmasın (yazı tanıma yavaşlar).
         ProcessSpeed.DisableThrottling(System.Diagnostics.Process.GetCurrentProcess().Handle);
-        try { DataFolder.SeedFromOfficial(); }
-        catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException) { }
         RemotePlayDiagnostics.Start();
         var controller = new AppController(new LiveServices(), new DpapiAppStore(), new FileSettingsStore(), new WindowsSleepGuard(),
             Localizer.Current, action => Dispatcher.BeginInvoke(action))
