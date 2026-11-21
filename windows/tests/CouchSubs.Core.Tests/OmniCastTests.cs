@@ -99,6 +99,8 @@ public class NameGenderLikelyTests
     [InlineData("Jessica", VoiceGender.Female)]
     [InlineData("Officer Ramirez", VoiceGender.Male)]
     [InlineData("Lucia", VoiceGender.Female)]
+    [InlineData("VICKI", VoiceGender.Female)]
+    [InlineData("Nikki", VoiceGender.Female)]
     public void UnknownSurnamesGetAMaleVoiceAndFemaleNamesAFemaleOne(string name, VoiceGender gender) =>
         Assert.Equal(gender, NameGender.Likely(name));
 

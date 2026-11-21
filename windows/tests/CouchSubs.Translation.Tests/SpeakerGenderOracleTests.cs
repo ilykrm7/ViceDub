@@ -15,6 +15,21 @@ public class SpeakerGenderOracleTests
     public void ReadsTheOneWordAnswer(string json, VoiceGender? expected) => Assert.Equal(expected, SpeakerGenderOracle.Parse(json));
 
     [Fact]
+    public async Task UsedUpQuotaIsReportedNotTakenAsUnknown()
+    {
+        using var http = new HttpClient(new FixedResponse(System.Net.HttpStatusCode.TooManyRequests));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new SpeakerGenderOracle("anahtar", http: http).AskAsync("Vicki", "GTA 6", ["Vicki: Hey."]));
+        Assert.Contains("429", error.Message);
+    }
+
+    private sealed class FixedResponse(System.Net.HttpStatusCode status) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent("""{"error":{"code":429}}""") });
+    }
+
+    [Fact]
     public async Task RequestCarriesTheNameGameAndLines()
     {
         using var request = new SpeakerGenderOracle("anahtar").Build("Andy", "GTA 6", ["Andy: Are you okay?", "Andy, listen."]);

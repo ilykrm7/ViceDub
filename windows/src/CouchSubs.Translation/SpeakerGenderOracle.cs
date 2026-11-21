@@ -25,14 +25,20 @@ public sealed class SpeakerGenderOracle(string key, string model = SpeakerGender
         "Use what you know about the game and its cast, and clues in the lines (pronouns such as she/he, words like ma'am, " +
         "sir, bro, girl, dude, who they talk to). Reply with exactly one word: male, female or unknown.";
 
-    /// <summary>Karakterin cinsiyeti; model bilemezse, yanıt vermezse ya da hata olursa null.</summary>
+    /// <summary>
+    /// Karakterin cinsiyeti; model bilemezse, yanıt vermezse ya da bağlantı koparsa null. Hizmet hata kodu dönerse (429:
+    /// ücretsiz hak doldu, 403: anahtar) <see cref="InvalidOperationException"/>: günlüğe "bilinmiyor" değil sebebi yazılsın.
+    /// </summary>
     public async Task<VoiceGender?> AskAsync(string name, string? game, IReadOnlyList<string> lines, CancellationToken cancellationToken = default)
     {
         using var request = Build(name, game, lines);
         try
         {
             using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode)
+                throw new InvalidOperationException((int)response.StatusCode == 429
+                    ? $"Gemini ({model}) hakkı doldu (429)"
+                    : $"Gemini ({model}) hata verdi ({(int)response.StatusCode})");
             return Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException && !cancellationToken.IsCancellationRequested)

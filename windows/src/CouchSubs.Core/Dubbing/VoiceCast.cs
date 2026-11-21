@@ -110,6 +110,12 @@ public static class NameGender
         "brandy", "candy", "cindy", "mandy", "sandy", "stacy", "kelly", "erin", "dana", "gina", "tina", "nina", "rita",
         "lola", "bianca", "giulia", "francesca", "chiara", "sara", "elena", "natalia", "nadia", "olga", "irina", "yuki",
         "madam", "madame", "ma'am", "girlfriend", "nurse", "stewardess", "actress", "hostess", "grandmother", "granny",
+        // Kısaltılmış kadın adları: -i/-y ile bittiği için erkek sanılıyordu (Kerim: "Vicki kadın").
+        "vicki", "vicky", "vickie", "nikki", "becca", "trish", "patty", "sally", "polly", "dolly", "bonnie", "connie",
+        "lori", "sherry", "cherry", "kristy", "christy", "misty", "kristen", "kirsten", "brenda", "gloria", "dorothy",
+        "doris", "agnes", "edna", "ethel", "mabel", "marge", "maggie", "meg", "beth", "liz", "abbie", "gabby", "debra",
+        "tamara", "trixie", "roxanne", "suzy", "susie", "lexi", "kayla", "kylie", "brooke", "paige", "dancer",
+        "stripper", "bride", "mistress", "duchess", "empress", "heiress", "landlady", "saleswoman", "policewoman",
     };
 
     private static readonly HashSet<string> Male = new(StringComparer.Ordinal)
