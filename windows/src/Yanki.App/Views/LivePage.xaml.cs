@@ -322,25 +322,7 @@ public partial class LivePage : UserControl
 
     private static string Capitalize(string text) => text.Length == 0 ? text : text[..1].ToUpper(Turkish) + text[1..];
 
-    private static readonly Color[] SidePalette =
-    [
-        Color.FromRgb(0x9A, 0xA7, 0xFF), Color.FromRgb(0x8F, 0xE0, 0xB0), Color.FromRgb(0xFF, 0xA3, 0x8A),
-        Color.FromRgb(0xE6, 0xA8, 0xFF), Color.FromRgb(0xFF, 0xD2, 0x7A), Color.FromRgb(0xC9, 0xB3, 0x8F),
-    ];
-
-    /// <summary>Ana karakterlerin sabit rengi; ötekiler adlarından türetilen sabit bir renk.</summary>
-    private Brush SpeakerBrush(string? speaker)
-    {
-        switch (speaker?.ToUpper(Turkish))
-        {
-            case null: return (Brush)FindResource("YMuted");
-            case "JASON": return (Brush)FindResource("YJason");
-            case "LUCIA": return (Brush)FindResource("YLucia");
-            case "CAL": return (Brush)FindResource("YCal");
-        }
-        var hash = speaker.ToUpper(Turkish).Aggregate(17, (sum, c) => sum * 31 + c);
-        return new SolidColorBrush(SidePalette[Math.Abs(hash % SidePalette.Length)]);
-    }
+    private static Brush SpeakerBrush(string? speaker) => speaker is null ? (Brush)Application.Current.FindResource("YMuted") : Controls.SpeakerColors.Brush(speaker);
 
     private static Brush Avatar(Color color)
     {

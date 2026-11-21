@@ -21,4 +21,4 @@ dotnet build Yanki.slnx -c Release
 dotnet publish src/Yanki.App -c Release -r win-x64 --self-contained -o ..\..\Yanki-uygulama
 ```
 
-`windows/bundle` (ses motoru, CTranslate2, VC++ DLL'leri) ve `windows/xbox-bridge/dist` git'e girmez.
+`windows/bundle` (ses motoru, CTranslate2, VC++ DLL'leri), `windows/native/bin` (couchsubs_native.dll) ve `windows/xbox-bridge/dist` git'e girmez.

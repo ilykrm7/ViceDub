@@ -71,7 +71,7 @@ public sealed partial class SubtitleOverlayWindow : Window
         ShowInTaskbar = false;
         ShowActivated = false;
         Focusable = false;
-        Title = "CouchSubs";
+        Title = "Yankı altyazı";
         topmost = new TopmostKeeper(this);
 
         var root = new Grid();
@@ -268,7 +268,6 @@ public sealed partial class SubtitleOverlayWindow : Window
         var band = style.BackgroundShape == SubtitleBackgroundShape.Band;
         var text = new TextBlock
         {
-            Text = wrapped.Text,
             FontSize = size,
             FontWeight = style.Bold ? FontWeights.Bold : FontWeights.SemiBold,
             Foreground = style.TextColor == SubtitleTextColor.Yellow ? new SolidColorBrush(Color.FromRgb(0xFF, 0xE1, 0x35)) : Brushes.White,
@@ -277,9 +276,27 @@ public sealed partial class SubtitleOverlayWindow : Window
             LineHeight = size * 1.3,
             Effect = new DropShadowEffect { Color = Colors.Black, ShadowDepth = 2 * scale, BlurRadius = 4 * scale, Opacity = 1, Direction = 270 },
         };
+        // Yankı: satır başındaki konuşan adı kendi renginde ("Lucia:" pembe, "Jason:" mavi), cümle beyaz/sarı.
+        var lines = wrapped.Text.Split('\n');
+        for (var index = 0; index < lines.Length; index++)
+        {
+            if (index > 0) text.Inlines.Add(new System.Windows.Documents.LineBreak());
+            if (SpeakerPrefix.Parse(lines[index]) is { } prefix && lines[index].TrimStart().StartsWith(prefix.Name, StringComparison.Ordinal))
+            {
+                var cut = lines[index].IndexOf(prefix.Body, StringComparison.Ordinal);
+                var head = cut > 0 ? lines[index][..cut] : prefix.Name + ": ";
+                text.Inlines.Add(new System.Windows.Documents.Run(head) { Foreground = Controls.SpeakerColors.Brush(prefix.Name), FontWeight = FontWeights.Bold });
+                text.Inlines.Add(new System.Windows.Documents.Run(cut > 0 ? lines[index][cut..] : prefix.Body));
+            }
+            else
+            {
+                text.Inlines.Add(new System.Windows.Documents.Run(lines[index]));
+            }
+        }
         return new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(alpha * 255), 0, 0, 0)),
+            // Yankı: siyah yerine çok koyu mor zemin (Canlı sayfasındaki önizlemeyle aynı).
+            Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(alpha * 255), 0x06, 0x03, 0x10)),
             CornerRadius = new CornerRadius(band ? 0 : 10 * scale),
             Padding = current ? new Thickness(26 * scale, 10 * scale, 26 * scale, 10 * scale) : new Thickness(20 * scale, 6 * scale, 20 * scale, 6 * scale),
             Margin = new Thickness(band ? -24 * scale : 0, 14 * scale, band ? -24 * scale : 0, 0),

@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>Yanki</AssemblyName>
     <RootNamespace>Yanki.App</RootNamespace>
-    <ApplicationIcon>Assets\CouchSubs.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\Yanki.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <!-- Velopack kurulum ve güncelleme kancaları WPF başlamadan çalışmalı (Program.Main). -->
@@ -33,6 +33,7 @@
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\yanki-logo.png" />
+    <Resource Include="Assets\Yanki.ico" />
     <!-- ShellWindow.xaml pencere simgesi olarak bunu okur; ApplicationIcon yalnız exe simgesidir. -->
     <Resource Include="Assets\CouchSubs.ico" />
   </ItemGroup>
