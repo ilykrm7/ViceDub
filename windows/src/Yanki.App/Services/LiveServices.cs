@@ -65,6 +65,8 @@ public sealed class LiveServices : IAppServices
             return localDubbing;
         }
     }
+    public Task<CouchSubs.Core.Dubbing.VoiceGender?> AskSpeakerGenderAsync(string key, string name, string? game, IReadOnlyList<string> lines) =>
+        new SpeakerGenderOracle(key).AskAsync(name, game, lines);
     public IAudioOutput? Audio { get; } = new WindowsAudioOutput();
     // Yankı'nın güncelleme kaynağı yok (CouchSubs sürümlerine bakmasın).
     public IUpdater? Updater => null;

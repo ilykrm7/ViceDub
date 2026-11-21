@@ -641,6 +641,12 @@ public interface IAppServices
     IDubbingModel? GoogleDubbing => null;
     /// <summary>Yerel OmniVoice dublajı (VoiceStudio'nun Python ortamı); bu bilgisayarda yoksa null.</summary>
     IDubbingModel? LocalDubbing => null;
+    /// <summary>
+    /// Yankı: konuşanın cinsiyetini yapay zekâya sorar (Gemini anahtarıyla; çeviriden ayrı model). Bilinemezse ya da bu
+    /// derlemede yoksa null; testlerde ağa çıkılmaz.
+    /// </summary>
+    Task<CouchSubs.Core.Dubbing.VoiceGender?> AskSpeakerGenderAsync(string key, string name, string? game, IReadOnlyList<string> lines) =>
+        Task.FromResult<CouchSubs.Core.Dubbing.VoiceGender?>(null);
     /// <summary>Google Text-to-Speech anahtarını dener; testlerde ağa çıkılmaz.</summary>
     Task<GoogleTtsTest> TestGoogleTtsAsync(string key) => Task.FromResult(new GoogleTtsTest(GoogleTtsState.Unreachable, "Bu derlemede Google yok"));
     /// <summary>Bilgisayardan ses çalma (dublaj).</summary>

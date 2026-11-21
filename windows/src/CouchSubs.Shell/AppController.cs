@@ -2753,7 +2753,47 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     private void Speak(IReadOnlyList<SpokenLine> lines)
     {
         if (!settings.Dubbing.Enabled || !DubbingInstalled) return;
+        CheckGenders(lines);
         MakeDubber()?.Speak(lines);
+    }
+
+    /// <summary>Bu oturumda cinsiyeti sorulmuş karakterler (aynı karakter için ikinci istek gitmez).</summary>
+    private readonly HashSet<string> genderAsked = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Yankı: cinsiyeti bilinmeyen yan karakter ilk konuştuğunda arka planda yapay zekâya sorulur; cümle beklemez (ilk
+    /// cümlesi addan tahminle okunur). Cevap kalıcı kaydedilir, ses uymuyorsa o cinsiyetten ses verilir.
+    /// </summary>
+    private void CheckGenders(IReadOnlyList<SpokenLine> lines)
+    {
+        if (ActiveNamedCast is not { } cast) return;
+        if (TranslationEngine.Gemini.StoreKey() is not { } storeKey || store.Load<string>(storeKey) is not { Length: > 0 } key) return;
+        foreach (var speaker in lines.Select(line => line.Speaker).OfType<string>().Distinct())
+        {
+            var name = speaker.Trim();
+            var castKey = VoiceCast.Key(name);
+            if (name.Length == 0 || cast.MainCharacterKeys.Contains(castKey) || cast.KnowsGender(name)) continue;
+            lock (genderAsked)
+                if (!genderAsked.Add(castKey)) continue;
+            // Karakterin kendi satırları ve son altyazılarda adının geçtiği satırlar (zamir ipuçları için).
+            var sample = lines.Where(line => line.Speaker == speaker).Select(line => $"{name}: {line.English}").ToList();
+            try
+            {
+                sample.AddRange(History.Take(40).Select(entry => entry.Source.Replace('\n', ' '))
+                    .Where(source => source.Contains(name, StringComparison.OrdinalIgnoreCase)));
+            }
+            catch (InvalidOperationException) { /* geçmiş o an yazılıyordu; yalnız bu satırlarla sorulur */ }
+            sample = [.. sample.Distinct().Take(8)];
+            var game = gameSense.Current?.Name ?? playedGame;
+            _ = Task.Run(async () =>
+            {
+                VoiceGender? gender = null;
+                try { gender = await services.AskSpeakerGenderAsync(key, name, game, sample).ConfigureAwait(false); }
+                catch (Exception error) { SubtitleLog.Write($"Dublaj: {name} cinsiyeti sorulamadı: {error.Message}"); return; }
+                SubtitleLog.Write($"Dublaj: {name} cinsiyeti (yapay zekâ): {gender switch { VoiceGender.Female => "kadın", VoiceGender.Male => "erkek", _ => "bilinmiyor" }}");
+                if (gender is { } known) post(() => UpdateNamedCast(named => named.SetGender(name, known)));
+            });
+        }
     }
 
     private void DubbingSettingsChanged(DubbingSettings old)

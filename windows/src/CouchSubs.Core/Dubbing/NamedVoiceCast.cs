@@ -36,6 +36,10 @@ public interface INamedVoiceCast
     /// <summary>Satırın sesi; yeni bir ad ilk kez görülünce ona kullanılmamış bir ses ayrılır (değişti: true).</summary>
     string VoiceFor(SpokenLine line, out bool assigned);
     void Assign(string voice, string name);
+    /// <summary>Karakterin cinsiyeti kesin biliniyor mu (Gemini'den ya da kullanıcıdan); bilinmiyorsa addan tahmin edilir.</summary>
+    bool KnowsGender(string name);
+    /// <summary>Cinsiyeti kaydeder; karakterin sesi o cinsiyetten değilse uygun ses verilir. Bir şey değiştiyse true.</summary>
+    bool SetGender(string name, VoiceGender gender);
     NamedVoice? Find(string name);
     /// <summary>Motor yanıt vermezse aynı karakterin Pocket TTS'teki yedek sesi (aynı cinsiyet, hep aynı ses).</summary>
     DubbingVoice FallbackFor(string voice);
@@ -51,6 +55,11 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
 {
     /// <summary>Adın büyük harfli biçimi → ses adı.</summary>
     public Dictionary<string, string> Assignments { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>
+    /// Adın büyük harfli biçimi → kesin bilinen cinsiyet (Gemini'ye sorulan ya da kullanıcının söylediği). Addan tahminin
+    /// önüne geçer: "Andy" listede erkek görünür ama oyunda kadın.
+    /// </summary>
+    public Dictionary<string, VoiceGender> Genders { get; init; } = new(StringComparer.Ordinal);
     public string Narrator { get; set; } = "";
     /// <summary>Tireli konuşmada sıradaki kişinin sesi.</summary>
     public string Partner { get; set; } = "";
@@ -78,7 +87,7 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
                 assigned = true;
                 return Assignments[key];
             }
-            var voice = Pick(NameGender.Likely(speaker));
+            var voice = Pick(GenderOf(speaker));
             Assignments[key] = voice;
             assigned = true;
             return voice;
@@ -88,6 +97,25 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
     }
 
     public void Assign(string voice, string name) => Assignments[Key(name)] = voice;
+
+    /// <summary>Bilinen cinsiyet; yoksa addan tahmin.</summary>
+    public VoiceGender GenderOf(string name) => Genders.TryGetValue(Key(name), out var known) ? known : NameGender.Likely(name);
+
+    public bool KnowsGender(string name) => Genders.ContainsKey(Key(name));
+
+    public bool SetGender(string name, VoiceGender gender)
+    {
+        var key = Key(name);
+        var changed = !Genders.TryGetValue(key, out var old) || old != gender;
+        Genders[key] = gender;
+        if (Assignments.TryGetValue(key, out var current) && Find(current) is { } voice && voice.Gender != gender && !MainCharacterKeys.Contains(key))
+        {
+            Assignments.Remove(key);
+            Assignments[key] = Pick(gender);
+            changed = true;
+        }
+        return changed;
+    }
 
     /// <summary>
     /// Yeni görünen adın, bilinen bir karakterin OCR'la bozulmuş hâli olup olmadığı: aksanlar atılınca aynıysa ya da
@@ -144,7 +172,7 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
         {
             if (MainCharacterKeys.Contains(key) || key.Contains(' ') || key.EndsWith('S') || !Assignments.TryGetValue(key, out var current)) continue;
             if (Find(current) is not { } voice) continue;
-            var wanted = NameGender.Likely(key);
+            var wanted = GenderOf(key);
             if (voice.Gender == wanted) continue;
             Assignments.Remove(key);
             Assignments[key] = Pick(wanted);
@@ -167,6 +195,7 @@ public abstract class NamedVoiceCast<TSelf> : INamedVoiceCast where TSelf : Name
     public TSelf Copy() => new()
     {
         Assignments = new Dictionary<string, string>(Assignments, StringComparer.Ordinal),
+        Genders = new Dictionary<string, VoiceGender>(Genders, StringComparer.Ordinal),
         Narrator = Narrator,
         Partner = Partner,
     };

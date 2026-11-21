@@ -146,3 +146,49 @@ public class NameGenderLikelyTests
         Assert.False(cast.FixGenders());
     }
 }
+public class KnownGenderTests
+{
+    [Fact]
+    public void ToldGenderBeatsTheNameGuessAndChangesTheVoice()
+    {
+        var cast = new OmniCast();
+        var first = cast.VoiceFor(new SpokenLine("", "", "Andy"), out _);
+        Assert.Equal(VoiceGender.Male, cast.Find(first)!.Gender);
+        Assert.False(cast.KnowsGender("ANDY"));
+
+        Assert.True(cast.SetGender("Andy", VoiceGender.Female));
+        Assert.True(cast.KnowsGender("andy"));
+        Assert.Equal(VoiceGender.Female, cast.Find(cast.VoiceFor(new SpokenLine("", "", "Andy"), out _))!.Gender);
+        // Açılıştaki düzeltme bilinen cinsiyeti geri çevirmez; kopya da bilgiyi taşır.
+        Assert.False(cast.FixGenders());
+        Assert.Equal(VoiceGender.Female, cast.Copy().GenderOf("Andy"));
+        Assert.False(cast.SetGender("Andy", VoiceGender.Female));
+    }
+
+    [Fact]
+    public void KnownGenderIsUsedForANewCharacter()
+    {
+        var cast = new OmniCast();
+        cast.SetGender("Sam", VoiceGender.Female);
+        Assert.Equal(VoiceGender.Female, cast.Find(cast.VoiceFor(new SpokenLine("", "", "Sam"), out _))!.Gender);
+    }
+
+    [Fact]
+    public void LeadsKeepTheirVoices()
+    {
+        var cast = new OmniCast();
+        cast.Assign("jason", "Jason");
+        cast.SetGender("Jason", VoiceGender.Female);
+        Assert.Equal("jason", cast.Assignments["JASON"]);
+    }
+
+    [Fact]
+    public void GendersSurviveSettingsJson()
+    {
+        var cast = new OmniCast();
+        cast.SetGender("Andy", VoiceGender.Female);
+        var back = JsonSerializer.Deserialize<OmniCast>(JsonSerializer.Serialize(cast))!;
+        Assert.True(back.KnowsGender("Andy"));
+        Assert.Equal(VoiceGender.Female, back.GenderOf("Andy"));
+    }
+}
