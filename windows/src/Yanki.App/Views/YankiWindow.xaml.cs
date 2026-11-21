@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using CouchSubs.Core;
+using CouchSubs.Shell;
+using Microsoft.Win32;
+using Yanki.App.Services;
+
+namespace Yanki.App.Views;
+
+/// <summary>
+/// Yankı'nın ana penceresi: kendi başlık çubuğu, sol ray ve sayfalar (Canlı; ötekiler şimdilik eski ayar pencerelerini
+/// açar). Kurulum bitmediyse sihirbaz gösterilir. Kısayollar, oyun üstü altyazı ve uyanınca yeniden bağlanma eski
+/// pencerede olduğu gibidir.
+/// </summary>
+public partial class YankiWindow : Window
+{
+    private readonly AppController controller;
+    private readonly SessionStats stats;
+    private GlobalHotkeys? hotkeys;
+    private bool showingMain;
+    private LivePage? live;
+
+    /// <summary>Ekran görüntüsü aracı (--render-yanki) için örnek günlük satırları.</summary>
+    internal static List<string> DemoStatLines { get; } = [];
+
+    public YankiWindow(AppController controller)
+    {
+        this.controller = controller;
+        stats = new SessionStats(action => Dispatcher.BeginInvoke(action));
+        foreach (var line in DemoStatLines) stats.OnLine(line);
+        InitializeComponent();
+        controller.PropertyChanged += OnChanged;
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        SourceInitialized += (_, _) =>
+        {
+            hotkeys = new GlobalHotkeys(new WindowInteropHelper(this).Handle, OnHotkey);
+            ApplyHotkeys();
+        };
+        StateChanged += (_, _) => Frame.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+        controller.PcResultReady += PcResultWindow.Display;
+        SubtitleOverlayWindow? overlay = null;
+        try
+        {
+            overlay = SubtitleOverlayWindow.Attach(controller);
+        }
+        catch (Exception error)
+        {
+            StartupGuard.Log("Altyazı penceresi kurulamadı", error);
+            StartupGuard.Show(Application.Current, StartupGuard.OverlayFailedMessage(error));
+        }
+        Closed += (_, _) =>
+        {
+            controller.PcResultReady -= PcResultWindow.Display;
+            overlay?.Detach();
+            hotkeys?.Dispose();
+            stats.Dispose();
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+            controller.Dispose();
+        };
+        ShowScreen(force: true);
+        ShowStatus();
+    }
+
+    private void OnChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppController.Step)) ShowScreen();
+        if (e.PropertyName is nameof(AppController.IsRunning) or nameof(AppController.HotkeysPaused) or nameof(AppController.Settings))
+            ApplyHotkeys();
+        if (e.PropertyName is nameof(AppController.Settings) or nameof(AppController.IsRunning)) ShowStatus();
+    }
+
+    private void ApplyHotkeys()
+    {
+        if (hotkeys is null) return;
+        hotkeys.Bindings = HotkeyTable.Resolve(controller.Settings.Hotkeys);
+        hotkeys.Enabled = controller.IsRunning && !controller.HotkeysPaused;
+    }
+
+    private void OnHotkey(HotkeyAction action)
+    {
+        switch (action)
+        {
+            case HotkeyAction.ExtraRegion1: _ = controller.TranslateExtraRegionAsync(1); break;
+            case HotkeyAction.ExtraRegion2: _ = controller.TranslateExtraRegionAsync(2); break;
+            case HotkeyAction.ExtraRegion3: _ = controller.TranslateExtraRegionAsync(3); break;
+            case HotkeyAction.PauseSubtitles: controller.ToggleSubtitles(); break;
+            case HotkeyAction.Snapshot: controller.RequestSnapshot(); break;
+            case HotkeyAction.FreeArea: FreeAreaWindow.Open(controller); break;
+            case HotkeyAction.Screen: _ = controller.TranslateScreenAsync(); break;
+            case HotkeyAction.ClickThrough: controller.ToggleClickThrough(); break;
+        }
+    }
+
+    /// <summary>Kurulum bittiyse Canlı sayfası, bitmediyse sihirbaz (eski görünümüyle; Kerim'in kurulumu bitti).</summary>
+    private void ShowScreen(bool force = false)
+    {
+        var main = controller.Step == OnboardingStep.Done;
+        if (!force && main == showingMain) return;
+        showingMain = main;
+        if (main)
+        {
+            live ??= new LivePage(controller, stats);
+            Host.Content = live;
+            RailLive.IsChecked = true;
+        }
+        else
+        {
+            Host.Content = new OnboardingView(controller);
+        }
+    }
+
+    private void ShowStatus()
+    {
+        var settings = controller.Settings;
+        var ocr = PaddleOcrReader.PreferCpu ? "işlemci" : "ekran kartı";
+        var translation = settings.OnlineTranslation ? $"{settings.OnlineEngine.DisplayName()} → yedek opus-mt" : "opus-mt (cihazda)";
+        var voice = controller.UsesLocalDubbing ? $"OmniVoice {settings.Dubbing.LocalSteps} adım" : controller.UsesGoogleDubbing ? "Google Chirp" : "Pocket";
+        StatusLeft.Text = $"yazı tanıma {ocr}    çeviri {translation}    ses {voice}";
+        StatusRight.Text = $"veri {DataFolder.Root}";
+    }
+
+    private void OnRailLive(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded && live is null) return;
+        TitleText.Text = "Yankı — Canlı";
+        ShowScreen(force: true);
+    }
+
+    private void OnRailPhone(object sender, RoutedEventArgs e)
+    {
+        TitleText.Text = "Yankı — Telefon";
+        Host.Content = new PhonePage();
+    }
+
+    /// <summary>Henüz Yankı sayfası olmayan bölümler eski pencerelerde açılır; ray seçili sayfada kalır.</summary>
+    private void KeepPage()
+    {
+        if (Host.Content is PhonePage) RailPhone.IsChecked = true;
+        else RailLive.IsChecked = true;
+    }
+
+    private void OnRailCast(object sender, RoutedEventArgs e)
+    {
+        KeepPage();
+        SettingsWindow.Open(this, controller);
+    }
+
+    private void OnRailAppearance(object sender, RoutedEventArgs e)
+    {
+        KeepPage();
+        SettingsWindow.Open(this, controller, SettingsSection.Appearance);
+    }
+
+    private void OnRailArea(object sender, RoutedEventArgs e)
+    {
+        KeepPage();
+        SettingsWindow.Open(this, controller);
+    }
+
+    private void OnRailHistory(object sender, RoutedEventArgs e)
+    {
+        KeepPage();
+        HistoryWindow.Open(this, controller);
+    }
+
+    private void OnRailSettings(object sender, RoutedEventArgs e)
+    {
+        KeepPage();
+        SettingsWindow.Open(this, controller);
+    }
+
+    private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnMaximize(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnClose(object sender, RoutedEventArgs e) => Close();
+
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume) Dispatcher.Invoke(controller.SystemResumed);
+    }
+}
+
+/// <summary>Oyundaki telefon: canlı çeviri için okuma alanı henüz ayarlanmadı.</summary>
+public sealed class PhonePage : UserControl
+{
+    public PhonePage()
+    {
+        var title = new TextBlock { Text = "Oyundaki telefon", FontFamily = (System.Windows.Media.FontFamily)Application.Current.FindResource("YDisplay"),
+            FontStretch = FontStretches.Condensed, FontWeight = FontWeights.Bold, FontSize = 30, Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("YText") };
+        var body = new TextBlock
+        {
+            Text = "Telefon mesajlarının canlı çevirisi için önce telefonun ekrandaki yerini ölçmemiz gerekiyor. Oyunda telefonu açtığında haber ver; "
+                 + "okuma alanını telefonun üstüne ayarlayıp mesajları burada ve oyunun üstünde Türkçe göstereceğim.",
+            Style = (Style)Application.Current.FindResource("YBody"), Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("YMuted"),
+            MaxWidth = 640, Margin = new Thickness(0, 12, 0, 0), FontSize = 15, LineHeight = 22,
+        };
+        Content = new StackPanel { Margin = new Thickness(28, 24, 28, 24), Children = { title, body } };
+    }
+}

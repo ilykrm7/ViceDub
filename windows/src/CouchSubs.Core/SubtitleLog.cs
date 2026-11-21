@@ -58,12 +58,20 @@ public static class SubtitleLog
         if (Queue.TryAdd((null, null, done))) done.Wait(TimeSpan.FromSeconds(2));
     }
 
+    /// <summary>
+    /// Günlüğe yazılan her satır (zaman damgasız; yazan iş parçacığında). Yankı'nın canlı ekranı gecikme ve çeviri
+    /// sayılarını buradan çıkarır; dinleyicinin hatası günlüğü durdurmaz.
+    /// </summary>
+    public static event Action<string>? Written;
+
     public static void Write(string line)
     {
         string? path;
         lock (Gate) path = file;
         if (path is null) return;
         Queue.TryAdd((path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {line}\n", null));
+        try { Written?.Invoke(line); }
+        catch (Exception) { /* ekran güncellenemese de günlük sürer */ }
     }
 
     /// <summary>Günlükteki tırnaklı, tek satırlık, en çok <paramref name="limit"/> karakterlik alıntı.</summary>

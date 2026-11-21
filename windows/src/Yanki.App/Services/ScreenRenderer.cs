@@ -55,6 +55,52 @@ public static class ScreenRenderer
         app.Shutdown();
     }
 
+    /// <summary>
+    /// <c>Yanki.exe --render-yanki klasör</c>: Yankı penceresini örnek konuşmalarla PNG'ye döker (oyun açıkken ekrana
+    /// dokunmadan tasarımı denetlemek için).
+    /// </summary>
+    public static void RunYanki(Application app, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        app.DispatcherUnhandledException += (_, e) =>
+        {
+            File.AppendAllText(Path.Combine(folder, "errors.txt"), $"[dispatcher] {e.Exception}\n\n");
+            e.Handled = true;
+        };
+        LivePage.DemoLines =
+        [
+            ("Lucia: Hello?", "Lucia: Alo?"),
+            ("Jason: Uh, hi.", "Jason: Şey, selam."),
+            ("Lucia: God, I thought it was Cal's sister again.", "Lucia: Tanrım, yine Cal'ın kız kardeşi sandım."),
+            ("Jason: Yeah, it's just me.", "Jason: Evet, sadece benim."),
+            ("Lucia: If Cal were a soccer mom, he'd be exactly like her.", "Lucia: Cal bir futbol annesi olsa tıpkı onun gibi olurdu."),
+            ("Jason: Look, he's not gonna do anything. He just needs some attention.", "Jason: Bak, hiçbir şey yapmayacak. Sadece biraz ilgiye ihtiyacı var."),
+        ];
+        var cast = new CouchSubs.Core.Dubbing.OmniCast();
+        foreach (var (voice, name) in new[] { ("jason", "Jason"), ("lucia", "Lucia"), ("cal", "Cal"), ("erkek-derin", "Brian"), ("erkek-delikanli", "Mattia") })
+            cast.Assign(voice, name);
+        var settings = new UserSettings
+        {
+            OnlineTranslation = true,
+            FrameSource = FrameSource.RemotePlayWindow,
+            Dubbing = new DubbingSettings { Enabled = true, Engine = DubbingEngine.Local, Output = DubbingOutput.Computer, LocalCast = cast },
+        };
+        var controller = new AppController(new DemoServices(), new DemoStore(true), new DemoSettings(settings), new DemoSleep(), Localizer.Current, action => action());
+        foreach (var line in new[]
+        {
+            "Dublaj: ses hazır 948 ms (lucia) \"Alo?\"", "Dublaj: ses hazır 1705 ms (jason) \"Şey, selam.\"",
+            "Dublaj: ses hazır 844 ms (lucia) \"Tanrım, yine Cal'ın kız kardeşi sandım.\"", "Dublaj: ses hazır 948 ms (jason) \"Evet, sadece benim.\"",
+            "Dublaj: ses hazır 1114 ms (lucia) \"Cal bir futbol annesi olsa tıpkı onun g…\"", "Dublaj: ses hazır 965 ms (jason) \"Bak, hiçbir şey yapmayacak.\"",
+            "Dublaj: ses hazır 2040 ms (jason) \"Sadece biraz ilgiye ihtiyacı var.\"", "Dublaj: ses hazır 870 ms (lucia) \"Peki.\"",
+            "#1 çeviri:gemini:gemini-3.5-flash-lite 578 ms, gösterildi", "#2 çeviri:gemini:gemini-3.5-flash-lite 720 ms, gösterildi",
+            "#3 çeviri:opus-mt-ct2-p3 32 ms, gösterildi", "Dublaj: az önce okundu, atlandı \"Peki.\"",
+        })
+            YankiWindow.DemoStatLines.Add(line);
+        Save(() => Detach(new YankiWindow(controller)), 1440, 900, Path.Combine(folder, "yanki-canli.png"));
+        app.Shutdown();
+    }
+
     /// <summary>Pencerenin içeriğini başka bir pencerede çizebilmek için kendi penceresinden ayırır.</summary>
     private static FrameworkElement Detach(Window window)
     {

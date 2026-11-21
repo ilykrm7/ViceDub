@@ -15,6 +15,11 @@ public partial class App : Application
     {
         base.OnStartup(e);
         var renderFolder = e.Args is ["--render-screens", var folder] ? folder : null;
+        if (e.Args is ["--render-yanki", var yankiFolder])
+        {
+            Services.ScreenRenderer.RunYanki(this, yankiFolder);
+            return;
+        }
         // Eksik bir DLL, onu kullanan yöntem derlenirken hata verir. Bu yüzden denetim ve yakalama burada, uygulamanın
         // kendi türlerine dokunan kod ise ayrı yöntemde (Start) durur.
         var missing = StartupGuard.MissingFiles(AppContext.BaseDirectory);
@@ -65,7 +70,7 @@ public partial class App : Application
             if (Dispatcher.CheckAccess()) ThemeManager.Use(Resources, appearance);
             else Dispatcher.BeginInvoke(() => ThemeManager.Use(Resources, appearance));
         };
-        var window = new ShellWindow(controller);
+        var window = new Views.YankiWindow(controller);
         MainWindow = window;
         window.Show();
     }
