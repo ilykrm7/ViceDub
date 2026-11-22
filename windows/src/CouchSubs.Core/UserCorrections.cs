@@ -7,7 +7,7 @@ using CouchSubs.Core.Dubbing;
 namespace CouchSubs.Core;
 
 /// <summary>
-/// Yankı: kullanıcının Geçmiş'te düzelttiği çeviriler (İngilizce cümle → Türkçe). Aynı cümle oyunda yeniden geçince
+/// ViceDub: kullanıcının Geçmiş'te düzelttiği çeviriler (İngilizce cümle → Türkçe). Aynı cümle oyunda yeniden geçince
 /// çeviri motoruna gitmeden bu Türkçe gösterilir ve seslendirilir. Anahtar konuşan adı olmadan cümledir; büyük/küçük harf,
 /// noktalama ve boşluk farkı yok sayılır (yazı tanıma aynı satırı her seferinde biraz farklı okuyabiliyor).
 /// </summary>

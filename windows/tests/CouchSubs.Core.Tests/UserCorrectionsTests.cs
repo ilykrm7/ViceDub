@@ -19,7 +19,7 @@ public class UserCorrectionsTests
     [Fact]
     public void CorrectionsSurviveARestartAndEmptyRemovesThem()
     {
-        var file = Path.Combine(Path.GetTempPath(), "yanki-duzeltme-" + Guid.NewGuid().ToString("N") + ".json");
+        var file = Path.Combine(Path.GetTempPath(), "vicedub-duzeltme-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
             new UserCorrections(file).Set("Hey.", "Selam.");

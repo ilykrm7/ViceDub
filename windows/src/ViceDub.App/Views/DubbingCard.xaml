@@ -1,0 +1,69 @@
+﻿<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<UserControl x:Class="ViceDub.App.Views.DubbingCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:ViceDub.App.Controls"
+             xmlns:t="clr-namespace:ViceDub.App.Theme"
+             Visibility="Collapsed">
+    <c:Card Title="{t:T 'Turkish dubbing'}">
+        <StackPanel>
+            <CheckBox x:Name="Enabled" Content="{t:T 'Voice the translation in Turkish'}" Foreground="{DynamicResource textPrimaryBrush}"
+                      Checked="OnEnabled" Unchecked="OnEnabled" />
+            <TextBlock x:Name="SetupHint" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+            <StackPanel x:Name="Options" Margin="0,12,0,0">
+                <StackPanel x:Name="EnginePanel" Margin="0,0,0,12">
+                    <TextBlock Text="{t:T 'Voice'}" Margin="0,0,0,8" />
+                    <Border Style="{StaticResource SegmentGroup}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="LocalEngine" Content="Yerel" GroupName="engine" Style="{StaticResource SegmentButton}" Checked="OnEngine" Tag="Local" />
+                            <RadioButton x:Name="GoogleEngine" Content="Google" GroupName="engine" Style="{StaticResource SegmentButton}" Checked="OnEngine" Tag="Google" />
+                            <RadioButton x:Name="NaturalEngine" Content="{t:T 'Natural'}" GroupName="engine" Style="{StaticResource SegmentButton}" Checked="OnEngine" Tag="Natural" />
+                            <RadioButton x:Name="FastEngine" Content="{t:T 'Fast'}" GroupName="engine" Style="{StaticResource SegmentButton}" Checked="OnEngine" Tag="Fast" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="EngineHint" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+                <!-- Fork: Google Cloud Text-to-Speech anahtarı (şifreli depoda saklanır). -->
+                <StackPanel x:Name="GooglePanel" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock x:Name="GoogleKeyLabel" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal">
+                        <PasswordBox x:Name="GoogleKey" Width="320" VerticalContentAlignment="Center" Margin="0,0,8,0" />
+                        <Button x:Name="GoogleSave" Style="{StaticResource PrimaryButton}" Click="OnGoogleSave" Margin="0,0,8,0" />
+                        <Button x:Name="GoogleRemove" Style="{StaticResource SecondaryButton}" Click="OnGoogleRemove" />
+                    </StackPanel>
+                    <TextBlock x:Name="GoogleStatus" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+                <!-- Fork: yerel OmniVoice motorunun hız/kalite seçimi. -->
+                <StackPanel x:Name="LocalPanel" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock Text="Ses kalitesi" Margin="0,0,0,8" />
+                    <Border Style="{StaticResource SegmentGroup}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="LocalFast" Content="Hızlı (~0,6 sn)" GroupName="localsteps" Style="{StaticResource SegmentButton}" Checked="OnLocalSteps" Tag="16" />
+                            <RadioButton x:Name="LocalQuality" Content="Kaliteli (~1,2 sn)" GroupName="localsteps" Style="{StaticResource SegmentButton}" Checked="OnLocalSteps" Tag="32" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="DownloadPanel">
+                    <TextBlock Text="{t:T 'The voices are downloaded once (440 MB).'}" Style="{StaticResource HintText}" Margin="0,0,0,8" />
+                    <Button x:Name="DownloadButton" Content="{t:T 'Download voices'}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="OnDownload" />
+                    <ProgressBar x:Name="Progress" Height="6" Maximum="1" Margin="0,8,0,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="ProgressText" Style="{StaticResource HintText}" Margin="0,4,0,0" Visibility="Collapsed" />
+                </StackPanel>
+                <StackPanel x:Name="ReadyPanel">
+                    <TextBlock Text="{t:T 'Play the voice on'}" Margin="0,0,0,8" />
+                    <Border Style="{StaticResource SegmentGroup}" Margin="0,0,0,12" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="OnTv" Content="{t:T 'TV'}" GroupName="output" Style="{StaticResource SegmentButton}" Checked="OnOutput" Tag="Tv" />
+                            <RadioButton x:Name="OnComputer" Content="{t:T 'This computer'}" GroupName="output" Style="{StaticResource SegmentButton}" Checked="OnOutput" Tag="Computer" />
+                        </StackPanel>
+                    </Border>
+                    <CheckBox x:Name="OnlyNamed" Content="Yalnız konuşmacı adı olan satırları seslendir (oyunun ekran ipuçları okunmaz)"
+                              Foreground="{DynamicResource textPrimaryBrush}" Margin="0,0,0,12" Checked="OnOnlyNamed" Unchecked="OnOnlyNamed" />
+                    <StackPanel x:Name="Voices" />
+                    <TextBlock x:Name="Credits" Style="{StaticResource HintText}" Margin="0,12,0,0" />
+                </StackPanel>
+                <TextBlock x:Name="Error" Foreground="{DynamicResource dangerBrush}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed" />
+            </StackPanel>
+        </StackPanel>
+    </c:Card>
+</UserControl>

@@ -3,12 +3,12 @@
 namespace CouchSubs.Core;
 
 /// <summary>
-/// Yankı'nın kullanıcıya özel veri klasörü (%LOCALAPPDATA%\Yanki ya da <see cref="PointerFile"/>'ın gösterdiği yer).
+/// ViceDub'ın kullanıcıya özel veri klasörü (%LOCALAPPDATA%\ViceDub ya da <see cref="PointerFile"/>'ın gösterdiği yer).
 /// CouchSubs'tan tamamen ayrıdır: onun klasörüne bakmaz, ayarlarını kopyalamaz.
 /// </summary>
 public static class DataFolder
 {
-    public const string Name = "Yanki";
+    public const string Name = "ViceDub";
 
     /// <summary>
     /// Uygulamanın yanındaki bu dosyanın ilk satırı veri klasörünün yoludur (mutlak ya da uygulama klasörüne göre).
@@ -21,7 +21,7 @@ public static class DataFolder
     public static string Root { get; } =
         Resolve(AppContext.BaseDirectory, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
 
-    /// <summary>Veri klasörü: <see cref="PointerFile"/> varsa onun gösterdiği yer, yoksa %LOCALAPPDATA%\Yanki.</summary>
+    /// <summary>Veri klasörü: <see cref="PointerFile"/> varsa onun gösterdiği yer, yoksa %LOCALAPPDATA%\ViceDub.</summary>
     internal static string Resolve(string baseDirectory, string localAppData)
     {
         try

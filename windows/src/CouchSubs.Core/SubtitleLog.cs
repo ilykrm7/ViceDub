@@ -59,7 +59,7 @@ public static class SubtitleLog
     }
 
     /// <summary>
-    /// Günlüğe yazılan her satır (zaman damgasız; yazan iş parçacığında). Yankı'nın canlı ekranı gecikme ve çeviri
+    /// Günlüğe yazılan her satır (zaman damgasız; yazan iş parçacığında). ViceDub'ın canlı ekranı gecikme ve çeviri
     /// sayılarını buradan çıkarır; dinleyicinin hatası günlüğü durdurmaz.
     /// </summary>
     public static event Action<string>? Written;

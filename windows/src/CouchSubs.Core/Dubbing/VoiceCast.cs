@@ -100,7 +100,7 @@ public static class NameGender
         "girl", "woman", "sister", "aunt", "grandma", "witch", "goddess", "daughter", "wife",
         // GTA 6
         "lucia", "roxy", "waitress", "mrs", "miss", "ms",
-        // Yankı: yaygın kadın adları (İngilizce, İspanyolca, İtalyanca) ve unvanlar
+        // ViceDub: yaygın kadın adları (İngilizce, İspanyolca, İtalyanca) ve unvanlar
         "kat", "kathy", "katherine", "catherine", "peggy", "shirley", "barbara", "patricia", "jennifer", "jessica", "amanda",
         "stephanie", "nicole", "michelle", "kimberly", "deborah", "samantha", "megan", "brittany", "tiffany", "crystal",
         "destiny", "jasmine", "mercedes", "carmen", "rosa", "ana", "isabel", "gabriela", "valeria", "camila", "daniela",
@@ -133,7 +133,7 @@ public static class NameGender
         // GTA 6
         "jason", "cal", "raul", "brian", "boobie", "dre'quan", "drequan", "donnie", "mr", "bouncer", "police", "cop", "officer",
         "trooper", "deputy", "sheriff", "thug", "gangster", "dealer",
-        // Yankı: yaygın erkek adları; -a ile bittiği hâlde erkek olanlar (mattia, luca, andrea...) da burada
+        // ViceDub: yaygın erkek adları; -a ile bittiği hâlde erkek olanlar (mattia, luca, andrea...) da burada
         "mattia", "luca", "andrea", "nicola", "joshua", "ezra", "elijah", "noah", "jonah", "isaiah", "micah", "nikita",
         "carlos", "juan", "jose", "luis", "miguel", "pedro", "diego", "javier", "alejandro", "mateo", "marco", "antonio",
         "francisco", "ricardo", "eduardo", "fernando", "roberto", "manuel", "rafael", "sergio", "oscar", "victor", "hector",

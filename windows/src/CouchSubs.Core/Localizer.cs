@@ -28,15 +28,15 @@ public sealed class Localizer
         Brand(Catalog.Value.TryGetValue(key, out var values) && values.TryGetValue(language, out var value) ? value : key);
 
     /// <summary>Uygulamanın adı. Metin kataloğu CouchSubs'tan geldi; ekranda her yerde bu ad görünür.</summary>
-    public const string AppName = "Yankı";
+    public const string AppName = "ViceDub";
 
     private static readonly (string From, string To)[] BrandForms =
     [
-        ("CouchSubs'ın", "Yankı'nın"), ("CouchSubs'ı", "Yankı'yı"), ("CouchSubs'ta", "Yankı'da"), ("CouchSubs'tan", "Yankı'dan"),
-        ("CouchSubs'a", "Yankı'ya"), ("CouchSubs'un", "Yankı'nın"), ("CouchSubs'u", "Yankı'yı"), ("CouchSubs", AppName),
+        ("CouchSubs'ın", "ViceDub'ın"), ("CouchSubs'ı", "ViceDub'ı"), ("CouchSubs'ta", "ViceDub'da"), ("CouchSubs'tan", "ViceDub'dan"),
+        ("CouchSubs'a", "ViceDub'a"), ("CouchSubs'un", "ViceDub'ın"), ("CouchSubs'u", "ViceDub'ı"), ("CouchSubs", AppName),
     ];
 
-    /// <summary>"CouchSubs" geçen metinde adı ve Türkçe ekini Yankı'ya uyarlar ("CouchSubs'ı" → "Yankı'yı").</summary>
+    /// <summary>"CouchSubs" geçen metinde adı ve Türkçe ekini ViceDub'a uyarlar ("CouchSubs'ı" → "ViceDub'ı").</summary>
     internal static string Brand(string text)
     {
         if (!text.Contains("CouchSubs", StringComparison.Ordinal)) return text;

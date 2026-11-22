@@ -7,14 +7,14 @@ namespace CouchSubs.Core.Tests;
 public class DataFolderTests
 {
     [Fact]
-    public void YankiHasItsOwnFolder() => Assert.EndsWith("Yanki", DataFolder.Root);
+    public void ViceDubHasItsOwnFolder() => Assert.EndsWith("ViceDub", DataFolder.Root);
 
     [Theory]
-    [InlineData("CouchSubs'ı yeniden açın", "Yankı'yı yeniden açın")]
-    [InlineData("CouchSubs'ın ayarları", "Yankı'nın ayarları")]
-    [InlineData("About CouchSubs", "About Yankı")]
+    [InlineData("CouchSubs'ı yeniden açın", "ViceDub'ı yeniden açın")]
+    [InlineData("CouchSubs'ın ayarları", "ViceDub'ın ayarları")]
+    [InlineData("About CouchSubs", "About ViceDub")]
     [InlineData("Jason: Hey", "Jason: Hey")]
-    public void ScreenTextsSayYanki(string text, string shown) => Assert.Equal(shown, Localizer.Brand(text));
+    public void ScreenTextsSayViceDub(string text, string shown) => Assert.Equal(shown, Localizer.Brand(text));
 
     [Fact]
     public void PointerFileNextToTheAppMovesTheDataFolder()
@@ -25,7 +25,7 @@ public class DataFolderTests
         {
             Directory.CreateDirectory(app);
             var local = Path.Combine(temp, "local");
-            Assert.Equal(Path.Combine(local, "Yanki"), DataFolder.Resolve(app, local));
+            Assert.Equal(Path.Combine(local, "ViceDub"), DataFolder.Resolve(app, local));
 
             File.WriteAllText(Path.Combine(app, DataFolder.PointerFile), "# açıklama\n..\\veri\n");
             Assert.Equal(Path.Combine(temp, "veri"), DataFolder.Resolve(app, local));
@@ -36,7 +36,7 @@ public class DataFolderTests
 
             // Boş dosya yok sayılır.
             File.WriteAllText(Path.Combine(app, DataFolder.PointerFile), "\n  \n");
-            Assert.Equal(Path.Combine(local, "Yanki"), DataFolder.Resolve(app, local));
+            Assert.Equal(Path.Combine(local, "ViceDub"), DataFolder.Resolve(app, local));
         }
         finally
         {

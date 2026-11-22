@@ -19,7 +19,7 @@ namespace CouchSubs.Core;
 /// </summary>
 public sealed class LinePool : IDisposable
 {
-    /// <summary>Yankı'da kapalı: havuz CouchSubs'ın sunucusudur, Yankı ona altyazı göndermez (ayarlardan açılabilir).</summary>
+    /// <summary>ViceDub'da kapalı: havuz CouchSubs'ın sunucusudur, ViceDub ona altyazı göndermez (ayarlardan açılabilir).</summary>
     public const bool EnabledByDefault = false;
     /// <summary>Sunucu adresi; denemede <c>COUCHSUBS_POOL_URL</c> ortam değişkeniyle değiştirilir.</summary>
     public static readonly Uri DefaultEndpoint = new("https://couchsubs-pool.enmera.workers.dev/v1/lines");

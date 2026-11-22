@@ -137,7 +137,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         };
         // Uygulama oturum sürerken kapandıysa oyunun profili açık kalmış olabilir: açılışta genel alanlar geri gelir.
         if (settings.ActiveAreaProfile is not null || settings.GeneralAreas is not null) settings = settings.WithGeneralAreas();
-        // Yankı: cinsiyet bilinmeyince rastgele verilmiş, adına uymayan yan karakter sesleri bir kez düzeltilir
+        // ViceDub: cinsiyet bilinmeyince rastgele verilmiş, adına uymayan yan karakter sesleri bir kez düzeltilir
         // (polis "Méndez" kadın sesiyle konuşuyordu).
         var localCast = settings.Dubbing.LocalCast.Copy();
         if (localCast.FixGenders()) settings = settings with { Dubbing = settings.Dubbing with { LocalCast = localCast } };
@@ -368,7 +368,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
 
     private readonly UserCorrections corrections;
 
-    /// <summary>Yankı: Geçmiş'te düzeltilen çeviriler; okuma hattı önce bunlara bakar.</summary>
+    /// <summary>ViceDub: Geçmiş'te düzeltilen çeviriler; okuma hattı önce bunlara bakar.</summary>
     public UserCorrections Corrections => corrections;
 
     /// <summary>Bir cümlenin Türkçesini düzeltir (konuşan adı olmadan); boş çeviri düzeltmeyi kaldırır.</summary>
@@ -2781,7 +2781,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     private readonly HashSet<string> genderAsked = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Yankı: cinsiyeti bilinmeyen yan karakter ilk konuştuğunda arka planda yapay zekâya sorulur; cümle beklemez (ilk
+    /// ViceDub: cinsiyeti bilinmeyen yan karakter ilk konuştuğunda arka planda yapay zekâya sorulur; cümle beklemez (ilk
     /// cümlesi addan tahminle okunur). Cevap kalıcı kaydedilir, ses uymuyorsa o cinsiyetten ses verilir.
     /// </summary>
     private void CheckGenders(IReadOnlyList<SpokenLine> lines)

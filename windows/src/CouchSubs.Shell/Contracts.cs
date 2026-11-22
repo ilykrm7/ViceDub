@@ -642,7 +642,7 @@ public interface IAppServices
     /// <summary>Yerel OmniVoice dublajı (VoiceStudio'nun Python ortamı); bu bilgisayarda yoksa null.</summary>
     IDubbingModel? LocalDubbing => null;
     /// <summary>
-    /// Yankı: konuşanın cinsiyetini yapay zekâya sorar (Gemini anahtarıyla; çeviriden ayrı model). Bilinemezse ya da bu
+    /// ViceDub: konuşanın cinsiyetini yapay zekâya sorar (Gemini anahtarıyla; çeviriden ayrı model). Bilinemezse ya da bu
     /// derlemede yoksa null; testlerde ağa çıkılmaz.
     /// </summary>
     Task<CouchSubs.Core.Dubbing.VoiceGender?> AskSpeakerGenderAsync(string key, string name, string? game, IReadOnlyList<string> lines) =>
@@ -668,7 +668,7 @@ public interface IAppServices
     /// <summary>Altyazı geçmişinin dosyası (%LOCALAPPDATA%\CouchSubs\history.json); testlerde null (diske yazılmaz).</summary>
     string? HistoryFile => null;
 
-    /// <summary>Yankı: kullanıcının düzelttiği çeviriler (duzeltmeler.json); testlerde null.</summary>
+    /// <summary>ViceDub: kullanıcının düzelttiği çeviriler (duzeltmeler.json); testlerde null.</summary>
     string? CorrectionsFile => null;
 }
 

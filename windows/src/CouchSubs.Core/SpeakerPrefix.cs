@@ -28,7 +28,7 @@ public static partial class SpeakerPrefix
         "location", "chapter", "mission", "task", "tutorial", "update", "info", "status", "level", "controls",
         "press", "hold", "tap", "remember", "example", "question", "answer", "result", "results", "time",
         "listen", "look", "wait", "okay", "ok", "well", "so", "yes", "no", "now", "then", "and", "but",
-        // Yankı: kimlik/belge alanları ("DOB: 06/13/1959" ekrandaki kimlik kartı konuşan sanılıp seslendiriliyordu)
+        // ViceDub: kimlik/belge alanları ("DOB: 06/13/1959" ekrandaki kimlik kartı konuşan sanılıp seslendiriliyordu)
         "dob", "id", "age", "sex", "height", "weight", "eyes", "hair", "address", "date", "case", "plate", "ssn", "dl",
     ];
 

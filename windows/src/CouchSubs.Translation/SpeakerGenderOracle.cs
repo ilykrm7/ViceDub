@@ -9,7 +9,7 @@ using CouchSubs.Core.Dubbing;
 namespace CouchSubs.Translation;
 
 /// <summary>
-/// Yankı: konuşan karakterin cinsiyetini Gemini'ye sorar (dublajda doğru ses için). Addan tahmin yanılıyordu ("Andy"
+/// ViceDub: konuşan karakterin cinsiyetini Gemini'ye sorar (dublajda doğru ses için). Addan tahmin yanılıyordu ("Andy"
 /// kadın, "Méndez" erkek polis). Model oyunu ve satırlardaki ipuçlarını ("she", "ma'am", "bro") kullanır. Her karakter
 /// için bir kez, arka planda sorulur; cümleler beklemez. Çeviri kotasını yemesin diye çeviriden farklı model kullanılır
 /// (Gemini'nin ücretsiz sınırı model başınadır).
