@@ -8,12 +8,12 @@ using Velopack.Sources;
 namespace ViceDub.App.Services;
 
 /// <summary>
-/// GitHub'daki sürümlerden güncelleme (Velopack). Yalnız kurulum dosyasıyla (CouchSubs-Setup.exe) kurulan uygulama
+/// GitHub'daki sürümlerden güncelleme (Velopack). Yalnız kurulum dosyasıyla (ViceDub-Setup.exe) kurulan uygulama
 /// kendini günceller; zip'ten açılan eski kopyada sürüm sayfası açılır.
 /// </summary>
 internal sealed class Updater : IUpdater
 {
-    private const string Repository = "https://github.com/yorulmazsinan/couchsubs";
+    private const string Repository = "https://github.com/ilykrm7/ViceDub";
     private readonly UpdateManager manager = new(new GithubSource(Repository, null, false));
     private UpdateInfo? pending;
 
@@ -40,9 +40,9 @@ internal sealed class Updater : IUpdater
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("CouchSubs");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("ViceDub");
             using var document = System.Text.Json.JsonDocument.Parse(
-                await http.GetStringAsync("https://api.github.com/repos/yorulmazsinan/couchsubs/releases/latest"));
+                await http.GetStringAsync("https://api.github.com/repos/ilykrm7/ViceDub/releases/latest"));
             var tag = document.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v');
             return tag is not null && AppVersion.IsNewer(tag, AppVersion.Current(typeof(Updater).Assembly)) ? tag : null;
         }

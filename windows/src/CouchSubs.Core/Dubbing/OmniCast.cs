@@ -27,7 +27,7 @@ public static class OmniVoices
         new("kadin-genc-kalin", VoiceGender.Female, "genç, kalın", "female, young adult, low pitch", 93, "Kadın 5"),
         new("kadin-yasli", VoiceGender.Female, "yaşlı", "female, elderly, moderate pitch", 63, "Kadın 6"),
         new("kadin-ergen", VoiceGender.Female, "ergen", "female, teenager, high pitch", 83, "Kadın 7"),
-        // Ana karakterlere özel sesler: Kerim'in adaylardan seçtikleri. Sesin karakteri örnek cümlenin söylenişinden gelir.
+        // Ana karakterlere özel sesler: adaylar arasından seçildi. Sesin karakteri örnek cümlenin söylenişinden gelir.
         new("cal", VoiceGender.Male, "genç, şakacı", "male, young adult, high pitch", 4104, "Cal",
             "[laughter] Dostum, ciddi misin? Bu iş tam bana göre, hiç merak etme!") { Reserved = true },
         new("jason", VoiceGender.Male, "yakışıklı, esprili, güçlü", "male, middle-aged, low pitch", 3205, "Jason",

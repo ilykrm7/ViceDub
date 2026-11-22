@@ -119,8 +119,6 @@ public partial class SettingsPage : UserControl
             var crowded = CpuThreadOptions.NearCapacity(threads, Environment.ProcessorCount);
             ThreadHint.Text = crowded ? "Çoğu çekirdeği kullanır, oyunu yavaşlatabilir" : "İşlemcide çeviri için";
             ThreadHint.Foreground = (Brush)FindResource(crowded ? "YOrange" : "YDim");
-            Packs.IsChecked = s.GamePacks;
-            Pool.IsChecked = s.SharePool;
             NavTranslationHint.Text = s.Engine == TranslationEngine.Gemini ? $"Gemini · {Localizer.Current[AiProvider.Gemini.Model(s.GeminiModel).Label]}"
                 : s.Engine == TranslationEngine.Free ? "yerel (opus-mt)" : s.Engine.DisplayName();
             ShowOtherEngine();
@@ -237,8 +235,6 @@ public partial class SettingsPage : UserControl
     {
         ShowSpeakerNames = ShowNames.IsChecked == true,
         TranslationDevice = DeviceGpu.IsChecked == true ? TranslationDevice.Gpu : TranslationDevice.Cpu,
-        GamePacks = Packs.IsChecked == true,
-        SharePool = Pool.IsChecked == true,
     });
 
     private void OnThreads(object sender, RoutedEventArgs e)

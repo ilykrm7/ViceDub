@@ -20,7 +20,7 @@
         <TextBlock Text="{t:T 'The Xbox home console picture uses the open source approach of Greenlight (MIT).'}" Style="{StaticResource SecondaryText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
         <TextBlock Text="{t:T 'Translation model: OPUS-MT, University of Helsinki (CC BY 4.0).'}" Style="{StaticResource SecondaryText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
         <TextBlock TextAlignment="Center" Margin="0,12,0,0">
-            <Hyperlink NavigateUri="https://github.com/yorulmazsinan/couchsubs" RequestNavigate="OnLink"><Run Text="{t:T 'Source code'}" /></Hyperlink>
+            <Hyperlink NavigateUri="https://github.com/ilykrm7/ViceDub" RequestNavigate="OnLink"><Run Text="{t:T 'Source code'}" /></Hyperlink>
             <Run Text="  ·  " />
             <Hyperlink NavigateUri="https://github.com/chiaki-ng/chiaki-ng" RequestNavigate="OnLink">chiaki-ng</Hyperlink>
             <Run Text="  ·  " />

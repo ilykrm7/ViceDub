@@ -71,11 +71,11 @@ public sealed class LiveServices : IAppServices
     // ViceDub'ın güncelleme kaynağı yok (CouchSubs sürümlerine bakmasın).
     public IUpdater? Updater => null;
     public IFirewall? Firewall { get; } = new WindowsFirewall();
-    // Oyun paketleri: uygulamaya gömülü olanlar ve %LOCALAPPDATA%\CouchSubs\packs klasöründekiler.
+    // Oyun paketleri: uygulamaya gömülü paket yok; yalnız veri klasöründeki packs klasörüne konanlar.
     public GamePackLibrary? GamePacks { get; } = new(GamePackLibrary.EmbeddedPacks, GamePackLibrary.UserDirectory);
     public PackMatch? FindInPacks(string text) => GamePacks is { } packs ? PackLookup.Match(packs, text) : null;
-    public LinePool? Pool { get; } = new(Path.Combine(AppPaths.Data, "pool.json"),
-        AppVersion.Current(System.Reflection.Assembly.GetEntryAssembly() ?? typeof(LiveServices).Assembly));
+    // Ortak satır havuzu CouchSubs'ın sunucusuna gider; ViceDub hiçbir satırı dışarı göndermez.
+    public LinePool? Pool => null;
     public string? HistoryFile { get; } = Path.Combine(AppPaths.Data, "history.json");
     public string? CorrectionsFile { get; } = Path.Combine(AppPaths.Data, "duzeltmeler.json");
     public Task<RunningGame?> RunningGameAsync(string host) => ConsoleDiscovery.RunningGameAsync(host);

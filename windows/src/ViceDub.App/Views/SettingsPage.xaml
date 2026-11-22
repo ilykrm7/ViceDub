@@ -253,14 +253,6 @@
                     <StackPanel><TextBlock Text="İş parçacığı" Style="{StaticResource YRowTitle}"/><TextBlock x:Name="ThreadHint" Text="İşlemcide çeviri için" Style="{StaticResource YRowHint}"/></StackPanel>
                   </DockPanel>
                   <DockPanel Margin="0,8">
-                    <ToggleButton x:Name="Packs" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnPreference"/>
-                    <StackPanel><TextBlock Text="Oyun paketleri" Style="{StaticResource YRowTitle}"/><TextBlock Text="Hazır çeviriler (GTA 6 için yok)" Style="{StaticResource YRowHint}"/></StackPanel>
-                  </DockPanel>
-                  <DockPanel Margin="0,8">
-                    <ToggleButton x:Name="Pool" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnPreference"/>
-                    <StackPanel><TextBlock Text="Ortak havuza gönder" Style="{StaticResource YRowTitle}"/><TextBlock Text="İngilizce satırlar CouchSubs sunucusuna gider" Style="{StaticResource YRowHint}"/></StackPanel>
-                  </DockPanel>
-                  <DockPanel Margin="0,8">
                     <TextBlock x:Name="CacheCount" DockPanel.Dock="Right" Style="{StaticResource YMonoText}" Foreground="{StaticResource YMuted}" VerticalAlignment="Center"/>
                     <StackPanel><TextBlock Text="Önbellek" Style="{StaticResource YRowTitle}"/><TextBlock Text="çevrilmiş cümle" Style="{StaticResource YRowHint}"/></StackPanel>
                   </DockPanel>

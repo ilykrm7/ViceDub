@@ -141,7 +141,7 @@ public static class ScreenRenderer
             if (window.Host.Content is SettingsPage page) page.ShowOtherEngines();
             return Detach(window);
         }, 1440, 900, Path.Combine(folder, "vicedub-ayarlar-diger.png"));
-        // Kerim'in ekranındaki gerçek boyut (1920×1080 %125, pencere çalışma alanının %88'i).
+        // Tipik dizüstü ekranındaki gerçek boyut (1920×1080 %125, pencere çalışma alanının %88'i).
         Save(() =>
         {
             var window = new ViceDubWindow(controller);

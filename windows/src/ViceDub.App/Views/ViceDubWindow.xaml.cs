@@ -136,7 +136,7 @@ public partial class ViceDubWindow : Window
         }
     }
 
-    /// <summary>Kurulum bittiyse Canlı sayfası, bitmediyse sihirbaz (eski görünümüyle; Kerim'in kurulumu bitti).</summary>
+    /// <summary>Kurulum bittiyse Canlı sayfası, bitmediyse sihirbaz (eski görünümüyle).</summary>
     private void ShowScreen(bool force = false)
     {
         var main = controller.Step == OnboardingStep.Done;
