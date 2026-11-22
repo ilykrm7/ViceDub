@@ -1,0 +1,273 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# ViceDub (Windows): yerel DLL'i (libchiaki + FFmpeg) MSYS2 ile kaynaktan derler, .NET testlerini koşar, uygulamayı
+# yayınlar ve kurulum dosyasını (Velopack) üretir. "v*" etiketinde dosyalar GitHub sürümüne yüklenir.
+# CouchSubs'ın windows.yml'inden uyarlandı (Xbox, TV paketleri ve ekran görüntüleri çıkarıldı; uv ve OmniVoice eklendi).
+name: windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FFMPEG_VERSION: "7.1.2"
+
+jobs:
+  native:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Satır sonları olduğu gibi kalsın
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
+      - uses: actions/checkout@v4
+
+      - name: chiaki-ng ve gereken alt modüller
+        shell: pwsh
+        run: |
+          git submodule update --init --depth 1 third-party/chiaki-ng
+          git -C third-party/chiaki-ng submodule update --init --depth 1 third-party/nanopb third-party/jerasure third-party/gf-complete third-party/curl
+          git -C third-party/chiaki-ng apply ../patches/chiaki-takion-send-after-close.patch
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: mingw64
+          update: true
+          install: make diffutils tar xz
+          pacboy: >-
+            cc:p
+            cmake:p
+            ninja:p
+            pkgconf:p
+            nasm:p
+            python:p
+            python-protobuf:p
+            protobuf:p
+            openssl:p
+            json-c:p
+            libevent:p
+            miniupnpc:p
+
+      - name: FFmpeg önbelleği
+        id: ffmpeg-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ffmpeg-prefix
+          key: ffmpeg-${{ env.FFMPEG_VERSION }}-mingw64-h264-swscale-v1
+
+      # LGPL, yalnız h264 çözücü + ayrıştırıcı ve swscale; statik.
+      - name: FFmpeg (kaynaktan, en küçük yapılandırma)
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: |
+          PREFIX="$PWD/ffmpeg-prefix"
+          mkdir -p ffmpeg-src
+          if curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o ffmpeg.tar.xz "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"; then
+            tar -xJf ffmpeg.tar.xz -C ffmpeg-src --strip-components=1
+          else
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o ffmpeg.tar.gz "https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n${FFMPEG_VERSION}.tar.gz"
+            tar -xzf ffmpeg.tar.gz -C ffmpeg-src --strip-components=1
+          fi
+          cd ffmpeg-src
+          ./configure --prefix="$PREFIX" \
+            --enable-static --disable-shared --disable-debug \
+            --disable-everything --disable-autodetect --enable-w32threads \
+            --disable-programs --disable-doc --disable-network \
+            --disable-avdevice --disable-avformat --disable-avfilter --disable-swresample \
+            --enable-avcodec --enable-avutil --enable-swscale \
+            --enable-decoder=h264 --enable-parser=h264
+          make -j"$(nproc)"
+          make install
+
+      - name: FFmpeg'i önbelleğe yaz
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ffmpeg-prefix
+          key: ${{ steps.ffmpeg-cache.outputs.cache-primary-key }}
+
+      - name: Yapılandır
+        run: cmake -S windows/native -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release -DFFMPEG_PREFIX="$PWD/ffmpeg-prefix"
+
+      - name: Derle
+        run: cmake --build build/native
+
+      - name: Yerel testler
+        run: build/native/couchsubs_native_test.exe windows/native/tests/sample-1080p.h264
+
+      - name: DLL yalnız Windows'un kendi DLL'lerine bağlı olmalı
+        run: |
+          DLL=build/native/couchsubs_native.dll
+          objdump -p "$DLL" | grep 'DLL Name' | tee deps.txt
+          allowed='^(kernel32|user32|advapi32|shell32|ole32|oleaut32|gdi32|ws2_32|wsock32|iphlpapi|bcrypt|bcryptprimitives|crypt32|secur32|normaliz|msvcrt|ntdll|api-ms-win-.*|ucrtbase)\.dll$'
+          bad=$(awk '{print tolower($3)}' deps.txt | grep -Ev "$allowed" || true)
+          if [ -n "$bad" ]; then echo "İzin verilmeyen bağımlılık: $bad"; exit 1; fi
+          for fn in cs_init cs_discover cs_discover_ex cs_wake cs_register cs_session_start cs_session_stop; do
+            objdump -p "$DLL" | grep -qw "$fn" || { echo "Dışa aktarılmamış: $fn"; exit 1; }
+          done
+          ls -l "$DLL"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vicedub-native
+          path: build/native/couchsubs_native.dll
+          if-no-files-found: error
+
+  dotnet:
+    runs-on: windows-latest
+    needs: native
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vicedub-native
+          path: windows/native/bin
+
+      - name: Derle
+        run: dotnet build windows/ViceDub.slnx -c Release
+
+      # Zamanlamaya bakan testler var; test projeleri aynı anda koşup işlemciyi paylaşmasın.
+      - name: Testler
+        run: dotnet test windows/ViceDub.slnx -c Release --no-build -m:1
+
+      # Sürüm etiketten gelir (v0.1.0-beta.1 → 0.1.0-beta.1).
+      - name: Yayınla
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION=0.1.0-dev; fi
+          dotnet publish windows/src/ViceDub.App -c Release -r win-x64 --self-contained -o publish/ViceDub -p:Version="$VERSION"
+
+      # CTranslate2'nin resmi Windows wheel'i CPU ve NVIDIA CUDA kodunu içerir. Python uygulamayla birlikte gelir.
+      - name: CTranslate2 çalışma zamanı (yerel çeviri)
+        shell: pwsh
+        run: |
+          $runtime = Join-Path (Resolve-Path publish/ViceDub) 'ct2'
+          New-Item -ItemType Directory -Force $runtime | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'python-embed.zip'
+          Invoke-WebRequest 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip' -OutFile $zip
+          $sha = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          if ($sha -ne '4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3') { throw "Python gömülü paketinin özeti tutmuyor: $sha" }
+          Expand-Archive -LiteralPath $zip -DestinationPath $runtime
+          Set-Content -LiteralPath (Join-Path $runtime 'python312._pth') -Value @('python312.zip', '.', 'Lib\site-packages', 'import site')
+          python -m pip install --disable-pip-version-check --no-deps --require-hashes --only-binary=:all: `
+            --python-version 3.12 --platform win_amd64 --implementation cp `
+            --target (Join-Path $runtime 'Lib\site-packages') -r windows/ct2/requirements.txt
+          Copy-Item windows/ct2/worker.py (Join-Path $runtime 'worker.py')
+          & (Join-Path $runtime 'python.exe') -c 'import ctranslate2; print("CTranslate2", ctranslate2.__version__)'
+
+      # Visual C++ çalışma zamanı uygulamanın yanına (Microsoft'un belgelediği uygulama yanı dağıtım; yönetici izni gerekmez).
+      - name: Visual C++ çalışma zamanı (uygulamanın yanına)
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "Visual Studio C++ araçları bulunamadı" }
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" -Directory |
+            Where-Object { $_.Parent.Parent.Name -match '^\d+\.\d+\.\d+$' } |
+            Sort-Object { [version]$_.Parent.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $crt) { throw "Visual C++ redist klasörü (Microsoft.VC14x.CRT) bulunamadı" }
+          Copy-Item "$($crt.FullName)\*.dll" publish/ViceDub/
+          Copy-Item "$($crt.FullName)\*.dll" publish/ViceDub/ct2/
+
+      # Yedek ses motoru (Kyutai pocket-tts, MIT; NVIDIA olmayan bilgisayarlar için): sabit sürüm, özeti denetlenir.
+      - name: Pocket ses motoru
+        shell: bash
+        run: ./scripts/fetch-pocket-tts.sh windows publish/ViceDub/tts
+
+      # Yerel OmniVoice ses motorunu ilk kullanımda kuran uv: sabit sürüm, özeti denetlenir.
+      - name: uv (ses motoru kurulumu)
+        shell: bash
+        run: ./scripts/fetch-uv.sh publish/ViceDub/uv
+
+      - name: Yayın klasörü tam mı
+        shell: pwsh
+        run: |
+          $dir = Resolve-Path publish/ViceDub
+          foreach ($f in "ViceDub.exe", "couchsubs_native.dll", "tts/pocket-tts.exe", "uv/uv.exe", "ct2/python.exe", "ct2/worker.py",
+                         "omnivoice/server.py", "omnivoice/requirements.txt", "omnivoice/requirements-torch.txt", "omnivoice/voices/jason-3205-e16101fa.wav",
+                         "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll") {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "$f yayın klasöründe yok" }
+          }
+          if (-not (Get-ChildItem (Join-Path $dir 'ct2/Lib/site-packages/ctranslate2') -Filter '*.pyd')) { throw 'CTranslate2 uzantısı yok' }
+
+      # Yayına girecek gömülü çalışma zamanıyla gerçek OPUS-MT/CTranslate2 modelinden örnek satırlar çevrilir (işlemcide).
+      - name: CTranslate2 gerçek model testi
+        shell: pwsh
+        run: |
+          $env:COUCHSUBS_DOWNLOAD_TEST_MODELS = '1'
+          $env:COUCHSUBS_CT2_RUNTIME = (Resolve-Path publish/ViceDub/ct2).Path
+          $env:CUDA_VISIBLE_DEVICES = '-1'
+          $env:COUCHSUBS_TEST_EXPECT_GPU_FALLBACK = '1'
+          dotnet test windows/tests/CouchSubs.Translation.Tests/CouchSubs.Translation.Tests.csproj -c Release --no-build -m:1 --filter 'FullyQualifiedName~TranslationIntegrationTests'
+
+      # Kurulum dosyası ve uygulama içi güncelleme paketleri (Velopack, MIT). Etikette önceki sürüm indirilir, yalnız
+      # değişen parçalar (delta) da üretilir. Uygulama verisi %LOCALAPPDATA%\ViceDub'da, kurulum ViceDubApp'te: ayrı kalır.
+      - name: Kurulum dosyası
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.1.0-dev" }
+          Copy-Item -Recurse publish/ViceDub pack
+          Copy-Item LICENSE, NOTICE, THIRD-PARTY-NOTICES.md, THIRD-PARTY-NOTICES-VICEDUB.md pack/
+          dotnet tool install -g vpk --version 1.2.161
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" -o Releases
+            if ($LASTEXITCODE -ne 0) { Write-Host "Önceki sürüm yok; yalnız tam paket üretilecek." }
+          }
+          # --framework webview2: PlayStation giriş penceresi WebView2 ister; eksik bilgisayarlarda kurulum onu da kurar.
+          vpk pack --packId ViceDubApp --packVersion $version --packDir pack --mainExe ViceDub.exe --framework webview2 `
+            --packTitle ViceDub --packAuthors ViceDub --icon windows/src/ViceDub.App/Assets/ViceDub.ico --outputDir Releases
+          if ($LASTEXITCODE -ne 0) { throw "vpk pack başarısız" }
+          New-Item -ItemType Directory installer | Out-Null
+          Move-Item Releases/ViceDubApp-win-Setup.exe installer/ViceDub-Setup.exe
+          Move-Item Releases/ViceDubApp-win-Portable.zip installer/ViceDub-Portable.zip
+          Get-ChildItem Releases -File |
+            Where-Object { $_.Name -like "*$version*" -or $_.Name -like "releases.*.json" -or $_.Name -like "assets.*.json" -or $_.Name -eq "RELEASES" } |
+            ForEach-Object { Copy-Item $_.FullName installer/ }
+          Get-ChildItem installer
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vicedub-windows-installer
+          path: installer/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    needs: dotnet
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vicedub-windows-installer
+          path: installer
+
+      - name: GitHub sürümü
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installer/* --repo "$GITHUB_REPOSITORY" --title "ViceDub ${GITHUB_REF_NAME#v}" \
+            --notes "Kurulum: ViceDub-Setup.exe dosyasını indirip çalıştırın. Ayrıntılar README'de."

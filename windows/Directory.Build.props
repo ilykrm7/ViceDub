@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>0.1.0</Version>
-    <Company>Enmera</Company>
+    <Company>ViceDub</Company>
     <Product>ViceDub</Product>
     <Copyright>AGPL-3.0. Uses chiaki-ng (AGPL-3.0).</Copyright>
     <!-- WPF projesi Mac'te de derlenebilsin (çalıştırmak için Windows gerekir). -->
