@@ -306,7 +306,10 @@ public partial class LivePage : UserControl
         catch (Exception error) { StartupGuard.Log("Ses dinletilemedi", error); }
     }
 
-    private void OnEditCast(object sender, RoutedEventArgs e) => SettingsWindow.Open(Window.GetWindow(this), controller);
+    /// <summary>Kadro sayfasını açar (ViceDub penceresi verir).</summary>
+    public Action? OpenCast { get; init; }
+
+    private void OnEditCast(object sender, RoutedEventArgs e) => OpenCast?.Invoke();
 
     // ---- Yardımcılar ----
 

@@ -42,7 +42,7 @@
                 </StackPanel>
               </StackPanel>
             </RadioButton>
-            <RadioButton Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Dubbing">
+            <RadioButton x:Name="NavDubbing" Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Dubbing">
               <StackPanel Orientation="Horizontal">
                 <c:LineIcon Data="M12,3 A3,3 0 0 0 9,6 V12 A3,3 0 0 0 15,12 V6 A3,3 0 0 0 12,3 Z M19,11 A7,7 0 0 1 5,11 M12,18 V21" Size="18" Margin="0,1,11,0" VerticalAlignment="Top"/>
                 <StackPanel>
@@ -51,7 +51,7 @@
                 </StackPanel>
               </StackPanel>
             </RadioButton>
-            <RadioButton Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Ocr">
+            <RadioButton x:Name="NavOcr" Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Ocr">
               <StackPanel Orientation="Horizontal">
                 <c:LineIcon Data="M4,7 V5 H20 V7 M9,19 H15 M12,5 V19" Size="18" Margin="0,1,11,0" VerticalAlignment="Top"/>
                 <StackPanel>
@@ -60,21 +60,39 @@
                 </StackPanel>
               </StackPanel>
             </RadioButton>
-            <RadioButton Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Connection">
+            <RadioButton x:Name="NavConnection" Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Connection">
               <StackPanel Orientation="Horizontal">
                 <c:LineIcon Data="M5,6 H19 A3,3 0 0 1 22,9 V15 A3,3 0 0 1 19,18 H5 A3,3 0 0 1 2,15 V9 A3,3 0 0 1 5,6 Z M6,12 H10 M8,10 V14 M15,11 H15.01 M18,13 H18.01" Size="18" Margin="0,1,11,0" VerticalAlignment="Top"/>
                 <StackPanel>
-                  <TextBlock Text="PS5 bağlantısı ve kısayollar" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="PS5 bağlantısı" Style="{StaticResource YRowTitle}"/>
                   <TextBlock x:Name="NavConnectionHint" Style="{StaticResource YRowHint}" FontSize="11.5"/>
                 </StackPanel>
               </StackPanel>
             </RadioButton>
-            <RadioButton Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="General">
+            <RadioButton x:Name="NavShortcuts" Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Shortcuts">
+              <StackPanel Orientation="Horizontal">
+                <c:LineIcon Data="M3,7 A2,2 0 0 1 5,5 H19 A2,2 0 0 1 21,7 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z M7,9 H7.01 M11,9 H11.01 M15,9 H15.01 M7,13 H7.01 M17,13 H17.01 M11,13 H13 M8,16 H16" Size="18" Margin="0,1,11,0" VerticalAlignment="Top"/>
+                <StackPanel>
+                  <TextBlock Text="Kısayollar" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock x:Name="NavShortcutsHint" Style="{StaticResource YRowHint}" FontSize="11.5"/>
+                </StackPanel>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavStream" Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="Stream">
+              <StackPanel Orientation="Horizontal">
+                <c:LineIcon Data="M3,6 A2,2 0 0 1 5,4 H19 A2,2 0 0 1 21,6 V15 A2,2 0 0 1 19,17 H5 A2,2 0 0 1 3,15 Z M8,21 H16 M12,17 V21 M10,8 L15,10.5 L10,13 Z" Size="18" Margin="0,1,11,0" VerticalAlignment="Top"/>
+                <StackPanel>
+                  <TextBlock Text="Yayın" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="OBS katmanı · yayın penceresi" Style="{StaticResource YRowHint}" FontSize="11.5"/>
+                </StackPanel>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavGeneral" Style="{StaticResource YSubNav}" GroupName="SettingsNav" Checked="OnNav" Tag="General">
               <StackPanel Orientation="Horizontal">
                 <c:LineIcon Data="M12,8 A4,4 0 1 0 12.01,8 M12,2 V4 M12,20 V22 M4.93,4.93 L6.34,6.34 M17.66,17.66 L19.07,19.07 M2,12 H4 M20,12 H22 M4.93,19.07 L6.34,17.66 M17.66,6.34 L19.07,4.93" Size="18" Margin="0,1,11,0" VerticalAlignment="Top"/>
                 <StackPanel>
                   <TextBlock Text="Genel" Style="{StaticResource YRowTitle}"/>
-                  <TextBlock Text="veri klasörü · hakkında" Style="{StaticResource YRowHint}" FontSize="11.5"/>
+                  <TextBlock Text="veri klasörü · yeniden kurulum" Style="{StaticResource YRowHint}" FontSize="11.5"/>
                 </StackPanel>
               </StackPanel>
             </RadioButton>
@@ -113,10 +131,65 @@
                     <StackPanel>
                       <TextBlock x:Name="OtherTitle" Text="Diğer" Style="{StaticResource YRowTitle}" FontSize="14"/>
                       <TextBlock Text="DeepL, OpenAI, Claude ya da kendi sunucun." Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" Margin="0,6,0,6"/>
-                      <Button Content="Ayarla ›" Style="{StaticResource YLinkButton}" HorizontalAlignment="Left" Click="OnOtherEngines"/>
+                      <Button x:Name="OtherToggle" Content="Ayarla ›" Style="{StaticResource YLinkButton}" HorizontalAlignment="Left" Click="OnOtherEngines"/>
                     </StackPanel>
                   </Border>
                 </UniformGrid>
+
+                <!-- Diğer motorlar: DeepL, OpenAI, Claude, yerel yapay zekâ (Ollama, LM Studio) -->
+                <Border x:Name="OtherPanel" Margin="0,12,0,0" CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource YLine2}" Background="{StaticResource YBg2}" Padding="14,12" Visibility="Collapsed">
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Text="seçince çeviri o motora geçer" Style="{StaticResource YRowHint}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                      <Border Style="{StaticResource YSegBox}">
+                        <StackPanel Orientation="Horizontal">
+                          <RadioButton x:Name="OtherDeepL" Content="DeepL" Style="{StaticResource YSeg}" GroupName="OtherEngine" Tag="DeepL" Click="OnOtherEngine"/>
+                          <RadioButton x:Name="OtherOpenAi" Content="OpenAI" Style="{StaticResource YSeg}" GroupName="OtherEngine" Tag="OpenAi" Click="OnOtherEngine"/>
+                          <RadioButton x:Name="OtherClaude" Content="Claude" Style="{StaticResource YSeg}" GroupName="OtherEngine" Tag="Claude" Click="OnOtherEngine"/>
+                          <RadioButton x:Name="OtherLocal" Content="yerel yapay zekâ" Style="{StaticResource YSeg}" GroupName="OtherEngine" Tag="Local" Click="OnOtherEngine"/>
+                        </StackPanel>
+                      </Border>
+                    </DockPanel>
+                    <TextBlock x:Name="OtherHint" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" Margin="0,10,0,0"/>
+                    <StackPanel x:Name="OtherDetails" Margin="0,10,0,0">
+                      <!-- Yerel yapay zekâ: adres ve model adı alandan çıkınca kaydedilir -->
+                      <StackPanel x:Name="OtherLocalPanel" Margin="0,0,0,10">
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                          <TextBlock Text="Sunucu adresi" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                          <TextBox x:Name="LocalAddress" Grid.Column="1" Style="{StaticResource YTextBox}" FontFamily="{StaticResource YMono}" FontSize="12.5" Margin="0,0,0,8" LostKeyboardFocus="OnLocalChanged" KeyDown="OnLocalKey"/>
+                          <TextBlock Grid.Row="1" Text="Model adı" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                          <TextBox x:Name="LocalModel" Grid.Row="1" Grid.Column="1" Style="{StaticResource YTextBox}" FontFamily="{StaticResource YMono}" FontSize="12.5" LostKeyboardFocus="OnLocalChanged" KeyDown="OnLocalKey"/>
+                        </Grid>
+                        <WrapPanel Margin="0,8,0,0">
+                          <Button Content="Ollama" Style="{StaticResource YGhostButton}" Height="30" FontSize="12.5" Margin="0,0,8,0" Click="OnUseOllama"/>
+                          <Button Content="LM Studio" Style="{StaticResource YGhostButton}" Height="30" FontSize="12.5" Click="OnUseLmStudio"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="LocalAddressError" Style="{StaticResource YRowHint}" Foreground="{StaticResource YOrange}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                        <TextBlock Text="Model adını sunucunun gösterdiği gibi yaz. Ollama'da önce indir: ollama pull qwen2.5:7b. LM Studio'da modeli yükleyip yerel sunucuyu başlat." Style="{StaticResource YRowHint}" Margin="0,6,0,0"/>
+                      </StackPanel>
+                      <DockPanel>
+                        <TextBlock x:Name="OtherKeyState" DockPanel.Dock="Right" Style="{StaticResource YSmall}"/>
+                        <TextBlock x:Name="OtherKeyLabel" Text="API anahtarı" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}"/>
+                      </DockPanel>
+                      <DockPanel Margin="0,7,0,0">
+                        <Button x:Name="OtherRemove" DockPanel.Dock="Right" Content="Kaldır" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnOtherRemove"/>
+                        <Button x:Name="OtherTest" DockPanel.Dock="Right" Content="Dene" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnOtherTest"/>
+                        <Button x:Name="OtherSave" DockPanel.Dock="Right" Content="Kaydet ve dene" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnOtherSave"/>
+                        <PasswordBox x:Name="OtherKeyBox" Style="{StaticResource YPasswordBox}"/>
+                      </DockPanel>
+                      <Button x:Name="OtherKeyLink" Style="{StaticResource YLinkButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnOtherKeyLink"/>
+                      <StackPanel x:Name="OtherModelPanel" Margin="0,10,0,0">
+                        <TextBlock Text="Model" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" Margin="0,0,0,7"/>
+                        <Border Style="{StaticResource YSegBox}">
+                          <WrapPanel x:Name="OtherModels"/>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock x:Name="OtherStatus" Style="{StaticResource YSmall}" Margin="0,10,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
 
                 <Border x:Name="StatusCard" Margin="0,12,0,0" CornerRadius="12" BorderThickness="1" Padding="14,12" Visibility="Collapsed">
                   <DockPanel>
@@ -173,6 +246,12 @@
                     </Border>
                     <StackPanel><TextBlock Text="Yerel çeviri nerede" Style="{StaticResource YRowTitle}"/><TextBlock Text="Gemini kullanılamayınca da" Style="{StaticResource YRowHint}"/></StackPanel>
                   </DockPanel>
+                  <DockPanel x:Name="ThreadRow" Margin="0,8">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
+                      <StackPanel x:Name="ThreadChoices" Orientation="Horizontal"/>
+                    </Border>
+                    <StackPanel><TextBlock Text="İş parçacığı" Style="{StaticResource YRowTitle}"/><TextBlock x:Name="ThreadHint" Text="İşlemcide çeviri için" Style="{StaticResource YRowHint}"/></StackPanel>
+                  </DockPanel>
                   <DockPanel Margin="0,8">
                     <ToggleButton x:Name="Packs" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnPreference"/>
                     <StackPanel><TextBlock Text="Oyun paketleri" Style="{StaticResource YRowTitle}"/><TextBlock Text="Hazır çeviriler (GTA 6 için yok)" Style="{StaticResource YRowHint}"/></StackPanel>
@@ -201,7 +280,7 @@
                   <StackPanel><TextBlock Text="Dublaj açık" Style="{StaticResource YRowTitle}"/><TextBlock Text="Kapalıyken yalnız altyazı" Style="{StaticResource YRowHint}"/></StackPanel>
                 </DockPanel>
                 <DockPanel Margin="0,8">
-                  <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
+                  <Border x:Name="VoiceEngineBox" DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton x:Name="VoiceLocal" Content="OmniVoice" Style="{StaticResource YSeg}" GroupName="Voice" Click="OnDubbing"/>
                       <RadioButton x:Name="VoicePocket" Content="Pocket" Style="{StaticResource YSeg}" GroupName="Voice" Click="OnDubbing"/>
@@ -224,11 +303,39 @@
                   <ToggleButton x:Name="NamedOnly" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnDubbing"/>
                   <StackPanel><TextBlock Text="Yalnız adı yazan satırlar" Style="{StaticResource YRowTitle}"/><TextBlock Text="Görev ve tuş yazıları seslendirilmez" Style="{StaticResource YRowHint}"/></StackPanel>
                 </DockPanel>
+                <DockPanel Margin="0,8">
+                  <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="OutputComputer" Content="bu bilgisayar" Style="{StaticResource YSeg}" GroupName="VoiceOutput" Tag="Computer" Click="OnVoiceOutput"/>
+                      <RadioButton x:Name="OutputTv" Content="TV" Style="{StaticResource YSeg}" GroupName="VoiceOutput" Tag="Tv" Click="OnVoiceOutput"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel><TextBlock Text="Ses nereden çıksın" Style="{StaticResource YRowTitle}"/><TextBlock Text="Kulaklık bu bilgisayara bağlıysa: bu bilgisayar" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <!-- Google Chirp anahtarı (şifreli saklanır) -->
+                <StackPanel x:Name="GooglePanel" Margin="0,10,0,4">
+                  <DockPanel>
+                    <TextBlock x:Name="GoogleKeyState" DockPanel.Dock="Right" Style="{StaticResource YSmall}"/>
+                    <TextBlock Text="Google Cloud Text-to-Speech anahtarı (yalnız Text-to-Speech izinli)" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}"/>
+                  </DockPanel>
+                  <DockPanel Margin="0,7,0,0">
+                    <Button x:Name="GoogleRemove" DockPanel.Dock="Right" Content="Kaldır" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnGoogleRemove"/>
+                    <Button x:Name="GoogleSave" DockPanel.Dock="Right" Content="Kaydet ve dene" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnGoogleSave"/>
+                    <PasswordBox x:Name="GoogleKey" Style="{StaticResource YPasswordBox}"/>
+                  </DockPanel>
+                  <TextBlock x:Name="GoogleStatus" Style="{StaticResource YRowHint}" Margin="0,6,0,0"/>
+                </StackPanel>
+                <!-- Pocket sesleri bir kez iner -->
+                <DockPanel x:Name="PocketDownload" Margin="0,10,0,4">
+                  <Button x:Name="PocketDownloadButton" DockPanel.Dock="Right" Content="Sesleri indir" Style="{StaticResource YGhostButton}" Margin="12,0,0,0" Click="OnPocketDownload"/>
+                  <StackPanel><TextBlock Text="Pocket sesleri yüklü değil" Style="{StaticResource YRowTitle}"/><TextBlock x:Name="PocketProgress" Text="Bir kez iner (440 MB)" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="DubbingError" Style="{StaticResource YSmall}" Foreground="{StaticResource YOrange}" Margin="0,6,0,4" Visibility="Collapsed"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource YPanel}" Padding="18,14" Margin="0,14,0,0">
               <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Gelişmiş dublaj ayarları" Style="{StaticResource YGhostButton}" Click="OnAdvancedDubbing"/>
+                <Button DockPanel.Dock="Right" Content="Kadroyu aç" Style="{StaticResource YGhostButton}" Click="OnOpenCast"/>
                 <StackPanel><TextBlock Text="Karakter sesleri" Style="{StaticResource YRowTitle}"/><TextBlock Text="Jason, Lucia, Cal ve yan karakterlerin sesleri Kadro sayfasında." Style="{StaticResource YRowHint}"/></StackPanel>
               </DockPanel>
             </Border>
@@ -249,6 +356,10 @@
                   </Border>
                   <StackPanel><TextBlock Text="Motor" Style="{StaticResource YRowTitle}"/><TextBlock Text="Gelişmiş: daha doğru, işlemcide çalışır" Style="{StaticResource YRowHint}"/></StackPanel>
                 </DockPanel>
+                <DockPanel x:Name="OcrDownload" Margin="0,4,0,8" Visibility="Collapsed">
+                  <Button x:Name="OcrDownloadButton" DockPanel.Dock="Right" Content="Modeli indir" Style="{StaticResource YGhostButton}" Margin="12,0,0,0" Click="OnOcrDownload"/>
+                  <TextBlock x:Name="OcrDownloadText" Style="{StaticResource YRowHint}" VerticalAlignment="Center"/>
+                </DockPanel>
                 <DockPanel Margin="0,8">
                   <ToggleButton x:Name="FastDetect" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnOcr"/>
                   <StackPanel><TextBlock Text="Hızlı altyazı algılama" Style="{StaticResource YRowTitle}"/><TextBlock Text="Yeni altyazıyı daha erken yakalar" Style="{StaticResource YRowHint}"/></StackPanel>
@@ -261,23 +372,149 @@
                   <DockPanel><TextBlock x:Name="PartialValue" DockPanel.Dock="Right" Style="{StaticResource YMonoText}" Foreground="{StaticResource YMuted}"/><TextBlock Text="Yarım okunan satırı bekle" Style="{StaticResource YRowTitle}"/></DockPanel>
                   <Slider x:Name="PartialWait" Style="{StaticResource YSlider}" Minimum="0" Maximum="1000" SmallChange="50" LargeChange="100" Margin="0,8,0,0" ValueChanged="OnWaitChanged"/>
                 </StackPanel>
-                <TextBlock Text="Kısa bekleme daha hızlı, uzun bekleme daha az hatalı okuma demek." Style="{StaticResource YRowHint}" Margin="0,6,0,0"/>
+                <DockPanel Margin="0,6,0,0">
+                  <Button DockPanel.Dock="Right" Content="Önerilenlere dön" Style="{StaticResource YLinkButton}" Margin="12,0,0,0" VerticalAlignment="Top" Click="OnWaitDefaults"/>
+                  <TextBlock Text="Kısa bekleme daha hızlı, uzun bekleme daha az hatalı okuma demek. Önerilen: 800 ms ve 300 ms." Style="{StaticResource YRowHint}"/>
+                </DockPanel>
               </StackPanel>
             </Border>
           </StackPanel>
 
-          <!-- PS5 bağlantısı ve kısayollar -->
+          <!-- PS5 bağlantısı -->
           <StackPanel x:Name="SectionConnection" Visibility="Collapsed">
+            <Border Style="{StaticResource YPanel}" Padding="18,14,18,12">
+              <StackPanel>
+                <TextBlock Text="Görüntü kaynağı" Style="{StaticResource YSectionTitle}"/>
+                <TextBlock x:Name="ConnectionText" Style="{StaticResource YSmall}" Margin="0,2,0,6"/>
+                <TextBlock Text="Görüntüyü nereden oku" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" Margin="0,8,0,7"/>
+                <Border Style="{StaticResource YSegBox}">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="SourceWindow" Content="Remote Play penceresi" Style="{StaticResource YSeg}" GroupName="Source" Tag="RemotePlayWindow" Click="OnSource"/>
+                    <RadioButton x:Name="SourcePs5" Content="PS5 (ikinci hesap)" Style="{StaticResource YSeg}" GroupName="Source" Tag="Ps5" Click="OnSource"/>
+                    <RadioButton x:Name="SourceCapture" Content="seçilen pencere" Style="{StaticResource YSeg}" GroupName="Source" Tag="CaptureWindow" Click="OnSource"/>
+                  </StackPanel>
+                </Border>
+
+                <!-- Remote Play penceresi -->
+                <StackPanel x:Name="WindowPanel" Margin="0,10,0,0">
+                  <DockPanel Margin="0,8">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="AppAutomatic" Content="hangisi açıksa" Style="{StaticResource YSeg}" GroupName="RemoteApp" Tag="Automatic" Click="OnRemoteApp"/>
+                        <RadioButton x:Name="AppSony" Content="PS Remote Play" Style="{StaticResource YSeg}" GroupName="RemoteApp" Tag="Sony" Click="OnRemoteApp"/>
+                        <RadioButton x:Name="AppChiaki" Content="chiaki-ng" Style="{StaticResource YSeg}" GroupName="RemoteApp" Tag="Chiaki" Click="OnRemoteApp"/>
+                      </StackPanel>
+                    </Border>
+                    <StackPanel><TextBlock Text="Remote Play uygulaması" Style="{StaticResource YRowTitle}"/><TextBlock Text="İkisi de kapalıysa ViceDub önce PS Remote Play'i açar" Style="{StaticResource YRowHint}"/></StackPanel>
+                  </DockPanel>
+                  <DockPanel Margin="0,8">
+                    <TextBlock x:Name="SonyInstalled" DockPanel.Dock="Right" Text="● kurulu" Style="{StaticResource YSmall}" Foreground="{StaticResource YTeal}" VerticalAlignment="Center"/>
+                    <Button x:Name="SonyDownload" DockPanel.Dock="Right" Content="İndir ↗" Style="{StaticResource YGhostButton}" Height="30" FontSize="12.5" Click="OnDownloadSony"/>
+                    <StackPanel><TextBlock Text="PS Remote Play" Style="{StaticResource YRowTitle}"/><TextBlock Text="Sony'nin resmi uygulaması" Style="{StaticResource YRowHint}"/></StackPanel>
+                  </DockPanel>
+                  <DockPanel Margin="0,8">
+                    <TextBlock x:Name="ChiakiInstalled" DockPanel.Dock="Right" Text="● kurulu" Style="{StaticResource YSmall}" Foreground="{StaticResource YTeal}" VerticalAlignment="Center"/>
+                    <Button x:Name="ChiakiDownload" DockPanel.Dock="Right" Content="İndir ↗" Style="{StaticResource YGhostButton}" Height="30" FontSize="12.5" Click="OnDownloadChiaki"/>
+                    <StackPanel><TextBlock Text="chiaki-ng" Style="{StaticResource YRowTitle}"/><TextBlock Text="Açık kaynak; aynı Remote Play bağlantısı" Style="{StaticResource YRowHint}"/></StackPanel>
+                  </DockPanel>
+                </StackPanel>
+
+                <!-- Seçilen pencere (OBS projektörü ya da oyun penceresi) -->
+                <StackPanel x:Name="CapturePanel" Margin="0,12,0,4">
+                  <TextBlock Text="OBS projektörünü ya da oyun penceresini aç, sonra aşağıdan seç. Yalnız o pencere okunur." Style="{StaticResource YRowHint}" Margin="0,0,0,8"/>
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Yenile" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnRefreshWindows"/>
+                    <Button x:Name="CaptureChoice" Style="{StaticResource YGhostButton}" HorizontalContentAlignment="Left" Click="OnCaptureChoice"/>
+                  </DockPanel>
+                  <TextBlock x:Name="CaptureEmpty" Text="Uygun pencere yok. Önce OBS'i ya da oyunu aç, sonra Yenile'ye bas." Style="{StaticResource YRowHint}" Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <!-- PS5 (ikinci hesap) -->
+                <StackPanel x:Name="Ps5Panel" Margin="0,12,0,4">
+                  <TextBlock Text="ViceDub PS5'e ikinci hesapla bağlanır; o sırada Sony'nin PS Remote Play'i kullanılamaz." Style="{StaticResource YRowHint}"/>
+                  <DockPanel x:Name="Ps5LinkRow" Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" Content="Hesabı bağla" Style="{StaticResource YGhostButton}" Margin="12,0,0,0" Click="OnLinkPs5"/>
+                    <TextBlock Text="PS5 henüz bağlanmadı: ikinci hesapla giriş yapıp PS5'i eşleştir." Style="{StaticResource YSmall}" Foreground="{StaticResource YOrange}" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- PS5 giriş şifresi (yalnız PS5 ikinci hesap modunda) -->
+            <Border x:Name="PasscodeCard" Style="{StaticResource YPanel}" Padding="18,14,18,14" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Text="PS5 giriş şifresi" Style="{StaticResource YSectionTitle}"/>
+                <TextBlock Text="Yalnız ikinci hesabın PS5'te giriş şifresi varsa gerekir; PS5 isteyince ViceDub girer. Bu bilgisayarda şifreli saklanır." Style="{StaticResource YSmall}" Margin="0,2,0,10"/>
+                <StackPanel x:Name="NewPasscode" Orientation="Horizontal">
+                  <PasswordBox x:Name="PasscodeBox" Style="{StaticResource YPasswordBox}" MaxLength="4" Width="140"/>
+                  <Button Content="Kaydet" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnPasscodeSave"/>
+                </StackPanel>
+                <DockPanel x:Name="SavedPasscode">
+                  <Button DockPanel.Dock="Right" Content="Şifreyi kaldır" Style="{StaticResource YGhostButton}" Click="OnPasscodeRemove"/>
+                  <TextBlock Text="● şifre kayıtlı" Style="{StaticResource YSmall}" Foreground="{StaticResource YTeal}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock x:Name="PasscodeError" Text="4 haneli şifreyi yaz." Style="{StaticResource YRowHint}" Foreground="{StaticResource YOrange}" Margin="0,6,0,0" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Kısayollar -->
+          <StackPanel x:Name="SectionShortcuts" Visibility="Collapsed">
             <Border Style="{StaticResource YPanel}" Padding="18,14,18,14">
               <StackPanel>
-                <TextBlock Text="PS5 bağlantısı" Style="{StaticResource YSectionTitle}"/>
-                <TextBlock x:Name="ConnectionText" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" Margin="0,4,0,12"/>
-                <WrapPanel>
-                  <Button Content="Görüntü kaynağı ve PS5" Style="{StaticResource YGhostButton}" Margin="0,0,8,8" Click="OnLegacySettings"/>
-                  <Button Content="Okuma alanı" Style="{StaticResource YGhostButton}" Margin="0,0,8,8" Click="OnLegacySettings"/>
-                  <Button Content="Kısayollar" Style="{StaticResource YGhostButton}" Margin="0,0,8,8" Click="OnLegacySettings"/>
-                </WrapPanel>
-                <TextBlock Text="Bu ayarlar şimdilik ayrı pencerede açılır." Style="{StaticResource YRowHint}"/>
+                <TextBlock Text="Klavye kısayolları" Style="{StaticResource YSectionTitle}"/>
+                <TextBlock Text="Her işin iki kısayolu var, sayı tuşu olmayan klavyede de çalışsın diye. Kısayola tıklayıp yeni tuşlara bas; geri silme kaldırır, Esc vazgeçer. Kısayollar yalnız okuma sürerken çalışır, ViceDub arka plandayken de." Style="{StaticResource YSmall}" Margin="0,2,0,12"/>
+                <Grid x:Name="ShortcutGrid">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                </Grid>
+                <TextBlock x:Name="ShortcutMessage" Style="{StaticResource YSmall}" Foreground="{StaticResource YTeal}" Margin="0,8,0,0" Visibility="Collapsed"/>
+                <TextBlock x:Name="ShortcutError" Style="{StaticResource YSmall}" Foreground="{StaticResource YOrange}" Margin="0,8,0,0" Visibility="Collapsed"/>
+                <DockPanel Margin="0,10,0,0">
+                  <Button DockPanel.Dock="Left" Content="Varsayılanlara dön" Style="{StaticResource YGhostButton}" Height="30" FontSize="12.5" Click="OnShortcutDefaults"/>
+                  <TextBlock Text="Num tuşları için Num Lock açık olmalı." Style="{StaticResource YRowHint}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Yayın -->
+          <StackPanel x:Name="SectionStream" Visibility="Collapsed">
+            <Border Style="{StaticResource YPanel}" Padding="18,14,18,14">
+              <StackPanel>
+                <TextBlock Text="OBS katmanı" Style="{StaticResource YSectionTitle}"/>
+                <TextBlock Text="OBS'te Tarayıcı kaynağı ekle ve bu adresi yaz (genişlik 1920, yükseklik 1080). Türkçe altyazı oyunun üstünde hem ekranda hem yayında görünür; yalnız okuma sürerken." Style="{StaticResource YSmall}" Margin="0,2,0,10"/>
+                <DockPanel>
+                  <Button x:Name="ObsCopy" DockPanel.Dock="Right" Content="Kopyala" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnObsCopy"/>
+                  <TextBox x:Name="ObsAddress" Style="{StaticResource YTextBox}" FontFamily="{StaticResource YMono}" FontSize="12.5" IsReadOnly="True"/>
+                </DockPanel>
+                <StackPanel x:Name="NetworkObsPanel" Margin="0,12,0,0">
+                  <TextBlock Text="Yayın programı localhost'u kabul etmiyorsa ya da OBS başka bilgisayardaysa bu adres:" Style="{StaticResource YRowHint}" Margin="0,0,0,8"/>
+                  <DockPanel>
+                    <Button x:Name="NetworkObsCopy" DockPanel.Dock="Right" Content="Kopyala" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnNetworkObsCopy"/>
+                    <TextBox x:Name="NetworkObsAddress" Style="{StaticResource YTextBox}" FontFamily="{StaticResource YMono}" FontSize="12.5" IsReadOnly="True"/>
+                  </DockPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource YPanel}" Padding="18,14,18,14" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Text="Yayın penceresi" Style="{StaticResource YSectionTitle}"/>
+                <TextBlock Text="Saydam tarayıcı kaynağı olmayan programlar için (TikTok LIVE Studio, Streamlabs…): pencereyi aç, Pencere yakalama ile ekle, zeminini Chroma key ile sil." Style="{StaticResource YSmall}" Margin="0,2,0,6"/>
+                <DockPanel Margin="0,8">
+                  <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="StreamGreen" Content="yeşil" Style="{StaticResource YSeg}" GroupName="StreamBg" Tag="Green" Click="OnStreamBackground"/>
+                      <RadioButton x:Name="StreamBlack" Content="siyah" Style="{StaticResource YSeg}" GroupName="StreamBg" Tag="Black" Click="OnStreamBackground"/>
+                      <RadioButton x:Name="StreamMagenta" Content="eflatun" Style="{StaticResource YSeg}" GroupName="StreamBg" Tag="Magenta" Click="OnStreamBackground"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel><TextBlock Text="Zemin rengi" Style="{StaticResource YRowTitle}"/><TextBlock Text="Chroma key'de silinecek renk" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <Button Content="Yayın penceresini aç" Style="{StaticResource YGhostButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OnOpenStreamWindow"/>
               </StackPanel>
             </Border>
           </StackPanel>
@@ -302,6 +539,15 @@
                 <StackPanel>
                   <TextBlock x:Name="VersionText" Style="{StaticResource YRowTitle}"/>
                   <TextBlock Text="CouchSubs (Sinan Yorulmaz) kodundan türetildi; AGPL-3.0. Ses: OmniVoice (k2-fsa), çeviri: Gemini ve OPUS-MT." Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource YPanel}" Padding="18,14,18,14" Margin="0,14,0,0">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Yeniden kur…" Style="{StaticResource YGhostButton}" Foreground="{StaticResource YOrange}" Click="OnReset"/>
+                <StackPanel>
+                  <TextBlock Text="Kurulumu baştan yap" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="Kayıtlı PS5, hesap ve TV bağlantısı silinir; ayarlar, sesler ve geçmiş kalır." Style="{StaticResource YRowHint}"/>
                 </StackPanel>
               </DockPanel>
             </Border>

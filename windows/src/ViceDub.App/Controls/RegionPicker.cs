@@ -63,6 +63,15 @@ public sealed class RegionPicker : UserControl
     /// </summary>
     public bool Centered { get; set; }
 
+    private readonly Button reset = new() { Margin = new Thickness(0, 12, 0, 0) };
+
+    /// <summary>Alttaki "Alanı sıfırla" düğmesi; ViceDub'ın Okuma alanı sayfası kendi düğmesini koyar.</summary>
+    public bool ShowsReset
+    {
+        get => reset.Visibility == Visibility.Visible;
+        set => reset.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     public RegionPicker()
     {
         frameBox.SetResourceReference(Shape.StrokeProperty, "accentBrush");
@@ -87,7 +96,7 @@ public sealed class RegionPicker : UserControl
         border.SetResourceReference(Border.BackgroundProperty, "backgroundBrush");
         panel.Children.Add(border);
 
-        var reset = new Button { Content = Localizer.Current["Reset area"], Margin = new Thickness(0, 12, 0, 0) };
+        reset.Content = Localizer.Current["Reset area"];
         reset.Click += (_, _) => Region = DefaultRegion;
         panel.Children.Add(reset);
         Content = panel;

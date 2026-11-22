@@ -119,13 +119,35 @@ public static class ScreenRenderer
         })
             ViceDubWindow.DemoStatLines.Add(line);
         Save(() => Detach(new ViceDubWindow(controller)), 1440, 900, Path.Combine(folder, "vicedub-canli.png"));
-        foreach (var (page, file) in new[] { ("ayarlar", "vicedub-ayarlar.png"), ("altyazi", "vicedub-altyazi.png"), ("gecmis", "vicedub-gecmis.png"), ("kadro", "vicedub-kadro.png") })
+        foreach (var (page, file) in new[] { ("ayarlar", "vicedub-ayarlar.png"), ("altyazi", "vicedub-altyazi.png"), ("alan", "vicedub-alan.png"), ("gecmis", "vicedub-gecmis.png"), ("kadro", "vicedub-kadro.png") })
             Save(() =>
             {
                 var window = new ViceDubWindow(controller);
                 window.Open(page);
                 return Detach(window);
             }, 1440, 900, Path.Combine(folder, file));
+        // Ayarlar'ın bölümleri (eski ayar penceresinden taşınanlar dahil).
+        foreach (var section in new[] { "Dubbing", "Ocr", "Connection", "Shortcuts", "Stream", "General" })
+            Save(() =>
+            {
+                var window = new ViceDubWindow(controller);
+                window.OpenSettings(section);
+                return Detach(window);
+            }, 1440, 900, Path.Combine(folder, $"vicedub-ayarlar-{section.ToLowerInvariant()}.png"));
+        Save(() =>
+        {
+            var window = new ViceDubWindow(controller);
+            window.OpenSettings("Translation");
+            if (window.Host.Content is SettingsPage page) page.ShowOtherEngines();
+            return Detach(window);
+        }, 1440, 900, Path.Combine(folder, "vicedub-ayarlar-diger.png"));
+        // Kerim'in ekranındaki gerçek boyut (1920×1080 %125, pencere çalışma alanının %88'i).
+        Save(() =>
+        {
+            var window = new ViceDubWindow(controller);
+            window.Open("alan");
+            return Detach(window);
+        }, 1352, 718, Path.Combine(folder, "vicedub-alan-kucuk.png"));
         Save(() => Detach(new ViceDubWindow(Demo(OnboardingStep.SecondAccount))), 1440, 900, Path.Combine(folder, "vicedub-kurulum.png"));
         app.Shutdown();
     }

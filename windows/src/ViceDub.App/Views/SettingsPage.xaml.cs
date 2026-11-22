@@ -6,6 +6,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CouchSubs.Core;
@@ -16,8 +18,8 @@ namespace ViceDub.App.Views;
 
 /// <summary>
 /// ViceDub'ın Ayarlar sayfası (taslak b4): solda bölümler, ortada ayarlar, sağda son 10 dakikanın sayıları ve Gemini denemesi.
-/// Ayarlar <see cref="AppController.Settings"/>'e hemen yazılır. PS5 bağlantısı, okuma alanı ve kısayollar şimdilik eski
-/// ayar penceresinde açılır.
+/// Eski ayar penceresinin bütün bölümleri burada (okuma alanı ayrı sayfada); ayarlar <see cref="AppController.Settings"/>'e
+/// hemen yazılır.
 /// </summary>
 public partial class SettingsPage : UserControl
 {
@@ -42,12 +44,24 @@ public partial class SettingsPage : UserControl
             choice.Click += OnModel;
             ModelChoices.Children.Add(choice);
         }
+        foreach (var count in CpuThreadOptions.Available(Environment.ProcessorCount))
+        {
+            var choice = new RadioButton { Content = count.ToString(), Tag = count, Style = (Style)FindResource("YSeg"), GroupName = "Threads" };
+            choice.Click += OnThreads;
+            ThreadChoices.Children.Add(choice);
+        }
         DataPath.Text = DataFolder.Root;
         VersionText.Text = $"ViceDub {typeof(SettingsPage).Assembly.GetName().Version?.ToString(3) ?? ""}";
+        ObsAddress.Text = $"http://localhost:{controller.ServerPort}/obs";
+        // Localhost'u kabul etmeyen yayın programları (TikTok LIVE Studio) için aynı adres bilgisayarın ağ adresiyle.
+        if (controller.NetworkObsAddress is { } networkObs) NetworkObsAddress.Text = networkObs;
+        else NetworkObsPanel.Visibility = Visibility.Collapsed;
+        BuildShortcuts();
         Load();
         ShowStats();
         timer.Tick += (_, _) => ShowStats();
         waitSave.Tick += (_, _) => SaveWaits();
+        PreviewKeyDown += OnShortcutKey;
         Loaded += (_, _) =>
         {
             controller.PropertyChanged += OnControllerChanged;
@@ -59,12 +73,25 @@ public partial class SettingsPage : UserControl
         {
             controller.PropertyChanged -= OnControllerChanged;
             timer.Stop();
+            StopRecording();
         };
+    }
+
+    /// <summary>Bir bölümü açar ("Translation", "Dubbing", "Ocr", "Connection", "Shortcuts", "Stream", "General").</summary>
+    public void ShowSection(string section)
+    {
+        foreach (var nav in new[] { NavTranslation, NavDubbing, NavOcr, NavConnection, NavShortcuts, NavStream, NavGeneral })
+            if ((string)nav.Tag == section) nav.IsChecked = true;
     }
 
     private void OnControllerChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(AppController.Settings) or nameof(AppController.Ps5StatusText)) Load();
+        if (e.PropertyName is nameof(AppController.Settings) or nameof(AppController.Ps5StatusText)
+            or nameof(AppController.DubbingInstalled) or nameof(AppController.DubbingDownloading) or nameof(AppController.DubbingProgress)
+            or nameof(AppController.DubbingError) or nameof(AppController.HasGoogleTtsKey) or nameof(AppController.UsesGoogleDubbing)
+            or nameof(AppController.UsesLocalDubbing) or nameof(AppController.AdvancedOcrInstalled) or nameof(AppController.AdvancedOcrDownloading)
+            or nameof(AppController.AdvancedOcrProgress) or nameof(AppController.AdvancedOcrError))
+            Load();
     }
 
     /// <summary>Denetimleri ayarlardan doldurur; bu sırada değişiklik olayları ayara geri yazmaz.</summary>
@@ -86,13 +113,24 @@ public partial class SettingsPage : UserControl
             ShowNames.IsChecked = s.ShowSpeakerNames;
             DeviceCpu.IsChecked = s.TranslationDevice == TranslationDevice.Cpu;
             DeviceGpu.IsChecked = s.TranslationDevice == TranslationDevice.Gpu;
+            var threads = CpuThreadOptions.Normalize(s.CpuTranslationThreads, Environment.ProcessorCount);
+            foreach (var choice in ThreadChoices.Children.OfType<RadioButton>()) choice.IsChecked = (int)choice.Tag == threads;
+            ThreadRow.Visibility = s.TranslationDevice == TranslationDevice.Cpu ? Visibility.Visible : Visibility.Collapsed;
+            var crowded = CpuThreadOptions.NearCapacity(threads, Environment.ProcessorCount);
+            ThreadHint.Text = crowded ? "Çoğu çekirdeği kullanır, oyunu yavaşlatabilir" : "İşlemcide çeviri için";
+            ThreadHint.Foreground = (Brush)FindResource(crowded ? "YOrange" : "YDim");
             Packs.IsChecked = s.GamePacks;
             Pool.IsChecked = s.SharePool;
             NavTranslationHint.Text = s.Engine == TranslationEngine.Gemini ? $"Gemini · {Localizer.Current[AiProvider.Gemini.Model(s.GeminiModel).Label]}"
                 : s.Engine == TranslationEngine.Free ? "yerel (opus-mt)" : s.Engine.DisplayName();
+            ShowOtherEngine();
 
             var d = s.Dubbing;
             DubbingOn.IsChecked = d.Enabled;
+            VoiceLocal.Visibility = controller.LocalDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
+            VoiceGoogle.Visibility = controller.GoogleDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
+            VoicePocket.Visibility = controller.NaturalDubbingAvailable || controller.FastDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
+            VoiceEngineBox.Visibility = new[] { VoiceLocal, VoiceGoogle, VoicePocket }.Any(v => v.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
             VoiceLocal.IsChecked = d.Engine == DubbingEngine.Local;
             VoicePocket.IsChecked = d.Engine is DubbingEngine.Natural or DubbingEngine.Fast;
             VoiceGoogle.IsChecked = d.Engine == DubbingEngine.Google;
@@ -100,10 +138,28 @@ public partial class SettingsPage : UserControl
             Steps16.IsChecked = d.LocalSteps is > 8 and <= 16;
             Steps32.IsChecked = d.LocalSteps > 16;
             NamedOnly.IsChecked = d.OnlyNamedSpeakers;
+            OutputComputer.IsChecked = d.Output == DubbingOutput.Computer;
+            OutputTv.IsChecked = d.Output == DubbingOutput.Tv;
+            GooglePanel.Visibility = d.Engine == DubbingEngine.Google ? Visibility.Visible : Visibility.Collapsed;
+            GoogleKeyState.Text = controller.HasGoogleTtsKey ? "● kayıtlı" : "anahtar yok";
+            GoogleKeyState.Foreground = (Brush)FindResource(controller.HasGoogleTtsKey ? "YTeal" : "YOrange");
+            GoogleRemove.Visibility = controller.HasGoogleTtsKey ? Visibility.Visible : Visibility.Collapsed;
+            PocketDownload.Visibility = d.Engine is DubbingEngine.Natural && controller.NaturalDubbingAvailable && !controller.DubbingInstalled
+                ? Visibility.Visible : Visibility.Collapsed;
+            PocketDownloadButton.IsEnabled = !controller.DubbingDownloading;
+            PocketProgress.Text = controller.DubbingDownloading ? $"İniyor… %{(int)(controller.DubbingProgress * 100)}" : "Bir kez iner (440 MB)";
+            DubbingError.Text = controller.DubbingError ?? "";
+            DubbingError.Visibility = controller.DubbingError is null ? Visibility.Collapsed : Visibility.Visible;
             NavDubbingHint.Text = !d.Enabled ? "kapalı" : d.Engine == DubbingEngine.Local ? $"OmniVoice · {d.LocalSteps} adım" : d.Engine == DubbingEngine.Google ? "Google Chirp" : "Pocket";
 
+            OcrAdvanced.Visibility = controller.AdvancedOcrAvailable ? Visibility.Visible : Visibility.Collapsed;
             OcrAdvanced.IsChecked = s.OcrEngine == OcrEngine.Advanced;
             OcrWindows.IsChecked = s.OcrEngine == OcrEngine.Windows;
+            var needsModel = s.OcrEngine == OcrEngine.Advanced && controller.AdvancedOcrAvailable && !controller.AdvancedOcrInstalled;
+            OcrDownload.Visibility = needsModel ? Visibility.Visible : Visibility.Collapsed;
+            OcrDownloadButton.IsEnabled = !controller.AdvancedOcrDownloading;
+            OcrDownloadText.Text = controller.AdvancedOcrDownloading ? $"Model iniyor… %{(int)(controller.AdvancedOcrProgress * 100)}"
+                : controller.AdvancedOcrError ?? "Gelişmiş yazı tanıma modeli yüklü değil (31 MB); inene kadar Windows'unki okur.";
             FastDetect.IsChecked = s.FastSubtitleDetection;
             MisreadWait.Value = s.MisreadWaitMs;
             PartialWait.Value = s.PartialWaitMs;
@@ -111,9 +167,12 @@ public partial class SettingsPage : UserControl
             PartialValue.Text = $"{s.PartialWaitMs} ms";
             NavOcrHint.Text = $"{(s.OcrEngine == OcrEngine.Advanced ? "Gelişmiş" : "Windows")} · {s.MisreadWaitMs} ms bekleme";
 
-            ConnectionText.Text = (s.FrameSource == FrameSource.RemotePlayWindow ? "Görüntü bu bilgisayardaki PS Remote Play penceresinden okunuyor. " : "Görüntü PS5'e ikinci hesapla bağlanarak alınıyor. ")
-                                  + controller.Ps5StatusText;
-            NavConnectionHint.Text = s.FrameSource == FrameSource.RemotePlayWindow ? "Remote Play penceresi" : "PS5 ikinci hesap";
+            ShowConnection();
+            NavShortcutsHint.Text = HotkeyTable.KeysFor(s.Hotkeys, HotkeyAction.Screen) is [var screen, ..] ? $"ekranı çevir: {screen.Label}" : "Num tuşları";
+            ShowShortcutTexts();
+            StreamGreen.IsChecked = controller.StreamBackground == StreamBackground.Green;
+            StreamBlack.IsChecked = controller.StreamBackground == StreamBackground.Black;
+            StreamMagenta.IsChecked = controller.StreamBackground == StreamBackground.Magenta;
         }
         finally
         {
@@ -129,7 +188,15 @@ public partial class SettingsPage : UserControl
         SectionDubbing.Visibility = tag == "Dubbing" ? Visibility.Visible : Visibility.Collapsed;
         SectionOcr.Visibility = tag == "Ocr" ? Visibility.Visible : Visibility.Collapsed;
         SectionConnection.Visibility = tag == "Connection" ? Visibility.Visible : Visibility.Collapsed;
+        SectionShortcuts.Visibility = tag == "Shortcuts" ? Visibility.Visible : Visibility.Collapsed;
+        SectionStream.Visibility = tag == "Stream" ? Visibility.Visible : Visibility.Collapsed;
         SectionGeneral.Visibility = tag == "General" ? Visibility.Visible : Visibility.Collapsed;
+        if (tag != "Shortcuts") StopRecording();
+        if (tag == "Connection")
+        {
+            ShowPasscode();
+            ShowCaptureWindows();
+        }
     }
 
     private void Change(Func<UserSettings, UserSettings> change)
@@ -154,9 +221,6 @@ public partial class SettingsPage : UserControl
         else StatusCard.Visibility = Visibility.Collapsed;
     }
 
-    private void OnOtherEngines(object sender, RoutedEventArgs e) =>
-        SettingsWindow.Open(Window.GetWindow(this), controller, SettingsSection.Translation);
-
     private void OnModel(object sender, RoutedEventArgs e)
     {
         var id = (string)((FrameworkElement)sender).Tag;
@@ -176,6 +240,11 @@ public partial class SettingsPage : UserControl
         GamePacks = Packs.IsChecked == true,
         SharePool = Pool.IsChecked == true,
     });
+
+    private void OnThreads(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton { Tag: int count }) Change(s => s with { CpuTranslationThreads = count });
+    }
 
     private async void OnSaveKey(object sender, RoutedEventArgs e)
     {
@@ -297,6 +366,220 @@ public partial class SettingsPage : UserControl
         CacheCount.Text = count.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
     }
 
+    // Diğer çeviri motorları (DeepL, OpenAI, Claude, yerel yapay zekâ) ---------------------------------------------------
+
+    private void OnOtherEngines(object sender, RoutedEventArgs e)
+    {
+        var open = OtherPanel.Visibility != Visibility.Visible;
+        OtherPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        OtherToggle.Content = open ? "Kapat ‹" : "Ayarla ›";
+        OtherStatus.Visibility = Visibility.Collapsed;
+        ShowOtherEngine();
+    }
+
+    /// <summary>Diğer motorlar kutusunu açar (ekran görüntüsü aracı).</summary>
+    internal void ShowOtherEngines()
+    {
+        if (OtherPanel.Visibility != Visibility.Visible) OnOtherEngines(this, new RoutedEventArgs());
+    }
+
+    private static bool IsOther(TranslationEngine engine) => engine is not (TranslationEngine.Gemini or TranslationEngine.Free);
+
+    /// <summary>Diğer motorlar kutusu: seçili motorun anahtarı, modeli, yerel sunucusu. Gemini ya da yerel çeviri seçiliyken yalnız seçim görünür.</summary>
+    private void ShowOtherEngine()
+    {
+        var engine = controller.Settings.Engine;
+        OtherDeepL.IsChecked = engine == TranslationEngine.DeepL;
+        OtherOpenAi.IsChecked = engine == TranslationEngine.OpenAi;
+        OtherClaude.IsChecked = engine == TranslationEngine.Claude;
+        OtherLocal.IsChecked = engine == TranslationEngine.Local;
+        if (!IsOther(engine))
+        {
+            OtherHint.Text = "Şu an bunlardan biri seçili değil. Birini seçince çeviri ona geçer; ulaşılamazsa yerel çeviri devreye girer.";
+            OtherDetails.Visibility = Visibility.Collapsed;
+            return;
+        }
+        OtherDetails.Visibility = Visibility.Visible;
+        var isLocal = engine == TranslationEngine.Local;
+        OtherHint.Text = engine switch
+        {
+            TranslationEngine.DeepL => "Kendi DeepL anahtarınla daha doğal çeviri. Altyazı DeepL'e gider; ulaşılamazsa yerel çeviri devreye girer.",
+            TranslationEngine.OpenAi => "OpenAI'ın yapay zekâsı oyunun havasıyla çevirir, adlara dokunmaz. Altyazı kendi anahtarınla gider, ücret OpenAI hesabına yazılır.",
+            TranslationEngine.Claude => "Anthropic'in Claude'u oyunun havasıyla çevirir, adlara dokunmaz. Altyazı kendi anahtarınla gider, ücret Anthropic hesabına yazılır.",
+            _ => "Bu bilgisayardaki bir yapay zekâ modeli (Ollama ya da LM Studio) çevirir: altyazı bilgisayardan çıkmaz, sınır yok, hız bilgisayara bağlı.",
+        } + (engine == TranslationEngine.DeepL ? "" : " Ek talimat Gemini kutusundakiyle aynıdır.");
+        var saved = controller.HasKey(engine);
+        OtherLocalPanel.Visibility = isLocal ? Visibility.Visible : Visibility.Collapsed;
+        if (isLocal)
+        {
+            if (!LocalAddress.IsKeyboardFocused) LocalAddress.Text = controller.Settings.LocalAiBaseUrl;
+            if (!LocalModel.IsKeyboardFocused) LocalModel.Text = controller.Settings.LocalAiModel;
+            ShowLocalAddressError();
+        }
+        OtherKeyLabel.Text = isLocal ? "API anahtarı (isteğe bağlı)" : "API anahtarı";
+        OtherKeyState.Text = saved ? "● kayıtlı" : isLocal ? "" : "anahtar yok";
+        OtherKeyState.Foreground = (Brush)FindResource(saved ? "YTeal" : "YOrange");
+        OtherKeyBox.Visibility = OtherSave.Visibility = saved ? Visibility.Collapsed : Visibility.Visible;
+        OtherRemove.Visibility = saved ? Visibility.Visible : Visibility.Collapsed;
+        // DeepL'in denemesi bu ayki kullanımı gösterir; ayrı bir "Dene" düğmesi gerekmez.
+        OtherTest.Visibility = saved && engine != TranslationEngine.DeepL ? Visibility.Visible : Visibility.Collapsed;
+        OtherSave.Content = isLocal ? "Bağlantıyı dene" : "Kaydet ve dene";
+        OtherTest.Content = isLocal ? "Bağlantıyı dene" : "Dene";
+        var provider = engine.Provider();
+        OtherKeyLink.Content = isLocal ? "Ollama'yı indir ↗" : provider is { } named ? $"{named.DisplayName()} API anahtarı al ↗" : "Ücretsiz DeepL API anahtarı al ↗";
+        OtherKeyLink.Tag = (provider?.KeyPage() ?? new Uri("https://www.deepl.com/pro-api")).AbsoluteUri;
+        OtherModelPanel.Visibility = provider is null || isLocal ? Visibility.Collapsed : Visibility.Visible;
+        OtherModels.Children.Clear();
+        if (provider is { } p && !isLocal)
+        {
+            var selected = p.Model(controller.Settings.ModelFor(p)).Id;
+            foreach (var option in p.Models())
+            {
+                var choice = new RadioButton { Content = Localizer.Current[option.Label], Tag = option.Id, Style = (Style)FindResource("YSeg"), GroupName = "OtherModel", IsChecked = option.Id == selected };
+                choice.Click += (_, _) => Change(s => s.WithModel(p, option.Id));
+                OtherModels.Children.Add(choice);
+            }
+        }
+        if (saved && engine == TranslationEngine.DeepL && OtherPanel.Visibility == Visibility.Visible && OtherStatus.Visibility != Visibility.Visible)
+            _ = ShowDeepLUsageAsync();
+    }
+
+    private void OnOtherEngine(object sender, RoutedEventArgs e)
+    {
+        if (loading || sender is not RadioButton { Tag: string tag }) return;
+        var engine = Enum.Parse<TranslationEngine>(tag);
+        OtherStatus.Visibility = Visibility.Collapsed;
+        StatusCard.Visibility = Visibility.Collapsed;
+        Change(s => s.WithEngine(engine));
+    }
+
+    private void OnOtherKeyLink(object sender, RoutedEventArgs e)
+    {
+        if (OtherKeyLink.Tag is string url) BrowserLauncher.Open(new Uri(url));
+    }
+
+    private void ShowOtherStatus(string message, bool error)
+    {
+        OtherStatus.Visibility = Visibility.Visible;
+        OtherStatus.Text = message;
+        OtherStatus.Foreground = (Brush)FindResource(error ? "YOrange" : "YTeal");
+    }
+
+    private void ShowAiResult(AiTestResult result, TranslationEngine engine)
+    {
+        if (result.State == OnlineKeyState.Valid) ShowOtherStatus($"Çalışıyor. Örnek çeviri: {result.Sample}", false);
+        else ShowOtherStatus(result.State.Describe(engine, Localizer.Current, controller.Settings.LocalAiServer), true);
+    }
+
+    private void ShowDeepLStatus(OnlineKeyCheck check) => ShowOtherStatus(check.State switch
+    {
+        OnlineKeyState.Valid => $"Bu ay {check.Used:N0} / {check.Limit:N0} karakter kullanıldı.",
+        OnlineKeyState.QuotaExceeded => "Bu ayın DeepL hakkı bitti; yenilenene kadar yerel çeviri çevirir.",
+        OnlineKeyState.Invalid => "DeepL bu anahtarı kabul etmedi. DeepL hesap sayfasından yeniden kopyala.",
+        _ => "DeepL'e ulaşılamadı. İnternet bağlantısını kontrol et.",
+    }, check.State is not (OnlineKeyState.Valid or OnlineKeyState.QuotaExceeded));
+
+    private async Task ShowDeepLUsageAsync() => ShowDeepLStatus(await controller.CheckDeepLKeyAsync());
+
+    private async void OnOtherSave(object sender, RoutedEventArgs e)
+    {
+        var engine = controller.Settings.Engine;
+        if (!IsOther(engine)) return;
+        OtherSave.IsEnabled = false;
+        ShowOtherStatus("Deneniyor…", false);
+        try
+        {
+            if (engine == TranslationEngine.Local)
+            {
+                CommitLocal();
+                ShowAiResult(await controller.TestLocalAiAsync(OtherKeyBox.Password), engine);
+                if (controller.HasKey(engine)) OtherKeyBox.Clear();
+            }
+            else if (engine.Provider() is { } provider)
+            {
+                var result = await controller.SetAiKeyAsync(provider, OtherKeyBox.Password);
+                if (controller.HasKey(engine)) OtherKeyBox.Clear();
+                ShowAiResult(result, engine);
+            }
+            else
+            {
+                var check = await controller.SetDeepLKeyAsync(OtherKeyBox.Password);
+                if (controller.HasDeepLKey) OtherKeyBox.Clear();
+                ShowDeepLStatus(check);
+            }
+        }
+        finally
+        {
+            OtherSave.IsEnabled = engine != TranslationEngine.Local || LocalAiServer.Normalize(LocalAddress.Text) is not null;
+            ShowOtherEngine();
+        }
+    }
+
+    private async void OnOtherTest(object sender, RoutedEventArgs e)
+    {
+        var engine = controller.Settings.Engine;
+        if (engine.Provider() is not { } provider) return;
+        var isLocal = engine == TranslationEngine.Local;
+        if (isLocal) CommitLocal();
+        OtherTest.IsEnabled = false;
+        ShowOtherStatus("Deneniyor…", false);
+        try
+        {
+            ShowAiResult(isLocal ? await controller.TestLocalAiAsync() : await controller.TestAiKeyAsync(provider), engine);
+        }
+        finally
+        {
+            OtherTest.IsEnabled = true;
+        }
+    }
+
+    private void OnOtherRemove(object sender, RoutedEventArgs e)
+    {
+        controller.RemoveKey(controller.Settings.Engine);
+        OtherStatus.Visibility = Visibility.Collapsed;
+        ShowOtherEngine();
+    }
+
+    private void ShowLocalAddressError()
+    {
+        var invalid = LocalAiServer.Normalize(LocalAddress.Text) is null;
+        LocalAddressError.Visibility = invalid ? Visibility.Visible : Visibility.Collapsed;
+        LocalAddressError.Text = $"Bu adres geçerli değil. Örnek: {LocalAiServer.OllamaUrl}";
+        OtherSave.IsEnabled = !invalid;
+        OtherTest.IsEnabled = !invalid;
+    }
+
+    /// <summary>Yazılan adres ve model alandan çıkınca ya da Enter'a basınca kaydedilir; her tuşta hat yeniden kurulmaz.</summary>
+    private void CommitLocal()
+    {
+        var address = LocalAddress.Text.Trim();
+        var model = LocalModel.Text.Trim();
+        var settings = controller.Settings;
+        if (address != settings.LocalAiBaseUrl || model != settings.LocalAiModel)
+        {
+            Change(s => s with { LocalAiBaseUrl = address, LocalAiModel = model });
+            OtherStatus.Visibility = Visibility.Collapsed;
+        }
+        ShowLocalAddressError();
+    }
+
+    private void OnLocalChanged(object sender, RoutedEventArgs e) => CommitLocal();
+
+    private void OnLocalKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) CommitLocal();
+    }
+
+    private void OnUseOllama(object sender, RoutedEventArgs e) => UseLocalAddress(LocalAiServer.OllamaUrl);
+
+    private void OnUseLmStudio(object sender, RoutedEventArgs e) => UseLocalAddress(LocalAiServer.LmStudioUrl);
+
+    private void UseLocalAddress(string address)
+    {
+        LocalAddress.Text = address;
+        CommitLocal();
+    }
+
     // Dublaj ------------------------------------------------------------------------------------------------------------
 
     private void OnDubbing(object sender, RoutedEventArgs e)
@@ -304,19 +587,59 @@ public partial class SettingsPage : UserControl
         if (loading) return;
         if (sender is RadioButton { Tag: string steps } && int.TryParse(steps, out var n)) { controller.SetLocalSteps(n); return; }
         if (sender == NamedOnly) { controller.SetOnlyNamedSpeakers(NamedOnly.IsChecked == true); return; }
-        var engine = VoiceLocal.IsChecked == true ? DubbingEngine.Local : VoiceGoogle.IsChecked == true ? DubbingEngine.Google : DubbingEngine.Natural;
+        var engine = VoiceLocal.IsChecked == true ? DubbingEngine.Local : VoiceGoogle.IsChecked == true ? DubbingEngine.Google
+            : controller.NaturalDubbingAvailable ? DubbingEngine.Natural : DubbingEngine.Fast;
         Change(s => s with { Dubbing = s.Dubbing with { Enabled = DubbingOn.IsChecked == true, Engine = engine } });
     }
 
-    private void OnAdvancedDubbing(object sender, RoutedEventArgs e) => SettingsWindow.Open(Window.GetWindow(this), controller);
+    private void OnVoiceOutput(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton { Tag: string tag }) Change(s => s with { Dubbing = s.Dubbing with { Output = Enum.Parse<DubbingOutput>(tag) } });
+    }
+
+    private async void OnGoogleSave(object sender, RoutedEventArgs e)
+    {
+        if (GoogleKey.Password.Trim().Length == 0) { GoogleStatus.Text = "Anahtarı kutuya yapıştır."; return; }
+        GoogleSave.IsEnabled = false;
+        GoogleStatus.Text = "Deneniyor…";
+        try
+        {
+            var result = await controller.SaveGoogleTtsKeyAsync(GoogleKey.Password);
+            GoogleKey.Clear();
+            GoogleStatus.Text = result.State == GoogleTtsState.Valid
+                ? $"Anahtar çalışıyor ({result.ChirpVoices} Türkçe Chirp 3 HD sesi)."
+                : $"Anahtar kaydedildi ama deneme başarısız: {result.Message}";
+        }
+        finally
+        {
+            GoogleSave.IsEnabled = true;
+            Load();
+        }
+    }
+
+    private void OnGoogleRemove(object sender, RoutedEventArgs e)
+    {
+        controller.RemoveGoogleTtsKey();
+        GoogleStatus.Text = "Anahtar kaldırıldı.";
+        Load();
+    }
+
+    private async void OnPocketDownload(object sender, RoutedEventArgs e) => await controller.DownloadDubbingAsync();
+
+    private void OnOpenCast(object sender, RoutedEventArgs e) => openCast();
 
     // Yazı tanıma -------------------------------------------------------------------------------------------------------
 
-    private void OnOcr(object sender, RoutedEventArgs e) => Change(s => s with
+    private void OnOcr(object sender, RoutedEventArgs e)
     {
-        OcrEngine = OcrAdvanced.IsChecked == true ? OcrEngine.Advanced : OcrEngine.Windows,
-        FastSubtitleDetection = FastDetect.IsChecked == true,
-    });
+        var engine = OcrAdvanced.IsChecked == true ? OcrEngine.Advanced : OcrEngine.Windows;
+        var changed = controller.Settings.OcrEngine != engine;
+        Change(s => s with { OcrEngine = engine, FastSubtitleDetection = FastDetect.IsChecked == true });
+        // İlk seçişte model kendiliğinden iner; inene kadar Windows'un yazı tanıması okur.
+        if (changed && engine == OcrEngine.Advanced && !controller.AdvancedOcrInstalled) _ = controller.DownloadAdvancedOcrAsync();
+    }
+
+    private async void OnOcrDownload(object sender, RoutedEventArgs e) => await controller.DownloadAdvancedOcrAsync();
 
     private void OnWaitChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -342,9 +665,293 @@ public partial class SettingsPage : UserControl
         if (s.MisreadWaitMs != misread || s.PartialWaitMs != partial) Change(x => x with { MisreadWaitMs = misread, PartialWaitMs = partial });
     }
 
-    // Diğer -------------------------------------------------------------------------------------------------------------
+    private void OnWaitDefaults(object sender, RoutedEventArgs e)
+    {
+        MisreadWait.Value = SubtitlePipeline.PackWaitMs;
+        PartialWait.Value = SubtitlePipeline.CleanWaitMs;
+    }
 
-    private void OnLegacySettings(object sender, RoutedEventArgs e) => SettingsWindow.Open(Window.GetWindow(this), controller);
+    // PS5 bağlantısı ----------------------------------------------------------------------------------------------------
+
+    /// <summary>Görüntü kaynağı: yalnız seçili kaynağın seçenekleri görünür.</summary>
+    private void ShowConnection()
+    {
+        var s = controller.Settings;
+        var window = s.FrameSource == FrameSource.RemotePlayWindow;
+        var capture = s.FrameSource == FrameSource.CaptureWindow;
+        var ps5 = s.FrameSource == FrameSource.Ps5;
+        SourceWindow.IsChecked = window;
+        SourcePs5.IsChecked = ps5;
+        SourceCapture.IsChecked = capture;
+        WindowPanel.Visibility = window ? Visibility.Visible : Visibility.Collapsed;
+        CapturePanel.Visibility = capture ? Visibility.Visible : Visibility.Collapsed;
+        Ps5Panel.Visibility = ps5 ? Visibility.Visible : Visibility.Collapsed;
+        PasscodeCard.Visibility = ps5 ? Visibility.Visible : Visibility.Collapsed;
+        AppAutomatic.IsChecked = s.RemotePlayApp == RemotePlayApp.Automatic;
+        AppSony.IsChecked = s.RemotePlayApp == RemotePlayApp.Sony;
+        AppChiaki.IsChecked = s.RemotePlayApp == RemotePlayApp.Chiaki;
+        if (window)
+        {
+            var sony = controller.RemotePlayInstalled(RemotePlayApp.Sony);
+            var chiaki = controller.RemotePlayInstalled(RemotePlayApp.Chiaki);
+            SonyInstalled.Visibility = sony ? Visibility.Visible : Visibility.Collapsed;
+            SonyDownload.Visibility = sony ? Visibility.Collapsed : Visibility.Visible;
+            ChiakiInstalled.Visibility = chiaki ? Visibility.Visible : Visibility.Collapsed;
+            ChiakiDownload.Visibility = chiaki ? Visibility.Collapsed : Visibility.Visible;
+        }
+        Ps5LinkRow.Visibility = controller.NeedsPs5Link ? Visibility.Visible : Visibility.Collapsed;
+        CaptureChoice.Content = s.CaptureWindow is { } target ? $"{target.Title} ({target.ProcessName})  ▾" : "Pencere seç  ▾";
+        ConnectionText.Text = controller.Ps5StatusText;
+        NavConnectionHint.Text = window ? s.RemotePlayApp switch
+        {
+            RemotePlayApp.Chiaki => "chiaki-ng penceresi",
+            RemotePlayApp.Sony => "PS Remote Play penceresi",
+            _ => "Remote Play penceresi",
+        } : capture ? "seçilen pencere" : "PS5 ikinci hesap";
+    }
+
+    private void OnSource(object sender, RoutedEventArgs e)
+    {
+        if (loading || sender is not RadioButton { Tag: string tag }) return;
+        Change(s => s with { FrameSource = Enum.Parse<FrameSource>(tag) });
+        ShowCaptureWindows();
+        ShowPasscode();
+    }
+
+    private void OnRemoteApp(object sender, RoutedEventArgs e)
+    {
+        if (!loading && sender is RadioButton { Tag: string tag }) Change(s => s with { RemotePlayApp = Enum.Parse<RemotePlayApp>(tag) });
+    }
+
+    private void OnDownloadSony(object sender, RoutedEventArgs e) => BrowserLauncher.Open(new Uri(AppController.SonyRemotePlayDownload));
+
+    private void OnDownloadChiaki(object sender, RoutedEventArgs e) => BrowserLauncher.Open(new Uri(AppController.ChiakiDownload));
+
+    /// <summary>"Hesabı bağla": kurulum sihirbazı ikinci hesap adımından açılır.</summary>
+    private void OnLinkPs5(object sender, RoutedEventArgs e) => controller.LinkPs5Account();
+
+    private IReadOnlyList<WindowCaptureTarget> captureWindows = [];
+
+    /// <summary>Okunabilecek pencereler (yalnız "seçilen pencere" kaynağında aranır).</summary>
+    private void ShowCaptureWindows()
+    {
+        if (controller.Settings.FrameSource != FrameSource.CaptureWindow) return;
+        captureWindows = controller.AvailableCaptureWindows();
+        CaptureEmpty.Visibility = captureWindows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnRefreshWindows(object sender, RoutedEventArgs e) => ShowCaptureWindows();
+
+    private void OnCaptureChoice(object sender, RoutedEventArgs e)
+    {
+        ShowCaptureWindows();
+        var saved = controller.Settings.CaptureWindow;
+        var menu = new ContextMenu { Style = (Style)FindResource("YMenu"), PlacementTarget = CaptureChoice, Placement = PlacementMode.Bottom };
+        foreach (var target in captureWindows)
+        {
+            var item = new MenuItem { Header = $"{target.Title} ({target.ProcessName})", Style = (Style)FindResource("YMenuItem"), IsChecked = target == saved };
+            item.Click += (_, _) => Change(s => s with { CaptureWindow = target });
+            menu.Items.Add(item);
+        }
+        if (menu.Items.Count == 0)
+            menu.Items.Add(new MenuItem { Header = "Uygun pencere yok", Style = (Style)FindResource("YMenuItem"), IsEnabled = false });
+        menu.IsOpen = true;
+    }
+
+    /// <summary>PS5 giriş şifresi kayıtlıysa yalnız "kayıtlı" görünür; şifrenin kendisi geri okunmaz.</summary>
+    private void ShowPasscode()
+    {
+        if (controller.Settings.FrameSource != FrameSource.Ps5) return;
+        var saved = controller.HasLoginPasscode;
+        NewPasscode.Visibility = saved ? Visibility.Collapsed : Visibility.Visible;
+        SavedPasscode.Visibility = saved ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnPasscodeSave(object sender, RoutedEventArgs e)
+    {
+        var accepted = controller.SetLoginPasscode(PasscodeBox.Password);
+        PasscodeError.Visibility = accepted ? Visibility.Collapsed : Visibility.Visible;
+        if (accepted) PasscodeBox.Clear();
+        ShowPasscode();
+    }
+
+    private void OnPasscodeRemove(object sender, RoutedEventArgs e)
+    {
+        controller.RemoveLoginPasscode();
+        ShowPasscode();
+    }
+
+    // Kısayollar --------------------------------------------------------------------------------------------------------
+
+    /// <summary>Yeni tuşu bekleyen yuva; null ise beklenmiyor.</summary>
+    private (HotkeyAction Action, int Slot, Button Button)? recording;
+    private readonly Dictionary<(HotkeyAction, int), Button> shortcutButtons = [];
+
+    /// <summary>Her iş bir satır, iki düğme (iki tuş).</summary>
+    private void BuildShortcuts()
+    {
+        foreach (var action in HotkeyText.Order)
+        {
+            var row = ShortcutGrid.RowDefinitions.Count;
+            ShortcutGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var name = new TextBlock { Text = ShortcutName(action), Style = (Style)FindResource("YRowTitle"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 8) };
+            Grid.SetRow(name, row);
+            ShortcutGrid.Children.Add(name);
+            for (var slot = 0; slot < HotkeyTable.SlotCount; slot++)
+            {
+                var button = new Button
+                {
+                    Style = (Style)FindResource("YGhostButton"), MinWidth = 150, Height = 32, FontFamily = (FontFamily)FindResource("YMono"), FontSize = 12.5,
+                    Margin = new Thickness(slot == 0 ? 0 : 8, 0, 0, 8), Tag = (action, slot),
+                };
+                button.Click += OnShortcutClick;
+                button.LostKeyboardFocus += (_, _) => { if (recording?.Button == button) StopRecording(); };
+                Grid.SetRow(button, row);
+                Grid.SetColumn(button, 1 + slot);
+                ShortcutGrid.Children.Add(button);
+                shortcutButtons[(action, slot)] = button;
+            }
+        }
+    }
+
+    private static string ShortcutLabel(HotkeyKey? key) => key?.Label ?? "—";
+
+    /// <summary>Satır adı; ek alanlar Okuma alanı sayfasındaki gibi "Alan 1" diye geçer.</summary>
+    private static string ShortcutName(HotkeyAction action) => action switch
+    {
+        HotkeyAction.ExtraRegion1 => "Alan 1'i çevir",
+        HotkeyAction.ExtraRegion2 => "Alan 2'yi çevir",
+        HotkeyAction.ExtraRegion3 => "Alan 3'ü çevir",
+        HotkeyAction.Snapshot => "Okuma alanındaki görüntüyü yenile",
+        _ => HotkeyText.Name(action),
+    };
+
+    private void ShowShortcutTexts()
+    {
+        foreach (var ((action, slot), button) in shortcutButtons)
+            if (recording?.Button != button) button.Content = ShortcutLabel(HotkeyTable.KeyFor(controller.Settings.Hotkeys, action, slot));
+    }
+
+    private void OnShortcutClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: ValueTuple<HotkeyAction, int> tag } button) return;
+        if (recording?.Button == button)
+        {
+            StopRecording();
+            return;
+        }
+        StopRecording();
+        ShowShortcutMessage(null, null);
+        recording = (tag.Item1, tag.Item2, button);
+        button.Content = "tuşlara bas…";
+        // Okuma sürerken basılan tuş kısayol olarak çalışmasın, buraya gelsin.
+        controller.HotkeysPaused = true;
+        button.Focus();
+    }
+
+    /// <summary>Yeni tuşu beklemeyi bırakır; düğme kayıtlı tuşu gösterir, kısayollar yeniden tutulur.</summary>
+    private void StopRecording()
+    {
+        if (recording is not { } current) return;
+        recording = null;
+        current.Button.Content = ShortcutLabel(HotkeyTable.KeyFor(controller.Settings.Hotkeys, current.Action, current.Slot));
+        controller.HotkeysPaused = false;
+    }
+
+    private void OnShortcutKey(object sender, KeyEventArgs e)
+    {
+        if (recording is not { } current) return;
+        e.Handled = true;
+        var key = e.Key switch { Key.System => e.SystemKey, Key.ImeProcessed => e.ImeProcessedKey, _ => e.Key };
+        // Değiştirici tek başına basıldı: asıl tuş bekleniyor.
+        if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
+        var held = Keyboard.Modifiers;
+        if (held == ModifierKeys.None && key == Key.Escape)
+        {
+            StopRecording();
+            return;
+        }
+        if (held == ModifierKeys.None && key is Key.Back or Key.Delete)
+        {
+            AssignShortcut(current, null);
+            return;
+        }
+        var modifiers = HotkeyModifiers.None;
+        if (held.HasFlag(ModifierKeys.Control)) modifiers |= HotkeyModifiers.Control;
+        if (held.HasFlag(ModifierKeys.Alt)) modifiers |= HotkeyModifiers.Alt;
+        if (held.HasFlag(ModifierKeys.Shift)) modifiers |= HotkeyModifiers.Shift;
+        var chosen = new HotkeyKey(modifiers, (uint)KeyInterop.VirtualKeyFromKey(key));
+        // Win tuşlu birleşimler Windows'a aittir.
+        var problem = held.HasFlag(ModifierKeys.Windows) ? HotkeyProblem.Reserved : HotkeyTable.Validate(chosen);
+        if (problem != HotkeyProblem.None)
+        {
+            ShowShortcutMessage(null, problem switch
+            {
+                HotkeyProblem.NeedsModifier => "Bu tuşu Ctrl+Shift, Alt ya da Alt+Shift ile kullan; başka uygulamalarda yazarken karışmasın.",
+                HotkeyProblem.AltGr => "Ctrl+Alt çoğu klavyede AltGr'dir, # ve { gibi işaretleri engeller. Ctrl+Shift kullan.",
+                HotkeyProblem.Reserved => "Bu kısayolu Windows kullanıyor.",
+                _ => "Bu tuş kısayol olamaz.",
+            });
+            return;
+        }
+        AssignShortcut(current, chosen);
+    }
+
+    private void AssignShortcut((HotkeyAction Action, int Slot, Button Button) target, HotkeyKey? key)
+    {
+        // Kısayollar bırakılmışken denenir: alınamıyorsa tuşu başka bir uygulama tutuyordur.
+        var handle = Window.GetWindow(this) is { } window ? new WindowInteropHelper(window).Handle : IntPtr.Zero;
+        var busy = key is not null && handle != IntPtr.Zero && !GlobalHotkeys.IsAvailable(handle, key);
+        var choices = HotkeyTable.Assign(controller.Settings.Hotkeys, target.Action, target.Slot, key, out var displaced);
+        recording = null;
+        controller.Settings = controller.Settings with { Hotkeys = choices };
+        controller.HotkeysPaused = false;
+        ShowShortcutTexts();
+        var moved = displaced is { } from && key is not null ? $"{key.Label} buraya “{ShortcutName(from)}” işinden alındı." : null;
+        var taken = busy && key is not null ? $"{key.Label} başka bir uygulamada kullanılıyor; o uygulama açıkken çalışmayabilir." : null;
+        ShowShortcutMessage(moved, taken);
+    }
+
+    private void OnShortcutDefaults(object sender, RoutedEventArgs e)
+    {
+        StopRecording();
+        ShowShortcutMessage(null, null);
+        controller.Settings = controller.Settings with { Hotkeys = [] };
+    }
+
+    private void ShowShortcutMessage(string? message, string? error)
+    {
+        ShortcutMessage.Text = message ?? "";
+        ShortcutMessage.Visibility = message is null ? Visibility.Collapsed : Visibility.Visible;
+        ShortcutError.Text = error ?? "";
+        ShortcutError.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // Yayın -------------------------------------------------------------------------------------------------------------
+
+    private static void Copy(System.Windows.Controls.TextBox box, Button button)
+    {
+        try
+        {
+            Clipboard.SetText(box.Text);
+            button.Content = "Kopyalandı";
+        }
+        catch (System.Runtime.InteropServices.COMException) { }
+    }
+
+    private void OnObsCopy(object sender, RoutedEventArgs e) => Copy(ObsAddress, ObsCopy);
+
+    private void OnNetworkObsCopy(object sender, RoutedEventArgs e) => Copy(NetworkObsAddress, NetworkObsCopy);
+
+    private void OnStreamBackground(object sender, RoutedEventArgs e)
+    {
+        if (!loading && sender is RadioButton { Tag: string tag } && Enum.TryParse<StreamBackground>(tag, out var background))
+            controller.StreamBackground = background;
+    }
+
+    private void OnOpenStreamWindow(object sender, RoutedEventArgs e) => StreamWindow.Open(controller);
+
+    // Genel -------------------------------------------------------------------------------------------------------------
 
     private void OnOpenData(object sender, RoutedEventArgs e)
     {
@@ -353,6 +960,13 @@ public partial class SettingsPage : UserControl
     }
 
     private void OnAbout(object sender, RoutedEventArgs e) => AboutWindow.Open(Window.GetWindow(this));
+
+    private void OnReset(object sender, RoutedEventArgs e)
+    {
+        var answer = MessageBox.Show(Window.GetWindow(this)!, "Kayıtlı PS5, hesap ve TV bağlantısı silinecek. Ayarlar, sesler ve geçmiş kalır.",
+            "Kurulum baştan yapılsın mı?", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+        if (answer == MessageBoxResult.OK) controller.ResetSetup();
+    }
 
     private void ShowStats()
     {

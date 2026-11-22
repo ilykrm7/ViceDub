@@ -144,7 +144,7 @@ public partial class ViceDubWindow : Window
         showingMain = main;
         if (main)
         {
-            live ??= new LivePage(controller, stats);
+            live ??= new LivePage(controller, stats) { OpenCast = () => RailCast.IsChecked = true };
             Host.Content = live;
             RailLive.IsChecked = true;
         }
@@ -177,17 +177,6 @@ public partial class ViceDubWindow : Window
         Host.Content = new PhonePage();
     }
 
-    /// <summary>Henüz ViceDub sayfası olmayan bölümler eski pencerelerde açılır; ray seçili sayfada kalır.</summary>
-    private void KeepPage()
-    {
-        if (Host.Content is PhonePage) RailPhone.IsChecked = true;
-        else if (Host.Content is SettingsPage) RailSettings.IsChecked = true;
-        else if (Host.Content is SubtitlePage) RailAppearance.IsChecked = true;
-        else if (Host.Content is HistoryPage) RailHistory.IsChecked = true;
-        else if (Host.Content is CastPage) RailCast.IsChecked = true;
-        else RailLive.IsChecked = true;
-    }
-
     private void OnRailCast(object sender, RoutedEventArgs e)
     {
         TitleText.Text = "ViceDub — Kadro";
@@ -202,8 +191,8 @@ public partial class ViceDubWindow : Window
 
     private void OnRailArea(object sender, RoutedEventArgs e)
     {
-        KeepPage();
-        SettingsWindow.Open(this, controller);
+        TitleText.Text = "ViceDub — Okuma alanı";
+        Host.Content = new AreaPage(controller, () => OpenSettings("Shortcuts"));
     }
 
     private void OnRailHistory(object sender, RoutedEventArgs e)
@@ -218,10 +207,17 @@ public partial class ViceDubWindow : Window
         Host.Content = new SettingsPage(controller, stats, () => RailCast.IsChecked = true);
     }
 
+    /// <summary>Ayarlar'ı belli bir bölümde açar (ör. Okuma alanı sayfasındaki "Kısayolları değiştir").</summary>
+    internal void OpenSettings(string section)
+    {
+        RailSettings.IsChecked = true;
+        if (Host.Content is SettingsPage page) page.ShowSection(section);
+    }
+
     /// <summary>Raydaki bir sayfayı açar ("ayarlar", "altyazi", "gecmis", "kadro"); ekran görüntüsü aracı da kullanır.</summary>
     internal void Open(string page)
     {
-        var rail = page switch { "ayarlar" => RailSettings, "altyazi" => RailAppearance, "gecmis" => RailHistory, "kadro" => RailCast, _ => RailLive };
+        var rail = page switch { "ayarlar" => RailSettings, "altyazi" => RailAppearance, "alan" => RailArea, "gecmis" => RailHistory, "kadro" => RailCast, _ => RailLive };
         rail.IsChecked = true;
     }
 

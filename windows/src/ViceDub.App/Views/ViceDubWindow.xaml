@@ -64,7 +64,7 @@
             <RadioButton x:Name="RailAppearance" Style="{StaticResource YRailButton}" ToolTip="Altyazı görünümü" Checked="OnRailAppearance">
               <c:LineIcon Data="{StaticResource IconCaptions}"/>
             </RadioButton>
-            <RadioButton Style="{StaticResource YRailButton}" ToolTip="Okuma alanı" Click="OnRailArea">
+            <RadioButton x:Name="RailArea" Style="{StaticResource YRailButton}" ToolTip="Okuma alanı" Checked="OnRailArea">
               <c:LineIcon Data="{StaticResource IconArea}"/>
             </RadioButton>
             <RadioButton x:Name="RailHistory" Style="{StaticResource YRailButton}" ToolTip="Geçmiş" Checked="OnRailHistory">
