@@ -179,6 +179,7 @@ public sealed class RemotePlayWindowStream : IStreamSession
                         }
                         RemotePlayLog.Note($"{started.Name} penceresi okunuyor: {started.Width}x{started.Height}");
                         Report(SessionState.Streaming);
+                        await WatchWindow(window, started, number, token.Token);
                         return;
                     }
                     catch (Exception error)
@@ -202,6 +203,31 @@ public sealed class RemotePlayWindowStream : IStreamSession
             }
         });
     }
+
+    /// <summary>
+    /// PS Remote Play bağlanınca menü penceresini kapatmadan gizler ve oyunu başka (tam ekran) pencerede gösterir; gizli
+    /// pencere "kapanmadığı" için yakalama kare vermeden takılı kalıyordu. Okunan pencere gizlenirse ya da aynı uygulamanın
+    /// daha büyük bir penceresi açılırsa yakalama bırakılır ve pencere yeniden aranır.
+    /// </summary>
+    private async Task WatchWindow(IntPtr window, Capture started, int number, CancellationToken token)
+    {
+        while (!token.IsCancellationRequested && IsCurrent(number))
+        {
+            try { await Task.Delay(SearchInterval, token); } catch (TaskCanceledException) { return; }
+            lock (gate) if (capture != started) return;
+            string? why = null;
+            if (!Native.IsWindowVisible(window)) why = "pencere gizlendi";
+            else if (selectedWindow is null && FindGameWindow(processNames) is var larger && larger != IntPtr.Zero && larger != window
+                     && Area(larger) > Area(window))
+                why = "oyun başka pencerede açıldı";
+            if (why is null) continue;
+            CaptureEnded(started, number, why);
+            return;
+        }
+    }
+
+    private static long Area(IntPtr window) =>
+        Native.GetWindowRect(window, out var rect) ? (long)(rect.Right - rect.Left) * (rect.Bottom - rect.Top) : 0;
 
     /// <summary>Pencere kapandı ya da yakalama düştü: pencere yeniden aranır (çeviri durmaz).</summary>
     private void CaptureEnded(Capture ended, int number, string why)
