@@ -334,6 +334,8 @@ public sealed class RemotePlayWindowStream : IStreamSession
         }
         if (app != RemotePlayApp.Sony)
         {
+            // Taşınabilir chiaki-ng uygulamanın yanındaki klasörde de olabilir (ör. D:\...\ViceDub ile chiaki-ng yan yana).
+            candidates.Add(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "chiaki-ng", "chiaki.exe")));
             foreach (var root in new[] { x64, x86, Path.Combine(local, "Programs") })
             {
                 candidates.Add(Path.Combine(root, "chiaki-ng", "chiaki.exe"));
