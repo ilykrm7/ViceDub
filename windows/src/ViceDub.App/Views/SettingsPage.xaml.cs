@@ -129,23 +129,31 @@ public partial class SettingsPage : UserControl
             VoiceGoogle.Visibility = controller.GoogleDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
             VoicePocket.Visibility = controller.NaturalDubbingAvailable || controller.FastDubbingAvailable ? Visibility.Visible : Visibility.Collapsed;
             VoiceEngineBox.Visibility = new[] { VoiceLocal, VoiceGoogle, VoicePocket }.Any(v => v.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
-            VoiceLocal.IsChecked = d.Engine == DubbingEngine.Local;
-            VoicePocket.IsChecked = d.Engine is DubbingEngine.Natural or DubbingEngine.Fast;
-            VoiceGoogle.IsChecked = d.Engine == DubbingEngine.Google;
+            // Seçili motor bu bilgisayarda yoksa (ör. yerel motor seçili ama NVIDIA yok) uygulama Pocket'le konuşur; seçim de öyle görünür.
+            VoiceLocal.IsChecked = controller.UsesLocalDubbing;
+            VoiceGoogle.IsChecked = controller.UsesGoogleDubbing;
+            VoicePocket.IsChecked = !controller.UsesLocalDubbing && !controller.UsesGoogleDubbing;
             Steps8.IsChecked = d.LocalSteps <= 8;
             Steps16.IsChecked = d.LocalSteps is > 8 and <= 16;
             Steps32.IsChecked = d.LocalSteps > 16;
             NamedOnly.IsChecked = d.OnlyNamedSpeakers;
             OutputComputer.IsChecked = d.Output == DubbingOutput.Computer;
             OutputTv.IsChecked = d.Output == DubbingOutput.Tv;
-            GooglePanel.Visibility = d.Engine == DubbingEngine.Google ? Visibility.Visible : Visibility.Collapsed;
+            GooglePanel.Visibility = controller.UsesGoogleDubbing ? Visibility.Visible : Visibility.Collapsed;
             GoogleKeyState.Text = controller.HasGoogleTtsKey ? "● kayıtlı" : "anahtar yok";
             GoogleKeyState.Foreground = (Brush)FindResource(controller.HasGoogleTtsKey ? "YTeal" : "YOrange");
             GoogleRemove.Visibility = controller.HasGoogleTtsKey ? Visibility.Visible : Visibility.Collapsed;
-            PocketDownload.Visibility = d.Engine is DubbingEngine.Natural && controller.NaturalDubbingAvailable && !controller.DubbingInstalled
-                ? Visibility.Visible : Visibility.Collapsed;
+            // Seçili motor kurulu değilse indirme satırı: Pocket sesleri ya da yerel ses motoru (OmniVoice).
+            var localMissing = controller.UsesLocalDubbing && !controller.DubbingInstalled;
+            var pocketMissing = VoicePocket.IsChecked == true && d.Engine != DubbingEngine.Fast && controller.NaturalDubbingAvailable && !controller.DubbingInstalled;
+            PocketDownload.Visibility = localMissing || pocketMissing ? Visibility.Visible : Visibility.Collapsed;
             PocketDownloadButton.IsEnabled = !controller.DubbingDownloading;
-            PocketProgress.Text = controller.DubbingDownloading ? $"İniyor… %{(int)(controller.DubbingProgress * 100)}" : "Bir kez iner (440 MB)";
+            PocketTitle.Text = localMissing ? "Yerel ses motoru kurulu değil" : "Pocket sesleri yüklü değil";
+            PocketDownloadButton.Content = localMissing ? "Kur" : "Sesleri indir";
+            var gpu = VoiceEngineInstaller.Gpu is { } card ? $" · {card.Name}" : "";
+            PocketProgress.Text = controller.DubbingDownloading
+                ? localMissing ? $"Kuruluyor… %{(int)(controller.DubbingProgress * 100)} (internet hızına göre 10-40 dk)" : $"İniyor… %{(int)(controller.DubbingProgress * 100)}"
+                : localMissing ? $"Bir kez iner (~6,5 GB, diskte ~8,5 GB){gpu}" : "Bir kez iner (440 MB)";
             DubbingError.Text = controller.DubbingError ?? "";
             DubbingError.Visibility = controller.DubbingError is null ? Visibility.Collapsed : Visibility.Visible;
             NavDubbingHint.Text = !d.Enabled ? "kapalı" : d.Engine == DubbingEngine.Local ? $"OmniVoice · {d.LocalSteps} adım" : d.Engine == DubbingEngine.Google ? "Google Chirp" : "Pocket";

@@ -24,3 +24,7 @@ couchsubs-ios/Config/GoogleService-Info.plist
 
 # Fork: kurulu resmi uygulamadan kopyalanan ikili dosyalar (tts, ct2, VC++ DLL)
 windows/bundle/
+
+# Python
+__pycache__/
+*.pyc

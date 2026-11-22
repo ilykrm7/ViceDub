@@ -320,7 +320,7 @@
                 <!-- Pocket sesleri bir kez iner -->
                 <DockPanel x:Name="PocketDownload" Margin="0,10,0,4">
                   <Button x:Name="PocketDownloadButton" DockPanel.Dock="Right" Content="Sesleri indir" Style="{StaticResource YGhostButton}" Margin="12,0,0,0" Click="OnPocketDownload"/>
-                  <StackPanel><TextBlock Text="Pocket sesleri yüklü değil" Style="{StaticResource YRowTitle}"/><TextBlock x:Name="PocketProgress" Text="Bir kez iner (440 MB)" Style="{StaticResource YRowHint}"/></StackPanel>
+                  <StackPanel><TextBlock x:Name="PocketTitle" Text="Pocket sesleri yüklü değil" Style="{StaticResource YRowTitle}"/><TextBlock x:Name="PocketProgress" Text="Bir kez iner (440 MB)" Style="{StaticResource YRowHint}"/></StackPanel>
                 </DockPanel>
                 <TextBlock x:Name="DubbingError" Style="{StaticResource YSmall}" Foreground="{StaticResource YOrange}" Margin="0,6,0,4" Visibility="Collapsed"/>
               </StackPanel>

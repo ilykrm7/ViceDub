@@ -50,7 +50,7 @@ public sealed class LiveServices : IAppServices
     private GoogleDubbingModel? googleDubbing;
     public IDubbingModel? GoogleDubbing => googleDubbing ??= new GoogleDubbingModel(Dubbing as PocketDubbingModel);
     public Task<GoogleTtsTest> TestGoogleTtsAsync(string key) => GoogleTtsClient.TestAsync(GoogleDubbingModel.Http, key);
-    // Fork: yerel OmniVoice dublajı; VoiceStudio'nun Python ortamı bulunursa görünür.
+    // Yerel OmniVoice dublajı: kuruluysa hazır; değilse yeterli NVIDIA ekran kartında "indir" ile kurulabilir.
     private LocalDubbingModel? localDubbing;
     private bool localChecked;
     public IDubbingModel? LocalDubbing
@@ -61,6 +61,7 @@ public sealed class LiveServices : IAppServices
             {
                 localChecked = true;
                 if (LocalDubbingModel.FindConfig() is { } config) localDubbing = new LocalDubbingModel(Dubbing as PocketDubbingModel, config);
+                else if (VoiceEngineInstaller.CanInstall) localDubbing = new LocalDubbingModel(Dubbing as PocketDubbingModel, null);
             }
             return localDubbing;
         }
@@ -68,8 +69,8 @@ public sealed class LiveServices : IAppServices
     public Task<CouchSubs.Core.Dubbing.VoiceGender?> AskSpeakerGenderAsync(string key, string name, string? game, IReadOnlyList<string> lines) =>
         new SpeakerGenderOracle(key).AskAsync(name, game, lines);
     public IAudioOutput? Audio { get; } = new WindowsAudioOutput();
-    // ViceDub'ın güncelleme kaynağı yok (CouchSubs sürümlerine bakmasın).
-    public IUpdater? Updater => null;
+    // ViceDub'ın kendi GitHub sürümleri (Velopack); depo yoksa ya da erişilemezse sessizce güncelleme yok sayılır.
+    public IUpdater? Updater { get; } = new Updater();
     public IFirewall? Firewall { get; } = new WindowsFirewall();
     // Oyun paketleri: uygulamaya gömülü paket yok; yalnız veri klasöründeki packs klasörüne konanlar.
     public GamePackLibrary? GamePacks { get; } = new(GamePackLibrary.EmbeddedPacks, GamePackLibrary.UserDirectory);
@@ -382,7 +383,7 @@ public sealed class LiveServices : IAppServices
         // Sözlük ve bekletme ayarları (yukarıda) iki okuyucuda da geçerlidir; gelişmiş okuyucu açılamazsa Windows'unki kalır.
         // Okurken art arda hata verirse (ör. DirectML "device removed") oturumları bırakılır ve bu hatta Windows'unki okur.
         // Yerel dublaj motoru kuruluysa ekran kartı ona kalır; yazı tanıma işlemcide çalışır.
-        PaddleOcrReader.PreferCpu = LocalDubbing is not null;
+        PaddleOcrReader.PreferCpu = LocalDubbing?.IsInstalled == true;
         if (advancedOcr.IsInstalled && PaddleOcrReader.Create(advancedOcr.Directory, language) is { } advanced)
             return new FallbackTextReader(advanced, reader, advanced.Release);
         return reader;

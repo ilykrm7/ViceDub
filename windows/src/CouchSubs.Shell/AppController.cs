@@ -2627,15 +2627,18 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     public INamedVoiceCast? ActiveNamedCast =>
         UsesGoogleDubbing ? settings.Dubbing.GoogleCast : UsesLocalDubbing ? settings.Dubbing.LocalCast : null;
     public bool DubbingInstalled => ActiveDubbing?.IsInstalled == true;
-    public long DubbingDownloadBytes => services.Dubbing?.DownloadBytes ?? 0;
+    public long DubbingDownloadBytes => ActiveDubbing?.DownloadBytes ?? services.Dubbing?.DownloadBytes ?? 0;
     public bool DubbingDownloading { get => dubbingDownloading; private set => Set(ref dubbingDownloading, value); }
     public double DubbingProgress { get => dubbingProgress; private set => Set(ref dubbingProgress, value); }
     public string? DubbingError { get => dubbingError; private set => Set(ref dubbingError, value); }
 
-    /// <summary>Ses modelini indirir (ilk kullanımda bir kez, ~440 MB).</summary>
+    /// <summary>
+    /// Seçili ses motorunu indirir (ilk kullanımda bir kez): Pocket sesleri ~440 MB, yerel OmniVoice motoru (Python, PyTorch,
+    /// model) ~6,5 GB.
+    /// </summary>
     public async Task DownloadDubbingAsync()
     {
-        if (services.Dubbing is not { } model || dubbingDownloading || model.IsInstalled) return;
+        if ((ActiveDubbing ?? services.Dubbing) is not { } model || dubbingDownloading || model.IsInstalled) return;
         DubbingDownloading = true;
         DubbingError = null;
         try
@@ -2651,7 +2654,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         finally
         {
             DubbingDownloading = false;
-            Changed(nameof(DubbingInstalled));
+            Changed(nameof(DubbingInstalled), nameof(DubbingDownloadBytes));
         }
     }
 

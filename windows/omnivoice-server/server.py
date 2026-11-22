@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
-CouchSubs (fork) yerel ses sunucusu: OmniVoice (k2-fsa) modelini bir kez yükler, Türkçe cümleleri seslendirir.
+ViceDub yerel ses sunucusu: OmniVoice (k2-fsa) modelini bir kez yükler, Türkçe cümleleri seslendirir.
 
-Uygulama bunu VoiceStudio'nun Python ortamıyla başlatır; yalnız 127.0.0.1'i dinler.
+Uygulama bunu ses motorunun Python ortamıyla başlatır (resmi `omnivoice` paketi ya da VoiceStudio'nun ortamı); yalnız
+127.0.0.1'i dinler.
 
   GET  /health  → 200 {"ready": true} model yüklenince; yüklenirken 503 {"ready": false}; hata olursa 500 {"error": "..."}
   POST /tts     ← {"text": "...", "voice": "erkek-derin", "instruct": "male, middle-aged, low pitch", "seed": 11, "steps": 32,
@@ -35,9 +36,29 @@ parser.add_argument("--voices", required=True, help="Tasarlanan seslerin örnek 
 parser.add_argument("--model", default="k2-fsa/OmniVoice")
 args = parser.parse_args()
 
-state = {"model": None, "error": None}
+state = {"model": None, "error": None, "seeded": None}
 prompts = {}
 gpu = threading.Lock()
+
+
+def generate(seed=None, **kwargs):
+    """
+    model.generate, sabit tohumla. VoiceStudio'nun OmniVoice'u "seed" alır; resmi paket almaz, onda torch'un genel üreteci
+    tohumlanır (çağrılar gpu kilidi altında sırayla olduğundan sonuç yine tekrarlanabilir).
+    """
+    model = state["model"]
+    if seed is None:
+        return model.generate(**kwargs)
+    if state["seeded"] is None:
+        import inspect
+
+        state["seeded"] = "seed" in inspect.signature(model.generate).parameters
+    if state["seeded"]:
+        return model.generate(seed=seed, **kwargs)
+    import torch
+
+    torch.manual_seed(seed)
+    return model.generate(**kwargs)
 
 
 def load():
@@ -61,8 +82,17 @@ def load():
         traceback.print_exc()
 
 
+def as_numpy(audio):
+    """Ses dizisi: VoiceStudio'nun OmniVoice'u torch tensörü, resmi paket numpy dizisi döndürür."""
+    import numpy as np
+
+    if hasattr(audio, "detach"):
+        audio = audio.detach().float().cpu().numpy()
+    return np.asarray(audio, dtype="float32").squeeze()
+
+
 def to_wav(audio):
-    data = audio.detach().float().cpu().clamp(-1, 1).squeeze().numpy()
+    data = as_numpy(audio).clip(-1, 1)
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as w:
         w.setnchannels(1)
@@ -91,7 +121,10 @@ def prompt_for(voice, instruct, seed, ref=None):
 
         waveform = torch.from_numpy(np.frombuffer(frames, dtype="int16").astype("float32") / 32768).unsqueeze(0)
     else:
-        waveform = model.generate(text=ref, language="tr", instruct=instruct, seed=seed)[0].detach().float().cpu()
+        import numpy as np
+
+        designed = as_numpy(generate(text=ref, language="tr", instruct=instruct, seed=seed)[0])
+        waveform = torch.from_numpy(np.ascontiguousarray(designed)).unsqueeze(0)
         os.makedirs(args.voices, exist_ok=True)
         temporary = path + ".tmp"
         with open(temporary, "wb") as f:
@@ -175,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
                     print(f"vazgeçildi: {text[:40]}", flush=True)
                     return
                 prompt = prompt_for(voice, instruct, seed, ref)
-                audio = state["model"].generate(text=text, language="tr", voice_clone_prompt=prompt, seed=7, num_step=steps)[0]
+                audio = generate(text=text, language="tr", voice_clone_prompt=prompt, seed=7, num_step=steps)[0]
             return self.reply(200, to_wav(audio), "audio/wav")
         except Exception as error:  # noqa: BLE001 - satırın hatası uygulamaya döner, sunucu çalışmaya devam eder
             traceback.print_exc()

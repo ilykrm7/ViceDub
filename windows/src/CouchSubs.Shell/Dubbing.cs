@@ -26,15 +26,17 @@ public enum DubbingEngine
     Fast,
     /// <summary>Google Cloud Text-to-Speech, Chirp 3 HD: en doğal Türkçe, 30 ses; internet ve kullanıcının API anahtarı gerekir.</summary>
     Google,
-    /// <summary>Yerel OmniVoice (VoiceStudio'nun Python ortamı, ekran kartı): bedava, internetsiz, tasarlanmış sesler.</summary>
+    /// <summary>Yerel OmniVoice (NVIDIA ekran kartında, ilk kullanımda kurulur): bedava, internetsiz, tasarlanmış sesler.</summary>
     Local,
 }
 
 public sealed record DubbingSettings
 {
     public bool Enabled { get; init; }
-    public DubbingEngine Engine { get; init; } = DubbingEngine.Natural;
-    public DubbingOutput Output { get; init; } = DubbingOutput.Tv;
+    /// <summary>ViceDub'da varsayılan yerel motor; bu bilgisayarda yoksa (NVIDIA yok) Pocket'le konuşulur.</summary>
+    public DubbingEngine Engine { get; init; } = DubbingEngine.Local;
+    /// <summary>ViceDub'da ses bilgisayardan çıkar (TV yok).</summary>
+    public DubbingOutput Output { get; init; } = DubbingOutput.Computer;
     public VoiceCast Cast { get; init; } = new();
     /// <summary>Google Chirp seslerinin karakter dağıtımı (Google motorunda kullanılır).</summary>
     public ChirpCast GoogleCast { get; init; } = new();

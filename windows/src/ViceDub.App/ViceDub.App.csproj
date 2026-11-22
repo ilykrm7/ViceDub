@@ -43,7 +43,8 @@
     <Content Include="..\..\..\dist\tv-app\*.ipk;..\..\..\dist\tv-app\*.wgt;..\..\..\dist\tv-app\*.apk" Link="tv-app\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- Xbox görüntüsü (CouchSubs'tan): ViceDub'ın kendi derlemesinde yok; dist varsa eklenir. -->
+  <ItemGroup Condition="Exists('..\..\xbox-bridge\dist\bridge.cjs')">
     <Content Include="..\..\xbox-bridge\dist\bridge.cjs;..\..\xbox-bridge\dist\player.html;..\..\xbox-bridge\dist\player.js"
              Link="xbox-bridge\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\xbox-bridge\dist\node.exe" Condition="Exists('..\..\xbox-bridge\dist\node.exe')"
@@ -52,16 +53,18 @@
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Fork: kurulu resmi uygulamadan kopyalanan ses motoru (tts), CTranslate2 (ct2) ve Visual C++ DLL'leri.
-       windows/bundle git'e girmez (bkz. .gitignore); yoksa atlanır. -->
+  <!-- Yerel geliştirme: Pocket ses motoru (tts), CTranslate2 (ct2), Visual C++ DLL'leri ve uv (uv\uv.exe) bu klasöre konur.
+       windows/bundle git'e girmez (bkz. .gitignore); GitHub derlemesi bunları yayın klasörüne kendisi koyar. -->
   <ItemGroup Condition="Exists('..\..\bundle')">
     <Content Include="..\..\bundle\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Fork: yerel OmniVoice ses sunucusu (Python, VoiceStudio ortamıyla çalışır). -->
+  <!-- Yerel OmniVoice ses sunucusu, kurulum listeleri (VoiceEngineInstaller) ve önceden tasarlanmış seslerin örnek kayıtları. -->
   <ItemGroup>
-    <Content Include="..\..\omnivoice-server\server.py" Link="omnivoice\server.py"
+    <Content Include="..\..\omnivoice-server\server.py;..\..\omnivoice-server\requirements.txt;..\..\omnivoice-server\requirements-torch.txt"
+             Link="omnivoice\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\omnivoice-server\voices\*.wav" Link="omnivoice\voices\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
