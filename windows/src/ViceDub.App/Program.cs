@@ -42,7 +42,7 @@ public static class Program
     {
         void Write(string line) => System.IO.File.AppendAllText(report, $"{DateTime.Now:HH:mm:ss} {line}{Environment.NewLine}");
         var gpu = Services.VoiceEngineInstaller.Gpu;
-        Write($"ekran kartı: {gpu?.Name ?? "NVIDIA yok"} {gpu?.MemoryMb} MB, kurulabilir: {Services.VoiceEngineInstaller.CanInstall}, klasör: {Services.VoiceEngineInstaller.Root}");
+        Write($"ekran kartı: {gpu?.Name ?? "NVIDIA yok"} {gpu?.MemoryMb} MB, kurulabilir: {Services.VoiceEngineInstaller.CanInstall} {Services.VoiceEngineInstaller.Unsupported}, klasör: {Services.VoiceEngineInstaller.Root}");
         var last = -1;
         var progress = new Progress<double>(value =>
         {

@@ -32,7 +32,8 @@ public enum DubbingEngine
 
 public sealed record DubbingSettings
 {
-    public bool Enabled { get; init; }
+    /// <summary>ViceDub'ın asıl işi dublaj: ilk açılışta açık (ses motoru kurulana dek yalnız altyazı gösterilir).</summary>
+    public bool Enabled { get; init; } = true;
     /// <summary>ViceDub'da varsayılan yerel motor; bu bilgisayarda yoksa (NVIDIA yok) Pocket'le konuşulur.</summary>
     public DubbingEngine Engine { get; init; } = DubbingEngine.Local;
     /// <summary>ViceDub'da ses bilgisayardan çıkar (TV yok).</summary>
