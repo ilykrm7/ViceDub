@@ -169,8 +169,11 @@ internal static class VoiceEngineInstaller
         // Sürümler sabit ve bağımlılıklar listede tam: --no-deps ile her kurulum aynı ortamı verir.
         await RunAsync(Uv, ["pip", "install", "--python", python, "--no-deps", "--index-url", "https://download.pytorch.org/whl/cu128",
             "-r", Requirements("requirements-torch.txt")], environment, log, cancellationToken);
-        // Ekran kartı gerçekten çalışıyor mu: model ve kalan paketler inmeden önce küçük bir float16 işlemi. is_available()
-        // yetmez; desteklenmeyen kartta "no kernel image" hatası ancak işlem yapınca çıkar. Sürücü eskiyse burada anlaşılır.
+        // PyTorch'un içe aktarılması için gereken küçük paketler (typing_extensions, sympy...) bu listede.
+        await RunAsync(Uv, ["pip", "install", "--python", python, "--no-deps", "-r", Requirements("requirements.txt")],
+            environment, log, cancellationToken);
+        // Ekran kartı gerçekten çalışıyor mu: 3 GB'lık model inmeden önce küçük bir float16 işlemi. is_available() yetmez;
+        // desteklenmeyen kartta "no kernel image" hatası ancak işlem yapınca çıkar. Sürücü eskiyse burada anlaşılır.
         await RunAsync(python, ["-I", "-c", string.Join("\n",
                 "import math, torch",
                 "assert torch.cuda.is_available(), 'CUDA yok: NVIDIA sürücüsünü güncelleyin'",
@@ -179,8 +182,6 @@ internal static class VoiceEngineInstaller
                 "assert math.isfinite(value), 'ekran kartı hatalı sonuç verdi'",
                 "print(torch.cuda.get_device_name(0), torch.cuda.get_device_capability(0))")],
             environment, log, cancellationToken, hint: "Ekran kartı bu ses motorunu çalıştıramadı; NVIDIA sürücüsünü güncelleyip yeniden deneyin.");
-        await RunAsync(Uv, ["pip", "install", "--python", python, "--no-deps", "-r", Requirements("requirements.txt")],
-            environment, log, cancellationToken);
         // Model: sınanmış sürüm iner; sunucu çevrimdışı açılırken "main" bu sürümü göstersin.
         var download = string.Join("\n",
             "import os, sys",
