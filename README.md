@@ -61,16 +61,13 @@ dotnet test ViceDub.slnx -c Release --no-build -m:1
 .NET 10 SDK gerekir. Yerel bileşenler (`couchsubs_native.dll`: chiaki-ng + FFmpeg, ses motoru, CTranslate2 çalışma
 zamanı) `.github/workflows` altındaki iş akışıyla kaynaktan derlenir ve git'e girmez.
 
-## Kökeni ve lisans
+## Lisans
 
-ViceDub, Sinan Yorulmaz'ın açık kaynaklı **[CouchSubs](https://github.com/yorulmazsinan/couchsubs)** projesinden
-türetilmiştir (Based on CouchSubs by Sinan Yorulmaz, https://github.com/yorulmazsinan/couchsubs, modified since
-2026-11-19). Remote Play okuma, yazı tanıma, çeviri hattı ve PS5 bağlantısı CouchSubs'tan gelir. ViceDub'da yeni olanlar:
-arayüz ve ad, yerel OmniVoice dublajı ve ses sunucusu, karakter kadrosu ve ses atama, gecikme iyileştirmeleri, GTA 6'ya
-özel ayarlar. Başka oyunların çeviri paketleri ViceDub'a dahil değildir.
+ViceDub açık kaynaklıdır, **GNU AGPL-3.0** ile lisanslanmıştır ([LICENSE](LICENSE)). Değiştirip dağıtırsan kaynak
+kodunu da aynı lisansla açman gerekir. Lisansın istediği bildirim: ViceDub, [CouchSubs](https://github.com/yorulmazsinan/couchsubs)
+(© 2026 Sinan Yorulmaz, AGPL-3.0) kodu üzerine geliştirilmiş ve 2026-11-19'dan beri değiştirilmiştir ([NOTICE](NOTICE)).
 
-- Kod: **GNU AGPL-3.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Değiştirip dağıtırsan kaynak kodunu da aynı lisansla açman gerekir.
-- Üçüncü taraf bileşenler: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (CouchSubs'tan) ve [THIRD-PARTY-NOTICES-VICEDUB.md](THIRD-PARTY-NOTICES-VICEDUB.md) (ViceDub'ın eklediği).
+- Üçüncü taraf bileşenler: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), [THIRD-PARTY-NOTICES-VICEDUB.md](THIRD-PARTY-NOTICES-VICEDUB.md).
 - **Ses modeli:** OmniVoice modeli (k2-fsa) **CC-BY-NC 4.0** lisanslıdır: yalnız ticari olmayan kullanım. Model uygulamaya dahil değildir, ilk kurulumda Hugging Face'ten indirilir.
 
 ## Uyarı
@@ -94,6 +91,6 @@ names. High-quality voices need an NVIDIA GTX 16xx / RTX 20xx or newer with 4 GB
 ~7 GB on disk); otherwise a light 440 MB voice pack is used. Windows SmartScreen may warn because the installer is not
 code-signed yet: More info › Run anyway.
 
-ViceDub is a modified version of [CouchSubs](https://github.com/yorulmazsinan/couchsubs) by Sinan Yorulmaz and is
-licensed under the **GNU AGPL-3.0**. The OmniVoice model weights are **CC-BY-NC 4.0** (non-commercial) and are
+Licensed under the **GNU AGPL-3.0**; based on [CouchSubs](https://github.com/yorulmazsinan/couchsubs) (© 2026 Sinan
+Yorulmaz), modified since 2026-11-19. The OmniVoice model weights are **CC-BY-NC 4.0** (non-commercial) and are
 downloaded on first use, not bundled. Not affiliated with Rockstar Games, Take-Two Interactive or Sony.

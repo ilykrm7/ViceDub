@@ -29,7 +29,7 @@
             <StackPanel>
               <TextBlock x:Name="AboutTitle" Text="ViceDub" Style="{StaticResource YRowTitle}" FontSize="12.5"/>
               <TextBlock Text="ücretsiz ve açık kaynak" Style="{StaticResource YRowHint}" FontSize="11.5"/>
-              <TextBlock Text="CouchSubs'tan türetildi · AGPL-3.0" Style="{StaticResource YRowHint}" FontSize="11.5"/>
+              <TextBlock Text="açık kaynak, AGPL-3.0" Style="{StaticResource YRowHint}" FontSize="11.5"/>
             </StackPanel>
           </Border>
           <StackPanel Margin="6">
@@ -516,7 +516,7 @@
             <Border Style="{StaticResource YPanel}" Padding="18,14,18,14">
               <StackPanel>
                 <TextBlock Text="Veri klasörü" Style="{StaticResource YSectionTitle}"/>
-                <TextBlock Text="Ayarlar, sesler, geçmiş ve şifreli anahtar burada; CouchSubs'la paylaşılmaz." Style="{StaticResource YSmall}" Margin="0,2,0,10"/>
+                <TextBlock Text="Ayarlar, sesler, geçmiş ve şifreli anahtar burada." Style="{StaticResource YSmall}" Margin="0,2,0,10"/>
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Content="Klasörü aç" Style="{StaticResource YGhostButton}" Margin="8,0,0,0" Click="OnOpenData"/>
                   <Border CornerRadius="9" Background="{StaticResource YBg2}" BorderBrush="{StaticResource YLine2}" BorderThickness="1" Padding="10,8">
