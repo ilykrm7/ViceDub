@@ -268,6 +268,20 @@ jobs:
       - name: GitHub sürümü
         env:
           GH_TOKEN: ${{ github.token }}
+        # Güncelleme denetimi (Velopack) ön sürümleri görmez: beta da normal sürüm olarak yayınlanır, adında "beta" yazar.
         run: |
-          gh release create "$GITHUB_REF_NAME" installer/* --repo "$GITHUB_REPOSITORY" --title "ViceDub ${GITHUB_REF_NAME#v}" \
-            --notes "Kurulum: ViceDub-Setup.exe dosyasını indirip çalıştırın. Ayrıntılar README'de."
+          cat > notes.md <<'NOTES'
+          **Beta sürüm.** Sorun ve önerilerini Issues sayfasına yazabilirsin.
+
+          **Kurulum**
+          1. `ViceDub-Setup.exe`'yi indirip aç.
+          2. Windows "Windows kişisel bilgisayarınızı korudu" derse **Ek bilgi › Yine de çalıştır**'a bas. Uygulama henüz dijital imzalı değil; dosya bu depodaki açık koddan GitHub'da derlendi.
+          3. İlk açılıştaki kurulumu izle: oyun penceresi, çeviri, Türkçe ses, oyundaki ayarlar.
+
+          **Gerekenler:** Windows 10/11, PS5 ve bu bilgisayarda PS Remote Play ya da chiaki-ng, oyunda altyazı ve konuşan adı açık.
+
+          **Türkçe ses:** NVIDIA GTX 16xx / RTX 20xx ve üstü (en az 4 GB) için yüksek kalite: bir kez ~6,5 GB indirir, diskte ~7 GB. Diğer bilgisayarlarda hafif ses (440 MB).
+
+          `ViceDub-Portable.zip`: kurulumsuz sürüm.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" installer/* --repo "$GITHUB_REPOSITORY" --title "ViceDub ${GITHUB_REF_NAME#v}" --notes-file notes.md
