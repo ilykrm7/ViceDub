@@ -54,7 +54,8 @@ public partial class SettingsPage : UserControl
         VersionText.Text = $"ViceDub {typeof(SettingsPage).Assembly.GetName().Version?.ToString(3) ?? ""}";
         ObsAddress.Text = $"http://localhost:{controller.ServerPort}/obs";
         // Localhost'u kabul etmeyen yayın programları (TikTok LIVE Studio) için aynı adres bilgisayarın ağ adresiyle.
-        if (controller.NetworkObsAddress is { } networkObs) NetworkObsAddress.Text = networkObs;
+        // Altyazı sunucusu yalnız bu bilgisayara açık: başka bilgisayardan bağlanılamaz.
+        if (!CouchSubs.Core.SubtitleServer.LocalOnly && controller.NetworkObsAddress is { } networkObs) NetworkObsAddress.Text = networkObs;
         else NetworkObsPanel.Visibility = Visibility.Collapsed;
         BuildShortcuts();
         Load();

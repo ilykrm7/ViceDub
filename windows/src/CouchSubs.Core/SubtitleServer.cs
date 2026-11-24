@@ -169,10 +169,16 @@ public sealed class SubtitleServer(int port = 8787, TimeSpan? pingInterval = nul
         return memory.ToArray();
     }
 
+    /// <summary>
+    /// true: yalnız bu bilgisayardan bağlanılır (ViceDub: TV yok, OBS katmanı aynı bilgisayarda). Evdeki ağa açılmaz ve
+    /// Windows Güvenlik Duvarı izin sormaz.
+    /// </summary>
+    public static bool LocalOnly { get; set; }
+
     /// <summary>Sunucuyu başlatır ve dinlenen portu döner (<c>port: 0</c> ise rastgele seçilen port).</summary>
     public Task<int> StartAsync()
     {
-        var listener = new TcpListener(IPAddress.Any, port);
+        var listener = new TcpListener(LocalOnly ? IPAddress.Loopback : IPAddress.Any, port);
         listener.Start();
         this.listener = listener;
         _ = AcceptLoop(listener);
