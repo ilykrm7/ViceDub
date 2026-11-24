@@ -153,7 +153,7 @@ public partial class SettingsPage : UserControl
             var gpu = VoiceEngineInstaller.Gpu is { } card ? $" · {card.Name}" : "";
             PocketProgress.Text = controller.DubbingDownloading
                 ? localMissing ? $"Kuruluyor… %{(int)(controller.DubbingProgress * 100)} (internet hızına göre 10-40 dk)" : $"İniyor… %{(int)(controller.DubbingProgress * 100)}"
-                : localMissing ? $"Bir kez iner (~6,5 GB, diskte ~8,5 GB){gpu}" : "Bir kez iner (440 MB)";
+                : localMissing ? $"Bir kez iner (~6,5 GB, diskte ~7 GB){gpu}" : "Bir kez iner (440 MB)";
             DubbingError.Text = controller.DubbingError ?? "";
             DubbingError.Visibility = controller.DubbingError is null ? Visibility.Collapsed : Visibility.Visible;
             NavDubbingHint.Text = !d.Enabled ? "kapalı" : d.Engine == DubbingEngine.Local ? $"OmniVoice · {d.LocalSteps} adım" : d.Engine == DubbingEngine.Google ? "Google Chirp" : "Pocket";

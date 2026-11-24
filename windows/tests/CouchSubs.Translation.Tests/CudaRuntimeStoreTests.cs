@@ -42,6 +42,41 @@ public sealed class CudaRuntimeStoreTests
         }
         finally { Directory.Delete(directory, recursive: true); }
     }
+
+    [Fact]
+    public void SameLibrariesElsewhereAreLinkedInsteadOfDownloaded()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "vicedub-cuda-link-" + Guid.NewGuid().ToString("N"));
+        var donor = Path.Combine(root, "torch-lib");
+        var install = Path.Combine(root, "cuda-12.8");
+        Directory.CreateDirectory(donor);
+        Directory.CreateDirectory(install);
+        try
+        {
+            // Aynı adlı ve boyutlu kitaplıklar (içerik önemsiz; SetLength diske yazmadan büyütür).
+            foreach (var (name, size) in new[] { ("cublas64_12.dll", 113_716_224L), ("cublasLt64_12.dll", 674_667_520L), ("cudart64_12.dll", 573_952L) })
+            {
+                using var file = File.Create(Path.Combine(donor, name));
+                file.SetLength(size);
+            }
+            // Önceden indirilmiş bir kopya da bağlantıyla değiştirilir.
+            File.Copy(Path.Combine(donor, "cudart64_12.dll"), Path.Combine(install, "cudart64_12.dll"));
+
+            var store = new CudaRuntimeStore(install) { Donor = () => donor };
+            Assert.True(store.TryLinkFromDonor());
+            Assert.True(store.IsInstalled);
+            Assert.True(store.StartDownload().IsCompletedSuccessfully);
+            foreach (var name in new[] { "cublas64_12.dll", "cublasLt64_12.dll", "cudart64_12.dll" })
+                Assert.True(HardLinks.SameFile(Path.Combine(donor, name), Path.Combine(install, name)), name);
+            Assert.True(store.TryLinkFromDonor());
+
+            // Kitaplıkları eksik ya da farklı sürüm bir kaynak kullanılmaz.
+            var other = new CudaRuntimeStore(Path.Combine(root, "other")) { Donor = () => Path.Combine(root, "missing") };
+            Assert.False(other.TryLinkFromDonor());
+            Assert.False(other.IsInstalled);
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
 }
 
 public sealed class CudaArchiveFactAttribute : FactAttribute

@@ -62,7 +62,7 @@
 
   <!-- Yerel OmniVoice ses sunucusu, kurulum listeleri (VoiceEngineInstaller) ve önceden tasarlanmış seslerin örnek kayıtları. -->
   <ItemGroup>
-    <Content Include="..\..\omnivoice-server\server.py;..\..\omnivoice-server\requirements.txt;..\..\omnivoice-server\requirements-torch.txt"
+    <Content Include="..\..\omnivoice-server\server.py;..\..\omnivoice-server\half_model.py;..\..\omnivoice-server\requirements.txt;..\..\omnivoice-server\requirements-torch.txt"
              Link="omnivoice\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\omnivoice-server\voices\*.wav" Link="omnivoice\voices\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

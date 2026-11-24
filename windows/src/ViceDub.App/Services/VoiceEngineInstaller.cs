@@ -141,6 +141,14 @@ internal static class VoiceEngineInstaller
             $"open(os.path.join(refs, 'main'), 'w').write('{ModelRevision}')",
             "print(path)");
         await RunAsync(python, ["-I", "-c", download], environment, log, cancellationToken);
+        // Ana model diskte yarım hassasiyette saklanır (~1,2 GB az): sunucu onu zaten float16 yükler, ses bit bit aynı kalır.
+        // Geliştiricinin verdiği ortak önbelleğe (VICEDUB_HF_HOME) dokunulmaz.
+        if (Environment.GetEnvironmentVariable("VICEDUB_HF_HOME") is null)
+        {
+            var snapshot = Path.Combine(hfHome, "hub", $"models--{ModelRepository.Replace("/", "--")}", "snapshots", ModelRevision);
+            await RunAsync(python, ["-I", Path.Combine(AppContext.BaseDirectory, "omnivoice", "half_model.py"), snapshot],
+                environment, log, cancellationToken);
+        }
         // Ekran kartı gerçekten görülüyor mu (sürücü çok eskiyse CUDA açılmaz).
         await RunAsync(python, ["-I", "-c", "import torch, omnivoice; assert torch.cuda.is_available(), 'CUDA yok'; print(torch.cuda.get_device_name(0))"],
             environment, log, cancellationToken);

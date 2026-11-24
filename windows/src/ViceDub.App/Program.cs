@@ -29,7 +29,7 @@ public static class Program
             .OnBeforeUninstallFastCallback(_ =>
             {
                 Services.WindowsFirewall.RemoveRuleQuietly();
-                // ~8,5 GB'lık yerel ses motoru (Python, PyTorch, model) uygulamayla birlikte gider; ayarlar kalır.
+                // ~7 GB'lık yerel ses motoru (Python, PyTorch, model) uygulamayla birlikte gider; ayarlar kalır.
                 Services.VoiceEngineInstaller.RemoveQuietly();
             })
             .Run();

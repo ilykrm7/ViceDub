@@ -46,6 +46,17 @@ internal sealed class LocalDubbingModel(PocketDubbingModel? pocket, LocalTtsConf
             () => pocket is { IsInstalled: true } local ? local.CreateSynthesizer() : null, Timeout, fallbackOnTimeout: false);
     }
 
+    /// <summary>
+    /// Ses motorunun PyTorch kitaplık klasörü (venv\Lib\site-packages\torch\lib): çeviri motoru aynı CUDA dosyalarını
+    /// buradan paylaşır. Motor kurulu değilse null.
+    /// </summary>
+    public static string? TorchLibrary()
+    {
+        if (FindConfig() is not { } found || Path.GetDirectoryName(Path.GetDirectoryName(found.Python)) is not { } venv) return null;
+        var library = Path.Combine(venv, "Lib", "site-packages", "torch", "lib");
+        return Directory.Exists(library) ? library : null;
+    }
+
     /// <summary>Bu bilgisayarda yerel motor kurulu mu: Python ortamı ve ses sunucusu yerinde mi. Değilse null.</summary>
     public static LocalTtsConfig? FindConfig()
     {

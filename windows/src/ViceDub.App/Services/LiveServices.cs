@@ -410,7 +410,8 @@ public sealed class LiveServices : IAppServices
     private sealed class MarianModel : ITranslationModel
     {
         private readonly Ct2ModelStore englishTurkish = new(Path.Combine(AppPaths.Models, "en-tr-ct2"));
-        private readonly CudaRuntimeStore cuda = new(Path.Combine(AppPaths.Data, "cuda-12.8"));
+        // Yerel ses motoru kuruluysa onun PyTorch'u aynı CUDA kitaplıklarını taşır: indirilmez, sabit bağlantıyla paylaşılır.
+        private readonly CudaRuntimeStore cuda = new(Path.Combine(AppPaths.Data, "cuda-12.8")) { Donor = LocalDubbingModel.TorchLibrary };
         private MarianTranslator? translator;
         private Task? cudaDownload;
         private TranslationDevice device = TranslationDevice.Cpu;

@@ -34,12 +34,57 @@ public sealed class CudaRuntimeStore
     public bool IsInstalled => Required.All(file =>
         new FileInfo(Path.Combine(InstallDirectory, file.Name)) is { Exists: true } info && info.Length == file.Size);
 
+    /// <summary>
+    /// Aynı kitaplıkların durduğu başka bir klasör (ViceDub: yerel ses motorunun PyTorch'u, torch\lib). Oradaki dosyalar
+    /// birebir aynı sürümse indirilmez, sabit bağlantı (hard link) kurulur: diskte ikinci kopya yer kaplamaz (~750 MB).
+    /// </summary>
+    public Func<string?>? Donor { get; init; }
+
+    /// <summary>
+    /// Kitaplıkları <see cref="Donor"/>'dan sabit bağlantıyla alır; önceden indirilmiş kopyaların yerine de geçer. Bağlantı
+    /// kurulamazsa (başka sürücü, dosya kullanımda) dokunulmaz ve false döner.
+    /// </summary>
+    public bool TryLinkFromDonor()
+    {
+        try
+        {
+            if (Donor?.Invoke() is not { } donor) return false;
+            if (!Required.All(file => new FileInfo(Path.Combine(donor, file.Name)) is { Exists: true } info && info.Length == file.Size))
+                return false;
+            Directory.CreateDirectory(InstallDirectory);
+            foreach (var file in Required)
+            {
+                var source = Path.Combine(donor, file.Name);
+                var target = Path.Combine(InstallDirectory, file.Name);
+                if (HardLinks.SameFile(source, target)) continue;
+                var part = target + ".link";
+                File.Delete(part);
+                if (!HardLinks.Create(part, source)) return false;
+                try
+                {
+                    File.Move(part, target, overwrite: true);
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                {
+                    File.Delete(part);
+                    return false;
+                }
+            }
+            return IsInstalled;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Tek indirme görevini paylaşır; başarısız bir deneme sonraki seçimde yeniden denenebilir.</summary>
     public Task StartDownload()
     {
         lock (taskLock)
         {
-            if (IsInstalled) return Task.CompletedTask;
+            // Önce bağlantı: ses motoru sonradan kurulduysa daha önce indirilmiş kopyaların yerine de geçer (yer açılır).
+            if (TryLinkFromDonor() || IsInstalled) return Task.CompletedTask;
             if (download is null || download.IsCompleted && !download.IsCompletedSuccessfully)
                 download = DownloadAsync(CancellationToken.None);
             return download;
@@ -51,7 +96,7 @@ public sealed class CudaRuntimeStore
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (IsInstalled) return;
+            if (IsInstalled || TryLinkFromDonor()) return;
             await archives.DownloadAsync(null, ct).ConfigureAwait(false);
             foreach (var file in archives.Files)
             {

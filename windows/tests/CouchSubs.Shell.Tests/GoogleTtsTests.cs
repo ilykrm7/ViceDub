@@ -226,6 +226,31 @@ public class GoogleTtsTests : IDisposable
         Assert.Equal(50, audio.Samples.Length);
         Assert.Same(wav, GoogleTtsClient.EnsureWav(wav, 24000));
     }
+
+    [Fact]
+    public void CacheTrimDeletesLeastRecentlyPlayedLinesFirst()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "vicedub-cache-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(directory, "ab"));
+        try
+        {
+            var now = DateTime.UtcNow;
+            for (var i = 0; i < 10; i++)
+            {
+                var path = Path.Combine(directory, "ab", $"{i}.wav");
+                File.WriteAllBytes(path, new byte[1000]);
+                File.SetLastWriteTimeUtc(path, now.AddMinutes(i));
+            }
+            CachedSpeechSynthesizer.TrimCache(directory, 20_000);
+            Assert.Equal(10, Directory.GetFiles(directory, "*.wav", SearchOption.AllDirectories).Length);
+
+            // 10 kB, sınır 8 kB: dörtte üçüne (6 kB) inene dek en eskiler gider.
+            CachedSpeechSynthesizer.TrimCache(directory, 8_000);
+            var left = Directory.GetFiles(directory, "*.wav", SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension).Order().ToArray();
+            Assert.Equal(["4", "5", "6", "7", "8", "9"], left);
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
 }
 
 public class GoogleDubberTests

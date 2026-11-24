@@ -176,11 +176,45 @@ public sealed class CachedSpeechSynthesizer : ISpeechSynthesizer, ILineSynthesiz
         this.timeout = timeout ?? DefaultTimeout;
     }
 
+    /// <summary>
+    /// Önbelleğin üst sınırı: oynadıkça büyümesin (dört günde ~330 MB olmuştu). Aşılınca en uzun süredir çalınmayan
+    /// kayıtlar silinir; silinen satır yeniden gelirse bir kez daha üretilir.
+    /// </summary>
+    public const long CacheLimitBytes = 300L * 1024 * 1024;
+
     /// <summary>Motor hazırlanır (yerel sunucu açılır); yedek motor arka planda ısınır ki gerekirse beklemesin.</summary>
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
         if (fallbackOnTimeout) _ = StartFallback();
+        if (cacheDirectory is { } directory) _ = Task.Run(() => TrimCache(directory, CacheLimitBytes), CancellationToken.None);
         await client.StartAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Önbellek <paramref name="limitBytes"/>'ı aşıyorsa en eski kayıtları sınırın dörtte üçüne inene dek siler.</summary>
+    public static void TrimCache(string directory, long limitBytes)
+    {
+        try
+        {
+            if (!Directory.Exists(directory)) return;
+            var files = new DirectoryInfo(directory)
+                .EnumerateFiles("*.wav", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+                .ToList();
+            var total = files.Sum(file => file.Length);
+            if (total <= limitBytes) return;
+            var target = limitBytes * 3 / 4;
+            foreach (var file in files.OrderBy(file => file.LastWriteTimeUtc))
+            {
+                if (total <= target) break;
+                try
+                {
+                    var length = file.Length; // silindikten sonra okunamaz
+                    file.Delete();
+                    total -= length;
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 
     public Task<SpeechAudio> SynthesizeAsync(string text, Uri voice, CancellationToken cancellationToken = default) =>
@@ -195,7 +229,14 @@ public sealed class CachedSpeechSynthesizer : ISpeechSynthesizer, ILineSynthesiz
         var cached = CachePath(chirp, text);
         if (cached is not null && File.Exists(cached))
         {
-            try { return SpeechAudio.FromWav(await File.ReadAllBytesAsync(cached, cancellationToken).ConfigureAwait(false)); }
+            try
+            {
+                var audio = SpeechAudio.FromWav(await File.ReadAllBytesAsync(cached, cancellationToken).ConfigureAwait(false));
+                // Çalınan kayıt "yeni" sayılır: önbellek kırpılırken sık gelen satırlar kalır.
+                try { File.SetLastWriteTimeUtc(cached, DateTime.UtcNow); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+                return audio;
+            }
             catch (InvalidDataException) { TryDelete(cached); }
         }
 
