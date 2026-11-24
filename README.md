@@ -20,15 +20,35 @@ kendi sesine (silah, müzik, efekt) dokunmaz; Türkçe ses üstüne eklenir. Oyu
 ## Gereksinimler
 
 - Windows 10 ya da 11 (64 bit)
-- PS5 ve aynı ağda PS Remote Play ya da [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng)
-- Oyunda altyazı ve konuşan adı açık (GTA 6: Ayarlar › Altyazılar)
-- **Dublaj için:** NVIDIA ekran kartı (en az 4 GB, tercihen 6 GB görüntü belleği). NVIDIA yoksa daha sade bir ses motoruna (Pocket TTS, işlemcide) geçilir.
-- Ses motoru için yaklaşık 8 GB boş disk ve ilk kurulumda bir kez yaklaşık 6 GB indirme
+- PS5 ve aynı ağda bu bilgisayarda **PS Remote Play** ya da [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng): oyun bu bilgisayarın ekranında açık olmalı
+- Oyunda **altyazı ve konuşan adı açık** (GTA 6: Ayarlar › Altyazılar)
+- Türkçe ses için iki seçenek (kurulumda bilgisayarına göre sunulur):
+
+| | Yüksek kalite (OmniVoice) | Hafif (Pocket) |
+|---|---|---|
+| Ekran kartı | NVIDIA **GTX 16xx, RTX 20xx ve üstü**, en az 4 GB | gerekmez |
+| Sesler | Her karaktere kendi sesi (Jason, Lucia, Cal + 17 ses) | 6 ses, daha sade |
+| İlk indirme | ~6,5 GB (bir kez) | 440 MB |
+| Diskte | ~7 GB | ~0,5 GB |
+
+GTX 9xx/10xx kartlar (ör. GTX 1060) yüksek kalite ses motorunu çalıştıramıyor; bu kartlarda hafif ses kullanılır.
+Uygulamanın kendisi ve çeviri modeli için ayrıca ~1 GB yer gerekir.
 
 ## Kurulum
 
-Kurulum dosyası hazırlanıyor. Hazır olunca **Releases** sayfasından `ViceDub-Setup.exe` indirilecek; ilk açılışta
-sihirbaz PS5 bağlantısını, çeviri motorunu ve ses motorunun indirilmesini adım adım yapacak.
+1. **[Releases](https://github.com/ilykrm7/ViceDub/releases)** sayfasından `ViceDub-Setup.exe`'yi indirip aç.
+2. Windows mavi bir **"Windows kişisel bilgisayarınızı korudu"** penceresi gösterebilir. ViceDub yeni ve henüz dijital
+   imzası olmayan bir uygulama olduğu için böyle olur: **Ek bilgi › Yine de çalıştır**'a bas. Dosya bu sayfadaki açık
+   koddan GitHub'da derlenir; içinde ne olduğu herkesin görebileceği yerdedir.
+3. İlk açılışta kurulum adım adım ilerler: oyun penceresi (Remote Play / chiaki-ng), çeviri, Türkçe ses, oyundaki ayarlar.
+   Büyük indirme arkada sürer; bu sırada altyazı çalışır, ses hazır olunca kendiliğinden başlar.
+4. GTA 6'yı Remote Play'de aç, ViceDub'da **Başlat**'a bas.
+
+**Daha doğal çeviri (isteğe bağlı):** [Google AI Studio](https://aistudio.google.com/apikey)'dan ücretsiz bir Gemini
+anahtarı alıp kurulumda ya da Ayarlar › Çeviri'de yapıştır. Günlük ücretsiz hak bitince yerel çeviri devam eder.
+Anahtar yalnız senin bilgisayarında, Windows'un şifrelemesiyle saklanır.
+
+**Kaldırma:** Windows Ayarlar › Uygulamalar › ViceDub › Kaldır. Ses motoru (~7 GB) da silinir.
 
 ## Kaynaktan derleme
 
@@ -68,6 +88,11 @@ sesleri değildir.
 It reads the English subtitles from the PS Remote Play or chiaki-ng window, translates them (Gemini or fully local
 opus-mt) and voices each character with its own synthetic Turkish voice, generated locally on an NVIDIA GPU with
 OmniVoice (Pocket TTS on the CPU otherwise). The game's own audio and files are never touched.
+
+Requirements: Windows 10/11, PS5 with PS Remote Play or chiaki-ng on the same PC, in-game subtitles with speaker
+names. High-quality voices need an NVIDIA GTX 16xx / RTX 20xx or newer with 4 GB+ VRAM (~6.5 GB one-time download,
+~7 GB on disk); otherwise a light 440 MB voice pack is used. Windows SmartScreen may warn because the installer is not
+code-signed yet: More info › Run anyway.
 
 ViceDub is a modified version of [CouchSubs](https://github.com/yorulmazsinan/couchsubs) by Sinan Yorulmaz and is
 licensed under the **GNU AGPL-3.0**. The OmniVoice model weights are **CC-BY-NC 4.0** (non-commercial) and are
