@@ -62,7 +62,7 @@
               <StackPanel Margin="16,14,16,10">
                 <DockPanel>
                   <TextBlock x:Name="DetailTime" DockPanel.Dock="Right" Style="{StaticResource YMonoText}"/>
-                  <TextBlock Text="SEÇİLİ REPLİK" Style="{StaticResource YCap}"/>
+                  <TextBlock Text="Seçili replik" Style="{StaticResource YCap}"/>
                 </DockPanel>
                 <TextBlock x:Name="DetailTurkish" Style="{StaticResource YBody}" FontSize="20" FontWeight="SemiBold" LineHeight="26" Margin="0,8,0,0"/>
                 <TextBlock x:Name="DetailEnglish" Style="{StaticResource YBody}" FontSize="13" Foreground="{StaticResource YMuted}" Margin="0,8,0,0"/>

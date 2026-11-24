@@ -1,42 +1,43 @@
 ﻿<!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- ViceDub teması: Miami gecesi. Tek ana vurgu (pembe), durum için turkuaz, uyarı için turuncu; karakterlerin kendi renkleri. -->
+<!-- ViceDub teması "Sade": Windows 11 düzeni, yalnız Segoe UI Variable, koyu gri zemin, tek vurgu (pembe); durum için yeşil,
+     uyarı için turuncu; karakterlerin kendi renkleri. Neon yalnız logoda. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <Color x:Key="YBg0Color">#0A0614</Color>
-  <Color x:Key="YBg1Color">#110B1F</Color>
-  <Color x:Key="YPinkColor">#FF3E8E</Color>
+  <Color x:Key="YBg0Color">#1B1B1D</Color>
+  <Color x:Key="YBg1Color">#232326</Color>
+  <Color x:Key="YPinkColor">#FF5C8F</Color>
 
-  <SolidColorBrush x:Key="YBg0" Color="#0A0614"/>
-  <SolidColorBrush x:Key="YBg1" Color="#110B1F"/>
-  <SolidColorBrush x:Key="YBg2" Color="#181029"/>
-  <SolidColorBrush x:Key="YBg3" Color="#21173A"/>
-  <SolidColorBrush x:Key="YChrome" Color="#08050F"/>
+  <SolidColorBrush x:Key="YBg0" Color="#1B1B1D"/>
+  <SolidColorBrush x:Key="YBg1" Color="#232326"/>
+  <SolidColorBrush x:Key="YBg2" Color="#2A2A2E"/>
+  <SolidColorBrush x:Key="YBg3" Color="#333338"/>
+  <SolidColorBrush x:Key="YChrome" Color="#1B1B1D"/>
   <SolidColorBrush x:Key="YLine" Color="#12FFFFFF"/>
   <SolidColorBrush x:Key="YLine2" Color="#1FFFFFFF"/>
-  <SolidColorBrush x:Key="YText" Color="#F7EEF9"/>
-  <SolidColorBrush x:Key="YMuted" Color="#A698BE"/>
-  <SolidColorBrush x:Key="YDim" Color="#6C6186"/>
-  <SolidColorBrush x:Key="YPink" Color="#FF3E8E"/>
-  <SolidColorBrush x:Key="YPink2" Color="#FF86B8"/>
-  <SolidColorBrush x:Key="YOrange" Color="#FF9548"/>
-  <SolidColorBrush x:Key="YTeal" Color="#33DCCB"/>
-  <SolidColorBrush x:Key="YOnPink" Color="#1D0612"/>
-  <SolidColorBrush x:Key="YJason" Color="#5CC2FF"/>
-  <SolidColorBrush x:Key="YLucia" Color="#FF5FA2"/>
-  <SolidColorBrush x:Key="YCal" Color="#FFB547"/>
+  <SolidColorBrush x:Key="YText" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="YMuted" Color="#C9C9CE"/>
+  <SolidColorBrush x:Key="YDim" Color="#8D8D94"/>
+  <SolidColorBrush x:Key="YPink" Color="#FF5C8F"/>
+  <SolidColorBrush x:Key="YPink2" Color="#FF8FB0"/>
+  <SolidColorBrush x:Key="YOrange" Color="#F2A65C"/>
+  <SolidColorBrush x:Key="YTeal" Color="#5FCB7A"/>
+  <SolidColorBrush x:Key="YOnPink" Color="#1B0A10"/>
+  <SolidColorBrush x:Key="YJason" Color="#84C5FF"/>
+  <SolidColorBrush x:Key="YLucia" Color="#FF8FB0"/>
+  <SolidColorBrush x:Key="YCal" Color="#F2B65C"/>
 
   <FontFamily x:Key="YUi">Segoe UI Variable Text, Segoe UI</FontFamily>
-  <FontFamily x:Key="YDisplay">Bahnschrift</FontFamily>
-  <FontFamily x:Key="YMono">Cascadia Mono, Consolas</FontFamily>
+  <FontFamily x:Key="YDisplay">Segoe UI Variable Display, Segoe UI</FontFamily>
+  <!-- Daktilo yazısı yok: sayılar da aynı yazıyla, eşit genişlikte rakamlarla. -->
+  <FontFamily x:Key="YMono">Segoe UI Variable Text, Segoe UI</FontFamily>
 
   <!-- Metin -->
   <Style x:Key="YCap" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource YDisplay}"/>
-    <Setter Property="FontStretch" Value="Condensed"/>
-    <Setter Property="FontWeight" Value="Bold"/>
-    <Setter Property="FontSize" Value="11.5"/>
-    <Setter Property="Foreground" Value="{StaticResource YMuted}"/>
+    <Setter Property="FontFamily" Value="{StaticResource YUi}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{StaticResource YText}"/>
   </Style>
   <Style x:Key="YBody" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource YUi}"/>
@@ -50,6 +51,7 @@
   </Style>
   <Style x:Key="YMonoText" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource YMono}"/>
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="Foreground" Value="{StaticResource YDim}"/>
   </Style>
@@ -59,7 +61,7 @@
     <Setter Property="Background" Value="{StaticResource YBg1}"/>
     <Setter Property="BorderBrush" Value="{StaticResource YLine}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="CornerRadius" Value="8"/>
   </Style>
   <Style x:Key="YChip" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource YBg2}"/>
@@ -73,13 +75,13 @@
   <!-- Düğmeler -->
   <Style x:Key="YButtonBase" TargetType="Button">
     <Setter Property="FontFamily" Value="{StaticResource YUi}"/>
-    <Setter Property="FontSize" Value="13.5"/>
-    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="Foreground" Value="{StaticResource YText}"/>
-    <Setter Property="Background" Value="{StaticResource YBg2}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource YLine2}"/>
+    <Setter Property="Background" Value="#0FFFFFFF"/>
+    <Setter Property="BorderBrush" Value="{StaticResource YLine}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="Height" Value="34"/>
+    <Setter Property="Height" Value="32"/>
     <Setter Property="Padding" Value="14,0"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -87,7 +89,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
           </Border>
           <ControlTemplate.Triggers>
@@ -104,9 +106,7 @@
     <Setter Property="Background" Value="{StaticResource YPink}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="Foreground" Value="{StaticResource YOnPink}"/>
-    <Setter Property="Effect">
-      <Setter.Value><DropShadowEffect Color="#FF3E8E" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.3"/></Setter.Value>
-    </Setter>
+    <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
   <Style x:Key="YLinkButton" TargetType="Button" BasedOn="{StaticResource YButtonBase}">
     <Setter Property="Background" Value="Transparent"/>
@@ -115,7 +115,7 @@
     <Setter Property="Padding" Value="0"/>
     <Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="FontSize" Value="12.5"/>
-    <Setter Property="Foreground" Value="{StaticResource YPink2}"/>
+    <Setter Property="Foreground" Value="{StaticResource YPink}"/>
   </Style>
   <Style x:Key="YIconButton" TargetType="Button" BasedOn="{StaticResource YButtonBase}">
     <Setter Property="Width" Value="28"/>
@@ -161,12 +161,14 @@
     </Setter>
   </Style>
 
-  <!-- Sol ray -->
+  <!-- Sol menü: simge + yazı, seçilende solda ince pembe çizgi (Windows 11 gezinme düzeni) -->
   <Style x:Key="YRailButton" TargetType="RadioButton">
-    <Setter Property="Width" Value="44"/>
-    <Setter Property="Height" Value="44"/>
-    <Setter Property="Margin" Value="0,2"/>
-    <Setter Property="Foreground" Value="{StaticResource YDim}"/>
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="Margin" Value="0,1"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="FontFamily" Value="{StaticResource YUi}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{StaticResource YMuted}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="GroupName" Value="Rail"/>
@@ -174,18 +176,16 @@
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
           <Grid>
-            <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="-12,10,0,10" CornerRadius="0,3,3,0" Background="{StaticResource YPink}" Visibility="Collapsed">
-              <Border.Effect><DropShadowEffect Color="#FF3E8E" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Border.Effect>
+            <Border x:Name="Root" CornerRadius="5" Background="Transparent" Padding="14,0">
+              <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
-            <Border x:Name="Root" CornerRadius="12" Background="Transparent">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
+            <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="0,11" CornerRadius="2" Background="{StaticResource YPink}" Visibility="Collapsed"/>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource YMuted}"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="Background" Value="#0AFFFFFF"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter Property="Foreground" Value="{StaticResource YText}"/>
-              <Setter TargetName="Root" Property="Background" Value="{StaticResource YBg3}"/>
+              <Setter TargetName="Root" Property="Background" Value="#0FFFFFFF"/>
               <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
             </Trigger>
           </ControlTemplate.Triggers>
@@ -206,7 +206,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
-          <Border x:Name="Root" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource YLine}" Background="{StaticResource YBg1}" Padding="9,0,11,0">
+          <Border x:Name="Root" CornerRadius="5" BorderThickness="1" BorderBrush="{StaticResource YLine}" Background="{StaticResource YBg2}" Padding="9,0,11,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Border x:Name="Box" Width="15" Height="15" CornerRadius="4" BorderThickness="1.5" BorderBrush="{StaticResource YDim}" Margin="0,0,8,0">
                 <Path x:Name="Tick" Data="M3,7.5 L6,10.5 L11.5,4.5" Stroke="{StaticResource YOnPink}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
@@ -217,10 +217,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
               <Setter Property="Foreground" Value="{StaticResource YText}"/>
-              <Setter TargetName="Root" Property="BorderBrush" Value="#59FF3E8E"/>
-              <Setter TargetName="Root" Property="Background">
-                <Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1AFF3E8E" Offset="0"/><GradientStop Color="#08FF3E8E" Offset="1"/></LinearGradientBrush></Setter.Value>
-              </Setter>
+              <Setter TargetName="Root" Property="Background" Value="{StaticResource YBg3}"/>
               <Setter TargetName="Box" Property="Background" Value="{StaticResource YPink}"/>
               <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource YPink}"/>
               <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>

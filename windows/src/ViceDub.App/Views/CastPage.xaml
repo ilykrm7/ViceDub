@@ -44,16 +44,16 @@
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="16,12,16,6">
             <TextBlock DockPanel.Dock="Right" Text="ilk konuştuklarında otomatik ses verilir · buradan değiştirebilirsin" Style="{StaticResource YRowHint}" VerticalAlignment="Center"/>
-            <TextBlock Text="YAN KARAKTERLER" Style="{StaticResource YCap}"/>
+            <TextBlock Text="Yan karakterler" Style="{StaticResource YCap}"/>
           </DockPanel>
           <Grid DockPanel.Dock="Top" Margin="16,4,16,6">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="2*"/><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="132"/><ColumnDefinition Width="64"/><ColumnDefinition Width="72"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="KARAKTER" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5"/>
-            <TextBlock Grid.Column="1" Text="SES" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5"/>
-            <TextBlock Grid.Column="2" Text="CİNSİYET" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5"/>
-            <TextBlock Grid.Column="3" Text="REPLİK" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5" HorizontalAlignment="Right"/>
+            <TextBlock Text="Karakter" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5"/>
+            <TextBlock Grid.Column="1" Text="Ses" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5"/>
+            <TextBlock Grid.Column="2" Text="Cinsiyet" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5"/>
+            <TextBlock Grid.Column="3" Text="Replik" Style="{StaticResource YCap}" Foreground="{StaticResource YDim}" FontSize="10.5" HorizontalAlignment="Right"/>
           </Grid>
           <StackPanel x:Name="Rows" Margin="0,0,0,8"/>
         </DockPanel>
@@ -61,7 +61,7 @@
       <StackPanel Grid.Column="2">
         <Border Style="{StaticResource YPanel}" Padding="16,12,16,12">
           <StackPanel>
-            <TextBlock Text="KURALLAR" Style="{StaticResource YCap}"/>
+            <TextBlock Text="Kurallar" Style="{StaticResource YCap}"/>
             <Border CornerRadius="10" Background="{StaticResource YBg2}" BorderBrush="{StaticResource YLine}" BorderThickness="1" Padding="11,9" Margin="0,10,0,0">
               <DockPanel>
                 <ToggleButton x:Name="NamedOnly" DockPanel.Dock="Left" Style="{StaticResource YSwitch}" VerticalAlignment="Top" Margin="0,1,12,0" Click="OnNamedOnly"/>
@@ -80,7 +80,7 @@
           <StackPanel>
             <DockPanel>
               <TextBlock x:Name="PoolCount" DockPanel.Dock="Right" Style="{StaticResource YRowHint}"/>
-              <TextBlock Text="BOŞTAKİ SESLER" Style="{StaticResource YCap}"/>
+              <TextBlock Text="Boştaki sesler" Style="{StaticResource YCap}"/>
             </DockPanel>
             <TextBlock Text="Dinlemek için tıkla." Style="{StaticResource YRowHint}" Margin="0,4,0,8"/>
             <WrapPanel x:Name="Pool"/>

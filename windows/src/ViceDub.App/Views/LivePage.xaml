@@ -1,343 +1,184 @@
 ﻿<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Canlı sayfası ("Sade"): başlık ve durum, Remote Play'in canlı görüntüsü üstünde Türkçe altyazı, son konuşmalar; sağda
+     altyazı/ses anahtarları, ses motoru kurulumu (gerekirse) ve ana karakterler. -->
 <UserControl x:Class="ViceDub.App.Views.LivePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:ViceDub.App.Controls">
-  <Grid Margin="24,14,24,14">
+  <Grid Margin="36,28,36,24">
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
 
-    <!-- Başlık: neon logo, oyun, durum ve düğmeler -->
-    <Grid Grid.Row="0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-      </Grid.ColumnDefinitions>
-      <Image Grid.Column="0" Source="/Assets/vicedub-logo.png" Height="122" Margin="-80,-38,-66,-36" RenderOptions.BitmapScalingMode="HighQuality"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,4,0,0">
-        <TextBlock x:Name="GameTitle" Text="GTA 6 · Türkçe altyazı ve dublaj" FontFamily="{StaticResource YDisplay}" FontStretch="SemiCondensed" FontWeight="SemiBold" FontSize="15.5"/>
-        <TextBlock x:Name="SourceText" Text="PS5 Remote Play penceresinden okunuyor" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" Margin="0,2,0,0"/>
-      </StackPanel>
-      <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-        <Border Height="34" CornerRadius="9" Background="{StaticResource YBg2}" BorderBrush="{StaticResource YLine}" BorderThickness="1" Padding="13,0" Margin="0,0,10,0">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Grid Width="14" Height="14" Margin="0,0,7,0">
-              <Ellipse x:Name="LedHalo" Width="14" Height="14" Fill="#2633DCCB"/>
-              <Ellipse x:Name="Led" Width="8" Height="8" Fill="{StaticResource YTeal}">
-                <Ellipse.Effect><DropShadowEffect x:Name="LedGlow" Color="#33DCCB" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Ellipse.Effect>
-              </Ellipse>
-            </Grid>
-            <TextBlock x:Name="StatusText" Text="PS5 bağlı" FontSize="13" VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="ClockText" Style="{StaticResource YMonoText}" Foreground="{StaticResource YMuted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-          </StackPanel>
-        </Border>
-        <Button x:Name="PauseButton" Style="{StaticResource YGhostButton}" Margin="0,0,10,0" Click="OnPause">
+    <!-- Başlık -->
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+        <Button Style="{StaticResource YGhostButton}" Content="Okuma alanını göster" Margin="0,0,8,0" Click="OnShowArea"/>
+        <Button x:Name="ToggleButton" Style="{StaticResource YPrimaryButton}" MinWidth="112" Click="OnToggle">
           <StackPanel Orientation="Horizontal">
-            <c:LineIcon x:Name="PauseIcon" Data="{StaticResource IconPause}" Size="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
-            <TextBlock x:Name="PauseText" Text="Duraklat" VerticalAlignment="Center"/>
-            <Border x:Name="PauseKey" CornerRadius="4" Background="{StaticResource YBg3}" BorderBrush="{StaticResource YLine2}" BorderThickness="1" Padding="5,1" Margin="9,0,0,0" VerticalAlignment="Center">
-              <TextBlock x:Name="PauseKeyText" FontFamily="{StaticResource YMono}" FontSize="10.5" FontWeight="Normal" Foreground="{StaticResource YMuted}"/>
-            </Border>
-          </StackPanel>
-        </Button>
-        <Button x:Name="ToggleButton" Style="{StaticResource YPrimaryButton}" Click="OnToggle">
-          <StackPanel Orientation="Horizontal">
-            <c:LineIcon x:Name="ToggleIcon" Data="{StaticResource IconStop}" Filled="True" Size="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
-            <TextBlock x:Name="ToggleText" Text="Durdur" VerticalAlignment="Center"/>
+            <c:LineIcon x:Name="ToggleIcon" Size="12" Filled="True" Foreground="{StaticResource YOnPink}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="ToggleText" Margin="8,0,0,0" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
       </StackPanel>
-    </Grid>
-
-    <!-- Katmanlar -->
-    <DockPanel Grid.Row="1" Margin="0,12,0,0">
-      <TextBlock x:Name="EngineMeta" DockPanel.Dock="Right" Style="{StaticResource YSmall}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
-      <StackPanel Orientation="Horizontal">
-        <ToggleButton x:Name="LayerSubtitles" Style="{StaticResource YLayer}" Content="Altyazı" Click="OnLayerSubtitles" ToolTip="Altyazıyı duraklat ya da sürdür"/>
-        <ToggleButton x:Name="LayerDubbing" Style="{StaticResource YLayer}" Content="Dublaj" Click="OnLayerDubbing"/>
-        <ToggleButton x:Name="LayerPhone" Style="{StaticResource YLayer}" Content="Telefon mesajları" IsEnabled="False" ToolTip="Yakında: telefonun ekrandaki yeri ölçülünce açılacak"/>
-        <ToggleButton x:Name="LayerPrompts" Style="{StaticResource YLayer}" Content="Görev yazılarını seslendir" Click="OnLayerPrompts" ToolTip="Kapalıyken yalnız adı yazan konuşmalar seslendirilir"/>
-        <ToggleButton x:Name="LayerEnglish" Style="{StaticResource YLayer}" Content="İngilizcesini göster" IsChecked="True" Click="OnLayerEnglish"/>
+      <StackPanel>
+        <TextBlock Text="Canlı" Style="{StaticResource YPageTitle}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+          <Ellipse x:Name="Led" Width="8" Height="8" VerticalAlignment="Center"/>
+          <TextBlock x:Name="StatusText" Margin="9,0,0,0" Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}"
+                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        </StackPanel>
       </StackPanel>
     </DockPanel>
 
-    <Grid Grid.Row="2" Margin="0,12,0,0">
+    <Grid Grid.Row="1" Margin="0,24,0,0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="14"/>
-        <ColumnDefinition Width="372"/>
+        <ColumnDefinition Width="28"/>
+        <ColumnDefinition Width="320"/>
       </Grid.ColumnDefinitions>
 
-      <Grid Grid.Column="0">
+      <!-- Sol: görüntü ve son konuşmalar -->
+      <Grid x:Name="LeftColumn" SizeChanged="OnLeftSize">
         <Grid.RowDefinitions>
-          <RowDefinition Height="290"/>
-          <RowDefinition Height="12"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
-        <!-- Sahne: oyun üstü altyazının önizlemesi -->
-        <Grid x:Name="Stage" Grid.Row="0" SizeChanged="OnStageSize">
-          <Viewbox Stretch="UniformToFill">
-            <Canvas Width="960" Height="330" ClipToBounds="True">
-              <Rectangle Width="960" Height="236">
-                <Rectangle.Fill>
-                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#170A33" Offset="0"/><GradientStop Color="#4A1766" Offset="0.38"/><GradientStop Color="#B7307A" Offset="0.62"/>
-                    <GradientStop Color="#FF6A5C" Offset="0.8"/><GradientStop Color="#FFA257" Offset="0.86"/>
-                  </LinearGradientBrush>
-                </Rectangle.Fill>
-              </Rectangle>
-              <Ellipse Canvas.Left="580" Canvas.Top="46" Width="380" Height="380">
-                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#BFFFB86B" Offset="0"/><GradientStop Color="#00FF5A7A" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
-              </Ellipse>
-              <Ellipse Canvas.Left="712" Canvas.Top="178" Width="116" Height="116">
-                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFF2C8" Offset="0"/><GradientStop Color="#FFC06A" Offset="0.55"/><GradientStop Color="#FF7A4A" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
-              </Ellipse>
-              <Path Fill="#8CFFD7E6" Data="M120,40 a1,1 0 1 0 0.1,0 M240,70 a1.2,1.2 0 1 0 0.1,0 M380,30 a1,1 0 1 0 0.1,0 M470,85 a0.9,0.9 0 1 0 0.1,0 M820,44 a1.1,1.1 0 1 0 0.1,0 M900,96 a0.8,0.8 0 1 0 0.1,0 M60,110 a0.8,0.8 0 1 0 0.1,0 M560,52 a0.9,0.9 0 1 0 0.1,0"/>
-              <Path Fill="#2B0F3F" Data="M0,236 V214 h22 v-10 h16 v-20 h12 v20 h10 v-8 h18 v34 h14 v-46 l10,-6 l10,6 v46 h12 v-26 h20 v-18 h8 v18 h14 v26 h12 v-60 h26 v60 h10 v-30 h18 v30 h14 v-14 h20 v-24 h6 v24 h22 v14 h26 v-38 h18 v-12 h10 v12 h12 v38 h16 v-22 h28 v22 h14 v-50 l14,-8 l14,8 v50 h10 v-18 h22 v18 h26 V214 h14 v-30 h24 v30 h18 v-16 h12 v16 h20 v-40 h28 v40 h16 v-24 h20 v24 h12 v-58 h8 v-14 h4 v14 h8 v58 h18 v-28 h24 v28 h20 v-12 h22 v12 h26 v-36 h30 v36 h18 V200 h24 v36 Z"/>
-              <Path Fill="#8CFFCF8A" Data="M88,196 h2 v3 h-2 Z M94,206 h2 v3 h-2 Z M236,186 h2 v3 h-2 Z M242,200 h2 v3 h-2 Z M236,214 h2 v3 h-2 Z M430,194 h2 v3 h-2 Z M438,206 h2 v3 h-2 Z M616,186 h2 v3 h-2 Z M622,200 h2 v3 h-2 Z M760,186 h2 v3 h-2 Z M766,198 h2 v3 h-2 Z M900,208 h2 v3 h-2 Z"/>
-              <Rectangle Canvas.Top="236" Width="960" Height="94">
-                <Rectangle.Fill>
-                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5A1C5C" Offset="0"/><GradientStop Color="#2A0F3E" Offset="0.4"/><GradientStop Color="#0C0618" Offset="1"/></LinearGradientBrush>
-                </Rectangle.Fill>
-              </Rectangle>
-              <Rectangle Canvas.Top="235.5" Width="960" Height="1" Fill="#59FFB26B"/>
-              <Rectangle Canvas.Left="715" Canvas.Top="242" Width="110" Height="2.2" RadiusX="1" RadiusY="1" Fill="#BFFFB26B"/>
-              <Rectangle Canvas.Left="730" Canvas.Top="250" Width="80" Height="2" RadiusX="1" RadiusY="1" Fill="#8CFFB26B"/>
-              <Rectangle Canvas.Left="705" Canvas.Top="259" Width="130" Height="1.8" RadiusX="1" RadiusY="1" Fill="#66FFB26B"/>
-              <Rectangle Canvas.Left="740" Canvas.Top="268" Width="62" Height="1.6" RadiusX="1" RadiusY="1" Fill="#59FFB26B"/>
-              <Rectangle Canvas.Left="720" Canvas.Top="278" Width="96" Height="1.4" RadiusX="1" RadiusY="1" Fill="#38FFB26B"/>
-              <Rectangle Canvas.Left="748" Canvas.Top="290" Width="44" Height="1.2" RadiusX="1" RadiusY="1" Fill="#29FFB26B"/>
-              <!-- palmiyeler -->
-              <Path Fill="#0A0614" Data="M86,330 C90,280 80,220 104,140 L111,142 C92,220 101,280 99,330 Z"/>
-              <Path Stroke="#0A0614" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                    Data="M107,140 C80,118 50,120 26,140 M107,140 C88,108 64,96 40,98 M107,140 C108,108 120,90 140,78 M107,140 C132,114 162,112 186,126 M107,140 C136,136 158,152 170,176 M107,140 C86,148 70,166 64,190"/>
-              <Path Stroke="#0A0614" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                    Data="M60,126 l-6,12 M76,120 l-4,12 M48,132 l-8,10 M62,102 l-4,12 M80,104 l-2,12 M126,92 l8,8 M152,116 l2,12 M168,118 l4,12 M146,146 l10,4 M160,160 l10,2 M84,160 l-10,2 M74,176 l-10,-2"/>
-              <Path Fill="#0A0614" Data="M872,330 C868,290 878,250 856,196 L862,194 C886,250 878,290 884,330 Z"/>
-              <Path Stroke="#0A0614" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                    Data="M859,196 C838,178 812,178 794,192 M859,196 C846,170 830,160 810,160 M859,196 C866,170 880,158 900,152 M859,196 C884,180 910,182 930,196 M859,196 C880,200 896,214 902,236"/>
-              <Path Fill="#0A0614" Data="M934,330 C932,300 940,280 928,250 L933,249 C946,280 940,300 942,330 Z"/>
-              <Path Stroke="#0A0614" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                    Data="M930,250 C918,238 902,238 890,246 M930,250 C940,236 954,232 966,234 M930,250 C944,252 954,262 958,276"/>
-            </Canvas>
-          </Viewbox>
-
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,12,0,0">
-            <Border CornerRadius="6" Background="#8C080410" BorderBrush="#1AFFFFFF" BorderThickness="1" Padding="9,3">
-              <StackPanel Orientation="Horizontal">
-                <Ellipse x:Name="LiveDot" Width="6" Height="6" Fill="#FF4D4D" Margin="0,0,6,0" VerticalAlignment="Center">
-                  <Ellipse.Effect><DropShadowEffect Color="#FF4D4D" BlurRadius="8" ShadowDepth="0"/></Ellipse.Effect>
-                </Ellipse>
-                <TextBlock x:Name="LiveTag" Style="{StaticResource YCap}" Foreground="#E9DCF0" FontSize="11"/>
+        <Border x:Name="Stage" Background="#111113" CornerRadius="8" Height="300" SizeChanged="OnStageSize">
+          <Grid>
+            <Image x:Name="Preview" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock x:Name="PreviewEmpty" Style="{StaticResource YBody}" Foreground="{StaticResource YDim}" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" TextAlignment="Center" Margin="40,0"
+                       Text="Başlat'a basınca Remote Play görüntüsü burada görünür."/>
+            <Border VerticalAlignment="Bottom" Height="120" IsHitTestVisible="False">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#B3000000" Offset="1"/></LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <StackPanel VerticalAlignment="Bottom" Margin="24,0,24,20">
+              <TextBlock x:Name="SubtitleLine" FontSize="19" FontWeight="SemiBold" Foreground="White" TextAlignment="Center" TextWrapping="Wrap">
+                <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="1" Opacity="0.85"/></TextBlock.Effect>
+              </TextBlock>
+            </StackPanel>
+            <Border x:Name="SourceChip" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Height="26" Padding="10,0" CornerRadius="13" Background="#8C000000">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="LiveDot" Width="6" Height="6" Fill="#FF4D5E" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SourceText" FontSize="12" Foreground="{StaticResource YMuted}" VerticalAlignment="Center"/>
               </StackPanel>
             </Border>
-            <Border CornerRadius="6" Background="#8C080410" BorderBrush="#1AFFFFFF" BorderThickness="1" Padding="9,3" Margin="8,0,0,0">
-              <TextBlock x:Name="FrameTag" Style="{StaticResource YMonoText}" Foreground="#E9DCF0" FontSize="11.5" Text="Remote Play"/>
-            </Border>
-          </StackPanel>
-
-          <Border x:Name="SubtitleBox" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="40,0,40,24" MaxWidth="700"
-                  CornerRadius="10" Background="#B8060310" Padding="18,10,18,11">
-            <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="10" Direction="270" Opacity="0.35"/></Border.Effect>
-            <StackPanel>
-              <TextBlock x:Name="SubtitleLine" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Foreground="#FFF7EEF9"/>
-              <TextBlock x:Name="SubtitleEnglish" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" Foreground="#9EF0E6F6" Margin="0,4,0,0"/>
-            </StackPanel>
-          </Border>
-
-          <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,24" CornerRadius="7" Background="#8C080410" Padding="8,6">
-            <StackPanel x:Name="Equalizer" Orientation="Horizontal" VerticalAlignment="Bottom" Height="14"/>
-          </Border>
-        </Grid>
-
-        <!-- Konuşma akışı -->
-        <Border Grid.Row="2" Style="{StaticResource YPanel}">
-          <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="16,11,16,4">
-              <TextBlock x:Name="FeedCount" DockPanel.Dock="Right" Style="{StaticResource YMonoText}"/>
-              <TextBlock Style="{StaticResource YCap}" c:Track.Text="Konuşma akışı"/>
-            </DockPanel>
-            <TextBlock x:Name="FeedEmpty" DockPanel.Dock="Top" Style="{StaticResource YSmall}" Margin="18,8,18,0"
-                       Text="Okumayı başlatınca konuşmalar burada, konuşanın adı ve sesin hazırlanma süresiyle görünür."/>
-            <ItemsControl x:Name="FeedList" Margin="8,2,8,8">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border x:Name="Row" CornerRadius="10" Padding="10,7" BorderThickness="2,0,0,0" BorderBrush="Transparent">
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="64"/>
-                        <ColumnDefinition Width="80"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Grid.Column="0" Text="{Binding Time}" Style="{StaticResource YMonoText}" Margin="0,2,0,0"/>
-                      <TextBlock Grid.Column="1" Text="{Binding Speaker}" Foreground="{Binding SpeakerBrush}" Style="{StaticResource YCap}" FontSize="12.5" Margin="0,2,8,0" TextTrimming="CharacterEllipsis"/>
-                      <StackPanel Grid.Column="2">
-                        <TextBlock Text="{Binding Turkish}" Style="{StaticResource YBody}" FontSize="14.5"/>
-                        <TextBlock Text="{Binding English}" Visibility="{Binding EnglishVisibility}" Style="{StaticResource YSmall}" Margin="0,2,0,0"/>
-                      </StackPanel>
-                      <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0">
-                        <Border Style="{StaticResource YChip}" Visibility="{Binding NowVisibility}" BorderBrush="#59FF5FA2">
-                          <TextBlock Text="▶ son satır" FontFamily="{StaticResource YMono}" FontSize="11" Foreground="{StaticResource YLucia}"/>
-                        </Border>
-                        <Border Style="{StaticResource YChip}" Visibility="{Binding OriginVisibility}" BorderBrush="#4DFF9548" Background="#14FF9548">
-                          <TextBlock Text="{Binding Origin}" FontFamily="{StaticResource YMono}" FontSize="11" Foreground="{StaticResource YOrange}"/>
-                        </Border>
-                        <Border Style="{StaticResource YChip}" Visibility="{Binding DubVisibility}">
-                          <TextBlock Text="{Binding Dub}" FontFamily="{StaticResource YMono}" FontSize="11" Foreground="{StaticResource YMuted}"/>
-                        </Border>
-                      </StackPanel>
-                    </Grid>
-                  </Border>
-                  <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding IsNow}" Value="True">
-                      <Setter TargetName="Row" Property="BorderBrush" Value="{Binding SpeakerBrush}"/>
-                      <Setter TargetName="Row" Property="Background">
-                        <Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#1FFF5FA2" Offset="0"/><GradientStop Color="#00FF5FA2" Offset="0.7"/></LinearGradientBrush></Setter.Value>
-                      </Setter>
-                    </DataTrigger>
-                  </DataTemplate.Triggers>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </DockPanel>
-        </Border>
-      </Grid>
-
-      <!-- Sağ sütun -->
-      <Grid Grid.Column="2">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="12"/>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="12"/>
-          <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="0" Style="{StaticResource YPanel}">
-          <StackPanel>
-            <DockPanel Margin="16,11,16,0">
-              <TextBlock DockPanel.Dock="Right" Text="son 10 dk" Style="{StaticResource YSmall}" FontSize="12"/>
-              <TextBlock Style="{StaticResource YCap}" c:Track.Text="Ses gecikmesi"/>
-            </DockPanel>
-            <StackPanel Orientation="Horizontal" Margin="16,4,16,0">
-              <TextBlock x:Name="MedianText" Text="—" FontFamily="{StaticResource YDisplay}" FontStretch="SemiCondensed" FontWeight="Bold" FontSize="36"/>
-              <TextBlock x:Name="MedianNote" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}" VerticalAlignment="Bottom" Margin="8,0,0,8" Text="sn ortanca"/>
-            </StackPanel>
-            <c:Sparkline x:Name="Spark" Height="48" Margin="12,0,12,0" Stroke="{StaticResource YPink}"/>
-            <Border BorderBrush="{StaticResource YLine}" BorderThickness="0,1,0,0" Margin="0,8,0,0">
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="14,8,14,9">
-                  <TextBlock x:Name="SkippedText" Text="0" FontFamily="{StaticResource YMono}" FontSize="17" FontWeight="SemiBold"/>
-                  <TextBlock Text="atlanan" Style="{StaticResource YSmall}" FontSize="11.5"/>
-                </StackPanel>
-                <Border Grid.Column="1" BorderBrush="{StaticResource YLine}" BorderThickness="1,0,0,0">
-                  <StackPanel Margin="14,8,14,9">
-                    <TextBlock x:Name="RepeatText" Text="0" FontFamily="{StaticResource YMono}" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="tekrar engellendi" Style="{StaticResource YSmall}" FontSize="11.5"/>
-                  </StackPanel>
-                </Border>
-                <Border Grid.Column="2" BorderBrush="{StaticResource YLine}" BorderThickness="1,0,0,0">
-                  <StackPanel Margin="14,8,14,9">
-                    <TextBlock x:Name="TranslateText" Text="—" FontFamily="{StaticResource YMono}" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="çeviri sn" Style="{StaticResource YSmall}" FontSize="11.5"/>
-                  </StackPanel>
-                </Border>
-              </Grid>
-            </Border>
-            <StackPanel Margin="16,0,16,12">
-              <Border Height="6" CornerRadius="3" Background="{StaticResource YOrange}" Margin="0,8,0,6" ClipToBounds="True">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition x:Name="SplitOnline" Width="1*"/><ColumnDefinition x:Name="SplitLocal" Width="0*"/></Grid.ColumnDefinitions>
-                  <Border Grid.Column="0" Background="{StaticResource YPink}" CornerRadius="3"/>
-                </Grid>
-              </Border>
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="ücretsiz sınır: 15/dk" Style="{StaticResource YSmall}" FontSize="12"/>
-                <TextBlock FontSize="12">
-                  <Run x:Name="GeminiCount" Text="Gemini 0" Foreground="{StaticResource YPink}" FontWeight="SemiBold"/><Run Text=" · " Foreground="{StaticResource YDim}"/><Run x:Name="LocalCount" Text="yerel 0" Foreground="{StaticResource YOrange}" FontWeight="SemiBold"/>
-                </TextBlock>
-              </DockPanel>
-            </StackPanel>
-          </StackPanel>
+          </Grid>
         </Border>
 
-        <Border Grid.Row="2" Style="{StaticResource YPanel}">
-          <StackPanel>
-            <DockPanel Margin="16,11,16,4">
-              <TextBlock DockPanel.Dock="Right" Text="ses · seçim" Style="{StaticResource YSmall}" FontSize="12"/>
-              <TextBlock Style="{StaticResource YCap}" c:Track.Text="Kadro"/>
-            </DockPanel>
-            <ItemsControl x:Name="CastList" Margin="10,0,10,0">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Grid Margin="0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="34"/>
-                      <ColumnDefinition Width="*"/>
-                      <ColumnDefinition Width="86"/>
-                      <ColumnDefinition Width="28"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="10" Background="{Binding Avatar}">
-                      <TextBlock Text="{Binding Initial}" FontFamily="{StaticResource YDisplay}" FontWeight="Bold" FontSize="15" Foreground="#0D0718" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Grid.Row="1" Text="Son konuşmalar" Style="{StaticResource YSectionTitle}" Margin="0,22,0,10"/>
+        <Border Grid.Row="2" CornerRadius="8" BorderBrush="{StaticResource YLine}" BorderThickness="1" Background="{StaticResource YBg2}" ClipToBounds="True">
+          <Grid>
+            <TextBlock x:Name="FeedEmpty" Style="{StaticResource YBody}" Foreground="{StaticResource YDim}" Margin="18,14"
+                       Text="Oyunda biri konuşunca çevirisi burada görünür."/>
+            <ScrollViewer x:Name="FeedScroll" Style="{StaticResource YScroll}">
+              <ItemsControl x:Name="FeedList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{StaticResource YLine}" BorderThickness="0,0,0,1" Padding="16,10">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="62"/>
+                          <ColumnDefinition Width="92"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Time}" Style="{StaticResource YMonoText}" Margin="0,2,0,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Speaker}" Foreground="{Binding SpeakerBrush}" FontWeight="SemiBold" FontSize="13"
+                                   TextTrimming="CharacterEllipsis" Margin="0,1,10,0"/>
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="{Binding Turkish}" Style="{StaticResource YBody}"/>
+                          <TextBlock Text="{Binding English}" Style="{StaticResource YSmall}" Margin="0,2,0,0" Visibility="{Binding EnglishVisibility}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="3" Text="{Binding Dub}" Style="{StaticResource YMonoText}" Margin="12,2,0,0" Visibility="{Binding DubVisibility}"
+                                   ToolTip="Türkçe sesin hazır olma süresi"/>
+                      </Grid>
                     </Border>
-                    <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
-                      <TextBlock Text="{Binding Description}" Style="{StaticResource YSmall}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                    </StackPanel>
-                    <c:VoicePrint Grid.Column="2" Height="24" Seed="{Binding Seed}" Fill="{Binding Color}" Bars="28" Margin="0,0,8,0"/>
-                    <Button Grid.Column="3" Style="{StaticResource YIconButton}" BorderBrush="{StaticResource YLine2}" Tag="{Binding Voice}" Click="OnPreviewVoice" ToolTip="Sesi dinle">
-                      <c:LineIcon Data="{StaticResource IconPlay}" Filled="True" Size="11"/>
-                    </Button>
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Border Margin="10,6,10,10" CornerRadius="9" BorderThickness="1" Padding="10,8">
-              <Border.BorderBrush>
-                <DrawingBrush Viewport="0,0,8,8" ViewportUnits="Absolute" TileMode="Tile">
-                  <DrawingBrush.Drawing>
-                    <GeometryDrawing Brush="#26FFFFFF"><GeometryDrawing.Geometry><GeometryGroup><RectangleGeometry Rect="0,0,4,4"/><RectangleGeometry Rect="4,4,4,4"/></GeometryGroup></GeometryDrawing.Geometry></GeometryDrawing>
-                  </DrawingBrush.Drawing>
-                </DrawingBrush>
-              </Border.BorderBrush>
-              <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource YLinkButton}" Content="Düzenle →" Click="OnEditCast"/>
-                <TextBlock x:Name="SideCount" Style="{StaticResource YSmall}" Foreground="{StaticResource YMuted}"/>
-              </DockPanel>
-            </Border>
-          </StackPanel>
-        </Border>
-
-        <Border Grid.Row="4" Style="{StaticResource YPanel}">
-          <DockPanel Margin="14,10,14,12">
-            <DockPanel DockPanel.Dock="Top" Margin="2,0,2,10">
-              <TextBlock DockPanel.Dock="Right" Text="yakında" Style="{StaticResource YSmall}" FontSize="12"/>
-              <TextBlock Style="{StaticResource YCap}" c:Track.Text="Oyundaki telefon"/>
-            </DockPanel>
-            <Border CornerRadius="16" BorderBrush="{StaticResource YLine2}" BorderThickness="1">
-              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1B1230" Offset="0"/><GradientStop Color="#140D24" Offset="1"/></LinearGradientBrush></Border.Background>
-              <StackPanel>
-                <DockPanel Margin="12,8,12,6" TextElement.FontFamily="{StaticResource YMono}" TextElement.FontSize="11" TextElement.Foreground="{StaticResource YMuted}">
-                  <TextBlock x:Name="PhoneClock" DockPanel.Dock="Left"/>
-                  <TextBlock Text="●●●○ 5G" HorizontalAlignment="Right"/>
-                </DockPanel>
-                <Border Margin="12,4,12,12" CornerRadius="14,14,14,4" Background="{StaticResource YBg3}" Padding="11,9" HorizontalAlignment="Left">
-                  <TextBlock Style="{StaticResource YBody}" FontSize="13" Foreground="{StaticResource YMuted}"
-                             Text="Oyunda telefonu açınca okuma alanını birlikte ayarlayacağız; mesajlar burada Türkçe görünecek."/>
-                </Border>
-              </StackPanel>
-            </Border>
-          </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
         </Border>
       </Grid>
+
+      <!-- Sağ: anahtarlar, ses motoru, kadro -->
+      <ScrollViewer Grid.Column="2" Style="{StaticResource YScroll}">
+        <StackPanel>
+          <TextBlock Text="Ses ve altyazı" Style="{StaticResource YSectionTitle}" Margin="0,0,0,10"/>
+          <Border Style="{StaticResource YPanel}" Background="{StaticResource YBg2}">
+            <StackPanel>
+              <DockPanel Margin="16,14">
+                <ToggleButton x:Name="LayerSubtitles" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" VerticalAlignment="Center" Click="OnLayerSubtitles"/>
+                <StackPanel>
+                  <TextBlock Text="Türkçe altyazı" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="Oyunun üstünde gösterilir" Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Height="1" Background="{StaticResource YLine}"/>
+              <DockPanel Margin="16,14">
+                <ToggleButton x:Name="LayerDubbing" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" VerticalAlignment="Center" Click="OnLayerDubbing"/>
+                <StackPanel>
+                  <TextBlock Text="Türkçe ses" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="Karakterler kendi sesleriyle konuşur" Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Height="1" Background="{StaticResource YLine}"/>
+              <DockPanel Margin="16,14">
+                <ToggleButton x:Name="LayerEnglish" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" VerticalAlignment="Center" Click="OnLayerEnglish"/>
+                <StackPanel>
+                  <TextBlock Text="İngilizcesini de göster" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="Bu sayfadaki listede" Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Ses motoru kurulu değilse: tek tıkla kurulum -->
+          <Border x:Name="EngineCard" Style="{StaticResource YPanel}" Background="{StaticResource YBg2}" Margin="0,16,0,0" Padding="16,14" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="EngineTitle" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+              <TextBlock x:Name="EngineHint" Style="{StaticResource YRowHint}" Margin="0,4,0,0"/>
+              <ProgressBar x:Name="EngineProgress" Height="4" Margin="0,12,0,0" Minimum="0" Maximum="1" Foreground="{StaticResource YPink}"
+                           Background="{StaticResource YBg3}" BorderThickness="0" Visibility="Collapsed"/>
+              <Button x:Name="EngineButton" Style="{StaticResource YPrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnInstallEngine"/>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="Kadro" Style="{StaticResource YSectionTitle}" Margin="0,24,0,10"/>
+          <Border Style="{StaticResource YPanel}" Background="{StaticResource YBg2}">
+            <StackPanel>
+              <ItemsControl x:Name="CastList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{StaticResource YLine}" BorderThickness="0,0,0,1" Padding="16,10">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource YIconButton}" Width="30" Height="30" Background="#0DFFFFFF"
+                                Tag="{Binding Voice}" Click="OnPreviewVoice" ToolTip="Dinle">
+                          <c:LineIcon Data="{StaticResource IconPlay}" Size="11" Filled="True"/>
+                        </Button>
+                        <Border Width="32" Height="32" CornerRadius="16" Background="{Binding Color}" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Initial}" Foreground="#16161A" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="12,0,8,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource YRowTitle}"/>
+                          <TextBlock Text="{Binding Description}" Style="{StaticResource YRowHint}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button x:Name="SideCount" Style="{StaticResource YLinkButton}" FontSize="13" HorizontalAlignment="Left" Margin="16,12" Click="OnEditCast"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
     </Grid>
   </Grid>
 </UserControl>

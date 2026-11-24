@@ -78,6 +78,17 @@ public static class ScreenRenderer
             ("Lucia: If Cal were a soccer mom, he'd be exactly like her.", "Lucia: Cal bir futbol annesi olsa tıpkı onun gibi olurdu."),
             ("Jason: Look, he's not gonna do anything. He just needs some attention.", "Jason: Bak, hiçbir şey yapmayacak. Sadece biraz ilgiye ihtiyacı var."),
         ];
+        // Canlı sayfasının önizlemesi için örnek kare (oyun görüntüsü depoya girmez; yalnız yerel denemede verilir).
+        if (Environment.GetEnvironmentVariable("VICEDUB_DEMO_FRAME") is { Length: > 0 } framePath && File.Exists(framePath))
+        {
+            var image = new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri(Path.GetFullPath(framePath));
+            image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+            LivePage.DemoFrame = image;
+        }
         var cast = new CouchSubs.Core.Dubbing.OmniCast();
         foreach (var (voice, name) in new[] { ("jason", "Jason"), ("lucia", "Lucia"), ("cal", "Cal"), ("erkek-derin", "Brian"), ("erkek-delikanli", "Mattia") })
             cast.Assign(voice, name);
@@ -148,7 +159,17 @@ public static class ScreenRenderer
             window.Open("alan");
             return Detach(window);
         }, 1352, 718, Path.Combine(folder, "vicedub-alan-kucuk.png"));
-        Save(() => Detach(new ViceDubWindow(Demo(OnboardingStep.SecondAccount))), 1440, 900, Path.Combine(folder, "vicedub-kurulum.png"));
+        // ViceDub kurulumunun beş adımı.
+        for (var index = 0; index < 5; index++)
+        {
+            var at = index;
+            Save(() =>
+            {
+                var window = new ViceDubWindow(Demo(OnboardingStep.Welcome));
+                if (window.Host.Content is SetupView setup) setup.Step = at;
+                return Detach(window);
+            }, 1440, 900, Path.Combine(folder, $"vicedub-kurulum-{at + 1}.png"));
+        }
         app.Shutdown();
     }
 

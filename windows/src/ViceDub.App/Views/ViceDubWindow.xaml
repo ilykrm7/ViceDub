@@ -1,4 +1,6 @@
 ﻿<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- ViceDub penceresi ("Sade"): solda neon logo ve yazılı menü, sağda yuvarlatılmış içerik alanı; başlık çubuğu yok, pencere
+     düğmeleri sağ üstte (Windows 11 uygulamaları gibi). -->
 <Window x:Class="ViceDub.App.Views.ViceDubWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,78 +10,65 @@
         Foreground="{StaticResource YText}" FontFamily="{StaticResource YUi}" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Ideal">
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
   </WindowChrome.WindowChrome>
   <Grid x:Name="Frame" Background="{StaticResource YBg0}" TextElement.Foreground="{StaticResource YText}" TextElement.FontFamily="{StaticResource YUi}">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="34"/>
-      <RowDefinition Height="*"/>
-      <RowDefinition Height="26"/>
-    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="232"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
 
-    <!-- Başlık çubuğu -->
-    <Border Grid.Row="0" Background="{StaticResource YChrome}" BorderBrush="{StaticResource YLine}" BorderThickness="0,0,0,1">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-          <Border Width="16" Height="16" CornerRadius="4">
-            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF3E8E" Offset="0"/><GradientStop Color="#FF9548" Offset="1"/></LinearGradientBrush></Border.Background>
-            <TextBlock Text="V" FontFamily="{StaticResource YDisplay}" FontWeight="Bold" FontSize="10.5" Foreground="#1A0710" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-          <TextBlock x:Name="TitleText" Text="ViceDub — Canlı" Margin="10,0,0,0" FontSize="12.5" Foreground="{StaticResource YMuted}" VerticalAlignment="Center"/>
-        </StackPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-          <Button Style="{StaticResource YWindowButton}" Click="OnMinimize" ToolTip="Simge durumuna küçült"><c:LineIcon Data="{StaticResource IconMin}" Size="14"/></Button>
-          <Button Style="{StaticResource YWindowButton}" Click="OnMaximize" ToolTip="Ekranı kapla"><c:LineIcon Data="{StaticResource IconMax}" Size="12"/></Button>
-          <Button Style="{StaticResource YCloseButton}" Click="OnClose" ToolTip="Kapat"><c:LineIcon Data="{StaticResource IconClose}" Size="13"/></Button>
-        </StackPanel>
-        <Border/>
-      </DockPanel>
-    </Border>
+    <!-- Sol menü -->
+    <DockPanel Grid.Column="0" Margin="8,0,8,8">
+      <Image DockPanel.Dock="Top" Source="/Assets/vicedub-logo.png" Height="82" HorizontalAlignment="Left" Margin="-6,8,0,6"
+             RenderOptions.BitmapScalingMode="HighQuality" ToolTip="ViceDub"/>
+      <RadioButton x:Name="RailSettings" DockPanel.Dock="Bottom" Style="{StaticResource YRailButton}" Checked="OnRailSettings">
+        <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconSettings}" Size="18"/><TextBlock Text="Ayarlar" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+      </RadioButton>
+      <StackPanel x:Name="NavItems">
+        <RadioButton x:Name="RailLive" Style="{StaticResource YRailButton}" IsChecked="True" Checked="OnRailLive">
+          <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconLive}" Size="18"/><TextBlock Text="Canlı" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="RailCast" Style="{StaticResource YRailButton}" Checked="OnRailCast">
+          <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconCast}" Size="18"/><TextBlock Text="Kadro" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="RailHistory" Style="{StaticResource YRailButton}" Checked="OnRailHistory">
+          <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconHistory}" Size="18"/><TextBlock Text="Geçmiş" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="RailArea" Style="{StaticResource YRailButton}" Checked="OnRailArea">
+          <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconArea}" Size="18"/><TextBlock Text="Okuma alanı" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="RailAppearance" Style="{StaticResource YRailButton}" Checked="OnRailAppearance">
+          <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconCaptions}" Size="18"/><TextBlock Text="Altyazı görünümü" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        </RadioButton>
+        <!-- Oyundaki telefon sayfası henüz hazır değil: menüde gösterilmez. -->
+        <RadioButton x:Name="RailPhone" Style="{StaticResource YRailButton}" Checked="OnRailPhone" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal"><c:LineIcon Data="{StaticResource IconPhone}" Size="18"/><TextBlock Text="Oyundaki telefon" Margin="14,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        </RadioButton>
+      </StackPanel>
+    </DockPanel>
 
-    <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="68"/>
-        <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
-
-      <!-- Sol ray -->
-      <Border Grid.Column="0" Background="{StaticResource YBg1}" BorderBrush="{StaticResource YLine}" BorderThickness="0,0,1,0">
-        <DockPanel Margin="0,14,0,14">
-          <RadioButton x:Name="RailSettings" DockPanel.Dock="Bottom" Style="{StaticResource YRailButton}" ToolTip="Ayarlar" Checked="OnRailSettings">
-            <c:LineIcon Data="{StaticResource IconSettings}"/>
-          </RadioButton>
-          <StackPanel HorizontalAlignment="Center">
-            <RadioButton x:Name="RailLive" Style="{StaticResource YRailButton}" ToolTip="Canlı" IsChecked="True" Checked="OnRailLive">
-              <c:LineIcon Data="{StaticResource IconLive}"/>
-            </RadioButton>
-            <RadioButton x:Name="RailCast" Style="{StaticResource YRailButton}" ToolTip="Kadro: karakter sesleri" Checked="OnRailCast">
-              <c:LineIcon Data="{StaticResource IconCast}"/>
-            </RadioButton>
-            <RadioButton x:Name="RailPhone" Style="{StaticResource YRailButton}" ToolTip="Oyundaki telefon" Checked="OnRailPhone">
-              <Grid>
-                <c:LineIcon Data="{StaticResource IconPhone}"/>
-                <Ellipse Width="7" Height="7" Fill="{StaticResource YTeal}" Stroke="{StaticResource YBg1}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-5,0"/>
-              </Grid>
-            </RadioButton>
-            <RadioButton x:Name="RailAppearance" Style="{StaticResource YRailButton}" ToolTip="Altyazı görünümü" Checked="OnRailAppearance">
-              <c:LineIcon Data="{StaticResource IconCaptions}"/>
-            </RadioButton>
-            <RadioButton x:Name="RailArea" Style="{StaticResource YRailButton}" ToolTip="Okuma alanı" Checked="OnRailArea">
-              <c:LineIcon Data="{StaticResource IconArea}"/>
-            </RadioButton>
-            <RadioButton x:Name="RailHistory" Style="{StaticResource YRailButton}" ToolTip="Geçmiş" Checked="OnRailHistory">
-              <c:LineIcon Data="{StaticResource IconHistory}"/>
-            </RadioButton>
-          </StackPanel>
-        </DockPanel>
+    <!-- Sağ: pencere düğmeleri ve içerik -->
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="40"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{StaticResource YWindowButton}" Height="40" Click="OnMinimize" ToolTip="Simge durumuna küçült"><c:LineIcon Data="{StaticResource IconMin}" Size="14"/></Button>
+        <Button Style="{StaticResource YWindowButton}" Height="40" Click="OnMaximize" ToolTip="Ekranı kapla"><c:LineIcon Data="{StaticResource IconMax}" Size="12"/></Button>
+        <Button Style="{StaticResource YCloseButton}" Height="40" Click="OnClose" ToolTip="Kapat"><c:LineIcon Data="{StaticResource IconClose}" Size="13"/></Button>
+      </StackPanel>
+      <!-- Pencere başlığı yalnız görev çubuğu ve erişilebilirlik için; ekranda yazmaz. -->
+      <TextBlock x:Name="TitleText" Grid.Row="0" Visibility="Collapsed"/>
+      <Border Grid.Row="1" Background="{StaticResource YBg1}" BorderBrush="{StaticResource YLine}" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
+        <ContentControl x:Name="Host" Focusable="False"/>
       </Border>
-
-      <ContentControl x:Name="Host" Grid.Column="1" Focusable="False"/>
     </Grid>
 
-    <!-- Durum çubuğu -->
-    <Border Grid.Row="2" Background="{StaticResource YChrome}" BorderBrush="{StaticResource YLine}" BorderThickness="0,1,0,0">
-      <DockPanel Margin="14,0" VerticalAlignment="Center" TextElement.FontFamily="{StaticResource YMono}" TextElement.FontSize="11.5" TextElement.Foreground="{StaticResource YDim}">
+    <!-- Motor bilgisi Canlı sayfasında yazar; eski durum çubuğu gizli kalır. -->
+    <Border Visibility="Collapsed">
+      <DockPanel>
         <TextBlock x:Name="StatusRight" DockPanel.Dock="Right"/>
         <TextBlock x:Name="StatusLeft"/>
       </DockPanel>

@@ -6,8 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Shapes;
-using System.Windows.Threading;
+using System.Windows.Media.Imaging;
 using CouchSubs.Core;
 using CouchSubs.Core.Dubbing;
 using CouchSubs.Shell;
@@ -16,50 +15,53 @@ using ViceDub.App.Services;
 namespace ViceDub.App.Views;
 
 /// <summary>
-/// Canlı sayfası: okumayı başlat/durdur, oyun üstü altyazının önizlemesi, konuşma akışı, ses gecikmesi, kadro.
-/// Bütün veri denetleyiciden (AppController) ve altyazı günlüğünden (SessionStats) gelir.
+/// Canlı sayfası: okumayı başlat/durdur, Remote Play'in canlı görüntüsü üstünde son Türkçe satır, son konuşmalar, altyazı ve
+/// ses anahtarları, ses motoru kurulu değilse tek tıkla kurulum, ana karakterler. Veri denetleyiciden (AppController) ve
+/// altyazı günlüğünden (SessionStats) gelir.
 /// </summary>
 public partial class LivePage : UserControl
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
+    /// <summary>Önizleme saniyede bir yenilenir: tam boy kare 8 MB, her kareyi çizmek boşa iş olurdu.</summary>
+    private const int PreviewIntervalMs = 1000;
     private readonly AppController controller;
     private readonly SessionStats stats;
-    private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
-    private DateTime? sessionStart;
+    private long lastPreview;
 
     public LivePage(AppController controller, SessionStats stats)
     {
         this.controller = controller;
         this.stats = stats;
         InitializeComponent();
-        BuildEqualizer();
         controller.PropertyChanged += OnChanged;
         stats.Changed += OnStats;
-        clock.Tick += (_, _) => ShowClock();
-        Loaded += (_, _) => clock.Start();
-        Unloaded += (_, _) => clock.Stop();
-        if (controller.IsRunning) sessionStart = DateTime.Now;
+        IsVisibleChanged += (_, _) => { if (IsVisible) ShowPreview(force: true); };
         ShowStatus();
         ShowLine();
         ShowFeed();
-        ShowStats();
         ShowCast();
         ShowLayers();
-        ShowClock();
+        ShowEngine();
+        ShowPreview(force: true);
     }
+
+    /// <summary>Kadro sayfasını açar (ViceDub penceresi verir).</summary>
+    public Action? OpenCast { get; init; }
+    /// <summary>Okuma alanı sayfasını açar.</summary>
+    public Action? OpenArea { get; init; }
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
             case nameof(AppController.IsRunning):
-                sessionStart = controller.IsRunning ? DateTime.Now : null;
                 ShowStatus();
                 ShowLayers();
                 ShowFeed();
+                ShowPreview(force: true);
                 break;
             case nameof(AppController.Ps5StatusText) or nameof(AppController.Ps5Tone) or nameof(AppController.SessionState)
-                or nameof(AppController.CanStart) or nameof(AppController.IsStarting):
+                or nameof(AppController.CanStart) or nameof(AppController.IsStarting) or nameof(AppController.PlayedGame):
                 ShowStatus();
                 break;
             case nameof(AppController.SubtitlesPaused):
@@ -77,16 +79,21 @@ public partial class LivePage : UserControl
                 ShowCast();
                 ShowLayers();
                 ShowStatus();
+                ShowEngine();
                 break;
-            case nameof(AppController.PlayedGame):
-                ShowStatus();
+            case nameof(AppController.DubbingInstalled) or nameof(AppController.DubbingDownloading) or nameof(AppController.DubbingProgress)
+                or nameof(AppController.DubbingError) or nameof(AppController.DubbingDownloadBytes):
+                ShowEngine();
+                break;
+            case nameof(AppController.LastFrame):
+                ShowPreview(force: false);
                 break;
         }
     }
 
     private void OnStats()
     {
-        ShowStats();
+        ShowStatus();
         ShowFeed();
     }
 
@@ -95,54 +102,30 @@ public partial class LivePage : UserControl
     private void ShowStatus()
     {
         var running = controller.IsRunning;
-        GameTitle.Text = $"{controller.PlayedGame ?? "GTA 6"} · Türkçe altyazı ve dublaj";
-        SourceText.Text = controller.Settings.FrameSource switch
+        var median = stats.Take().MedianMs;
+        var status = controller.Ps5StatusText.TrimEnd('.');
+        StatusText.Text = running && median is { } ms
+            ? $"{status}. Türkçe ses ortalama {Seconds(ms)} saniyede geliyor."
+            : status.Length > 0 ? status + "." : "";
+        Led.Fill = new SolidColorBrush(controller.Ps5Tone switch
         {
-            FrameSource.RemotePlayWindow => "PS5 Remote Play penceresinden okunuyor",
-            FrameSource.CaptureWindow => "Seçilen pencereden okunuyor",
-            _ => "PS5'e doğrudan bağlanarak okunuyor",
-        };
-        StatusText.Text = controller.Ps5StatusText;
-        var color = controller.Ps5Tone switch
-        {
-            StatusTone.Good => Color.FromRgb(0x33, 0xDC, 0xCB),
-            StatusTone.Warning => Color.FromRgb(0xFF, 0x95, 0x48),
-            _ => Color.FromRgb(0x6C, 0x61, 0x86),
-        };
-        Led.Fill = new SolidColorBrush(color);
-        LedGlow.Color = color;
-        LedHalo.Fill = new SolidColorBrush(Color.FromArgb(0x26, color.R, color.G, color.B));
+            StatusTone.Good => Color.FromRgb(0x5F, 0xCB, 0x7A),
+            StatusTone.Warning => Color.FromRgb(0xF2, 0xA6, 0x5C),
+            _ => Color.FromRgb(0x8D, 0x8D, 0x94),
+        });
 
         ToggleText.Text = running ? "Durdur" : controller.IsStarting ? "Başlıyor…" : "Başlat";
         ToggleIcon.Data = (Geometry)FindResource(running ? "IconStop" : "IconPlay");
         ToggleButton.IsEnabled = !controller.IsStarting && (running || controller.CanStart);
 
-        PauseButton.IsEnabled = running;
-        PauseText.Text = controller.SubtitlesPaused ? "Sürdür" : "Duraklat";
-        PauseIcon.Data = (Geometry)FindResource(controller.SubtitlesPaused ? "IconPlay" : "IconPause");
-        PauseIcon.Filled = controller.SubtitlesPaused;
-        var key = HotkeyTable.KeysFor(controller.Settings.Hotkeys, HotkeyAction.PauseSubtitles).FirstOrDefault();
-        PauseKey.Visibility = key is null ? Visibility.Collapsed : Visibility.Visible;
-        PauseKeyText.Text = key?.Label ?? "";
-
-        LiveTag.Text = Controls.Track.Spaced(running ? (controller.SubtitlesPaused ? "Duraklatıldı" : "Canlı önizleme") : "Önizleme");
-        LiveDot.Visibility = running && !controller.SubtitlesPaused ? Visibility.Visible : Visibility.Collapsed;
-        if (controller.LastFrame is { } frame) FrameTag.Text = $"{frame.Width}×{frame.Height} · Remote Play";
-
         var settings = controller.Settings;
-        var engine = settings.OnlineTranslation ? settings.OnlineEngine.DisplayName() : "opus-mt";
-        var voice = controller.UsesLocalDubbing ? "OmniVoice · ekran kartı" : controller.UsesGoogleDubbing ? "Google Chirp" : "Pocket";
-        EngineMeta.Inlines.Clear();
-        EngineMeta.Inlines.Add(new Run("Çeviri "));
-        EngineMeta.Inlines.Add(new Run(engine) { Foreground = (Brush)FindResource("YMuted") });
-        EngineMeta.Inlines.Add(new Run(" · Ses "));
-        EngineMeta.Inlines.Add(new Run(voice) { Foreground = (Brush)FindResource("YMuted") });
-    }
-
-    private void ShowClock()
-    {
-        ClockText.Text = sessionStart is { } start ? "· " + (DateTime.Now - start).ToString(@"hh\:mm\:ss") : "";
-        PhoneClock.Text = DateTime.Now.ToString("HH:mm");
+        SourceText.Text = settings.FrameSource switch
+        {
+            FrameSource.RemotePlayWindow => settings.RemotePlayApp == RemotePlayApp.Chiaki ? "chiaki-ng" : "Remote Play",
+            FrameSource.CaptureWindow => "Seçilen pencere",
+            _ => "PS5",
+        };
+        LiveDot.Visibility = running && !controller.SubtitlesPaused ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void OnToggle(object sender, RoutedEventArgs e)
@@ -159,9 +142,9 @@ public partial class LivePage : UserControl
         }
     }
 
-    private void OnPause(object sender, RoutedEventArgs e) => controller.ToggleSubtitles();
+    private void OnShowArea(object sender, RoutedEventArgs e) => OpenArea?.Invoke();
 
-    // ---- Katmanlar ----
+    // ---- Anahtarlar ----
 
     private void ShowLayers()
     {
@@ -169,7 +152,6 @@ public partial class LivePage : UserControl
         LayerSubtitles.IsEnabled = controller.IsRunning;
         LayerSubtitles.IsChecked = !controller.SubtitlesPaused;
         LayerDubbing.IsChecked = settings.Dubbing.Enabled;
-        LayerPrompts.IsChecked = !settings.Dubbing.OnlyNamedSpeakers;
     }
 
     private void OnLayerSubtitles(object sender, RoutedEventArgs e)
@@ -181,48 +163,95 @@ public partial class LivePage : UserControl
     private void OnLayerDubbing(object sender, RoutedEventArgs e) =>
         controller.Settings = controller.Settings with { Dubbing = controller.Settings.Dubbing with { Enabled = LayerDubbing.IsChecked == true } };
 
-    private void OnLayerPrompts(object sender, RoutedEventArgs e) => controller.SetOnlyNamedSpeakers(LayerPrompts.IsChecked != true);
-
-    private void OnLayerEnglish(object sender, RoutedEventArgs e)
-    {
-        ShowLine();
-        ShowFeed();
-    }
+    private void OnLayerEnglish(object sender, RoutedEventArgs e) => ShowFeed();
 
     private bool ShowEnglish => LayerEnglish.IsChecked == true;
 
-    // ---- Sahne ----
+    // ---- Ses motoru ----
+
+    /// <summary>Seçili ses motoru kurulu değilse kart görünür: kurulum, ilerleme ya da hata.</summary>
+    private void ShowEngine()
+    {
+        var missing = controller.Settings.Dubbing.Enabled && !controller.DubbingInstalled && controller.DubbingDownloadBytes > 0;
+        EngineCard.Visibility = missing || controller.DubbingDownloading ? Visibility.Visible : Visibility.Collapsed;
+        if (EngineCard.Visibility != Visibility.Visible) return;
+        var local = controller.UsesLocalDubbing;
+        EngineTitle.Text = local ? "Türkçe ses motoru kurulu değil" : "Türkçe sesler indirilmedi";
+        EngineProgress.Visibility = controller.DubbingDownloading ? Visibility.Visible : Visibility.Collapsed;
+        EngineProgress.Value = controller.DubbingProgress;
+        EngineButton.Visibility = controller.DubbingDownloading ? Visibility.Collapsed : Visibility.Visible;
+        if (controller.DubbingDownloading)
+        {
+            EngineHint.Text = $"{(local ? "Kuruluyor" : "İniyor")}… %{controller.DubbingProgress * 100:0}. Bu arada altyazı çalışır; bitince ses kendiliğinden başlar.";
+            return;
+        }
+        var reason = !local && VoiceEngineInstaller.Gpu is not null && VoiceEngineInstaller.Unsupported is { } why ? why + ". " : "";
+        EngineHint.Text = controller.DubbingError is { } error
+            ? "Olmadı: " + error
+            : local
+                ? $"Karakterlere özel sesler, ekran kartında. Bir kez iner: ~6,5 GB, diskte ~7 GB ({VoiceEngineInstaller.Gpu?.Name})."
+                : $"{reason}Bir kez iner: {controller.DubbingDownloadBytes / 1_000_000:N0} MB.";
+        EngineButton.Content = controller.DubbingError is null ? (local ? "Kur" : "İndir") : "Yeniden dene";
+    }
+
+    private async void OnInstallEngine(object sender, RoutedEventArgs e)
+    {
+        try { await controller.DownloadDubbingAsync(); }
+        catch (Exception error) { StartupGuard.Log("Ses motoru kurulamadı", error); }
+        ShowEngine();
+    }
+
+    // ---- Görüntü ----
+
+    /// <summary>Ekran görüntüsü aracı için örnek kare (VICEDUB_DEMO_FRAME); gerçek kullanımda null.</summary>
+    internal static BitmapSource? DemoFrame { get; set; }
+
+    private void OnLeftSize(object sender, SizeChangedEventArgs e)
+    {
+        // Görüntü 16:9; listeye en az ~150 px kalsın.
+        var ideal = LeftColumn.ActualWidth * 9 / 16;
+        var room = Math.Max(160, LeftColumn.ActualHeight - 56 - 150);
+        Stage.Height = Math.Min(ideal, room);
+    }
 
     private void OnStageSize(object sender, SizeChangedEventArgs e) =>
-        Stage.Clip = new RectangleGeometry(new Rect(e.NewSize), 14, 14);
+        Stage.Clip = new RectangleGeometry(new Rect(e.NewSize), 8, 8);
 
-    private void BuildEqualizer()
+    private void ShowPreview(bool force)
     {
-        foreach (var height in new[] { 6.0, 13, 9, 14, 7, 11 })
-            Equalizer.Children.Add(new Rectangle { Width = 3, Height = height, RadiusX = 1.5, RadiusY = 1.5, Margin = new Thickness(1.5, 0, 1.5, 0),
-                VerticalAlignment = VerticalAlignment.Bottom, Fill = (Brush)FindResource("YLucia") });
+        if (DemoFrame is { } demo)
+        {
+            Preview.Source = demo;
+            PreviewEmpty.Visibility = Visibility.Collapsed;
+            return;
+        }
+        if (!IsVisible && !force) return;
+        var now = Environment.TickCount64;
+        if (!force && now - lastPreview < PreviewIntervalMs) return;
+        lastPreview = now;
+        if (!controller.IsRunning || controller.LastFrame is not { Width: > 0, Height: > 0 } frame)
+        {
+            Preview.Source = null;
+            PreviewEmpty.Visibility = Visibility.Visible;
+            return;
+        }
+        var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Stride);
+        bitmap.Freeze();
+        Preview.Source = bitmap;
+        PreviewEmpty.Visibility = Visibility.Collapsed;
     }
 
     private void ShowLine()
     {
         var translation = DemoLines is { Count: > 0 } demo ? demo[^1].Translation : controller.LastTranslation;
         SubtitleLine.Inlines.Clear();
-        if (string.IsNullOrWhiteSpace(translation))
-        {
-            SubtitleLine.Inlines.Add(new Run("Oyunda konuşma başlayınca altyazı burada da görünür.") { Foreground = (Brush)FindResource("YMuted"), FontWeight = FontWeights.Normal, FontSize = 17 });
-            SubtitleEnglish.Visibility = Visibility.Collapsed;
-            return;
-        }
+        if (string.IsNullOrWhiteSpace(translation)) return;
         var (speaker, body) = Split(translation);
-        var brush = SpeakerBrush(speaker);
-        if (speaker is not null) SubtitleLine.Inlines.Add(new Run(Title(speaker) + ": ") { Foreground = brush, FontWeight = FontWeights.Bold });
+        if (speaker is not null) SubtitleLine.Inlines.Add(new Run(Title(speaker) + ": ") { Foreground = SpeakerBrush(speaker) });
         SubtitleLine.Inlines.Add(new Run(body));
-        SubtitleEnglish.Text = Split(DemoLines is { Count: > 0 } lines ? lines[^1].Source : controller.LastSource).Body;
-        SubtitleEnglish.Visibility = ShowEnglish && SubtitleEnglish.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var bar in Equalizer.Children.OfType<Rectangle>()) bar.Fill = brush;
     }
 
-    // ---- Konuşma akışı ----
+    // ---- Son konuşmalar ----
 
     /// <summary>Ekran görüntüsü aracı (--render-vicedub) için örnek konuşma (İngilizce, Türkçe); gerçek kullanımda null.</summary>
     internal static IReadOnlyList<(string Source, string Translation)>? DemoLines { get; set; }
@@ -233,48 +262,23 @@ public partial class LivePage : UserControl
 
     private void ShowFeed()
     {
-        var entries = Recent().Take(7).Reverse().ToList();
-        var since = sessionStart?.ToUniversalTime();
-        var session = since is null ? 0 : controller.History.Count(entry => entry.Date >= since);
-        FeedCount.Text = since is null ? $"son {entries.Count}" : $"{session} replik · son {entries.Count}";
+        // En yeni üstte: listeye bakınca son söylenen hemen görünür.
+        var entries = Recent().Take(30).ToList();
         FeedEmpty.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        FeedList.ItemsSource = entries.Select((entry, index) =>
+        FeedList.ItemsSource = entries.Select(entry =>
         {
             var (speaker, turkish) = Split(entry.Translation);
             var english = Split(entry.Source).Body;
             var dub = stats.DubbingTimeFor(turkish);
-            var now = index == entries.Count - 1 && (DemoLines is not null || controller.IsRunning && entry.Translation == controller.LastTranslation);
-            var origin = entry.Origin == LineOrigin.Pack ? "paket" : null;
-            return new FeedItem(entry.Date.ToLocalTime().ToString("HH:mm:ss"), speaker is null ? "—" : speaker.ToUpperInvariant(), SpeakerBrush(speaker),
-                turkish, english, ShowEnglish && english.Length > 0, now, origin, dub is { } ms ? $"{ms / 1000.0:0.0} sn".Replace('.', ',') : null);
+            return new FeedItem(entry.Date.ToLocalTime().ToString("HH:mm:ss"), speaker is null ? "" : Title(speaker), SpeakerBrush(speaker),
+                turkish, english, ShowEnglish && english.Length > 0, dub is { } ms ? $"{Seconds(ms)} sn" : null);
         }).ToList();
     }
 
-    public sealed record FeedItem(string Time, string Speaker, Brush SpeakerBrush, string Turkish, string English, bool HasEnglish, bool IsNow,
-                                  string? Origin, string? Dub)
+    public sealed record FeedItem(string Time, string Speaker, Brush SpeakerBrush, string Turkish, string English, bool HasEnglish, string? Dub)
     {
         public Visibility EnglishVisibility => HasEnglish ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility NowVisibility => IsNow ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility OriginVisibility => Origin is null ? Visibility.Collapsed : Visibility.Visible;
         public Visibility DubVisibility => Dub is null ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    // ---- Sayılar ----
-
-    private void ShowStats()
-    {
-        var snapshot = stats.Take();
-        MedianText.Text = snapshot.MedianMs is { } median ? Seconds(median) : "—";
-        MedianNote.Text = snapshot.SlowMs is { } slow ? $"sn ortanca · en yavaş %10: {Seconds(slow)} sn" : "sn ortanca · henüz ses yok";
-        Spark.Values = snapshot.Recent;
-        SkippedText.Text = snapshot.Skipped.ToString(Turkish);
-        RepeatText.Text = snapshot.Repeated.ToString(Turkish);
-        TranslateText.Text = snapshot.GeminiMs is { } ms ? Seconds(ms) : "—";
-        GeminiCount.Text = $"Gemini {snapshot.GeminiCount}";
-        LocalCount.Text = $"yerel {snapshot.LocalCount}";
-        var total = snapshot.GeminiCount + snapshot.LocalCount;
-        SplitOnline.Width = new GridLength(total == 0 ? 1 : snapshot.GeminiCount, GridUnitType.Star);
-        SplitLocal.Width = new GridLength(total == 0 ? 0 : snapshot.LocalCount, GridUnitType.Star);
     }
 
     private static string Seconds(int milliseconds) => (milliseconds / 1000.0).ToString("0.0", Turkish);
@@ -289,15 +293,13 @@ public partial class LivePage : UserControl
         {
             var voiceName = cast.Assignments[key];
             var voice = OmniVoices.Find(voiceName);
-            var color = SpeakerBrush(key);
-            return new CastItem(Title(key), key[..1], Capitalize(voice?.Style ?? voiceName), voiceName, voice?.Seed ?? key.Length,
-                color, Avatar(((SolidColorBrush)color).Color));
+            return new CastItem(Title(key), key[..1], Capitalize(voice?.Style ?? voiceName), voiceName, SpeakerBrush(key));
         }).ToList();
         var side = cast.Assignments.Count - mains.Count;
-        SideCount.Text = side > 0 ? $"+ {side} yan karakter otomatik seslendiriliyor" : "Yan karakterler ilk konuştuklarında ses alır";
+        SideCount.Content = side > 0 ? $"{side} yan karakteri düzenle" : "Kadroyu aç";
     }
 
-    public sealed record CastItem(string Name, string Initial, string Description, string Voice, int Seed, Brush Color, Brush Avatar);
+    public sealed record CastItem(string Name, string Initial, string Description, string Voice, Brush Color);
 
     private async void OnPreviewVoice(object sender, RoutedEventArgs e)
     {
@@ -306,14 +308,11 @@ public partial class LivePage : UserControl
         catch (Exception error) { StartupGuard.Log("Ses dinletilemedi", error); }
     }
 
-    /// <summary>Kadro sayfasını açar (ViceDub penceresi verir).</summary>
-    public Action? OpenCast { get; init; }
-
     private void OnEditCast(object sender, RoutedEventArgs e) => OpenCast?.Invoke();
 
     // ---- Yardımcılar ----
 
-    /// <summary>"Lucia: Alo?" → ("LUCIA"... değil, yazıldığı gibi "Lucia", "Alo?"); satırlar tek satıra iner.</summary>
+    /// <summary>"Lucia: Alo?" → ("Lucia", "Alo?"); satırlar tek satıra iner.</summary>
     private static (string? Speaker, string Body) Split(string text)
     {
         var flat = string.Join(" ", text.Split('\n', '\r').Select(part => part.Trim()).Where(part => part.Length > 0));
@@ -326,12 +325,4 @@ public partial class LivePage : UserControl
     private static string Capitalize(string text) => text.Length == 0 ? text : text[..1].ToUpper(Turkish) + text[1..];
 
     private static Brush SpeakerBrush(string? speaker) => speaker is null ? (Brush)Application.Current.FindResource("YMuted") : Controls.SpeakerColors.Brush(speaker);
-
-    private static Brush Avatar(Color color)
-    {
-        static byte Mix(byte a, byte b, double t) => (byte)(a + (b - a) * t);
-        var light = Color.FromRgb(Mix(color.R, 255, 0.35), Mix(color.G, 255, 0.35), Mix(color.B, 255, 0.35));
-        var dark = Color.FromRgb(Mix(color.R, 0, 0.15), Mix(color.G, 0, 0.15), Mix(color.B, 0, 0.15));
-        return new LinearGradientBrush(light, dark, 50);
-    }
 }

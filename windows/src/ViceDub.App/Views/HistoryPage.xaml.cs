@@ -147,15 +147,15 @@ public partial class HistoryPage : UserControl
 
         grid.Children.Add(new TextBlock { Text = line.Entry.Date.ToLocalTime().ToString("HH:mm:ss"), FontFamily = (FontFamily)FindResource("YMono"), FontSize = 12, Foreground = (Brush)FindResource("YDim"), Margin = new Thickness(0, 2, 0, 0) });
 
-        var color = line.Speaker is null ? Color.FromRgb(0x6C, 0x61, 0x86) : SpeakerColors.For(line.Speaker);
+        var color = line.Speaker is null ? Color.FromRgb(0x8D, 0x8D, 0x94) : SpeakerColors.For(line.Speaker);
         var chip = new Border
         {
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 2, 7, 3),
             Background = new SolidColorBrush(Color.FromArgb(0x26, color.R, color.G, color.B)), Margin = new Thickness(0, 1, 8, 0),
             Child = new TextBlock
             {
-                Text = line.Speaker?.ToUpperInvariant() ?? "GÖREV", FontFamily = (FontFamily)FindResource("YDisplay"),
-                FontStretch = FontStretches.Condensed, FontWeight = FontWeights.Bold, FontSize = 11, Foreground = new SolidColorBrush(color), TextTrimming = TextTrimming.CharacterEllipsis,
+                Text = line.Speaker ?? "Görev", FontFamily = (FontFamily)FindResource("YUi"),
+                FontWeight = FontWeights.SemiBold, FontSize = 12.5, Foreground = new SolidColorBrush(color), TextTrimming = TextTrimming.CharacterEllipsis,
             },
         };
         Grid.SetColumn(chip, 1);
@@ -170,8 +170,8 @@ public partial class HistoryPage : UserControl
 
         var meta = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(12, 0, 0, 0) };
         if (line.Corrected is not null) meta.Children.Add(Badge("düzeltildi", Color.FromRgb(0x5C, 0xC2, 0xFF)));
-        else if (line.Entry.Origin == LineOrigin.Pack) meta.Children.Add(Badge("paket", Color.FromRgb(0x33, 0xDC, 0xCB)));
-        else if (line.Speaker is null) meta.Children.Add(Badge("seslendirilmedi", Color.FromRgb(0xA6, 0x98, 0xBE)));
+        else if (line.Entry.Origin == LineOrigin.Pack) meta.Children.Add(Badge("paket", Color.FromRgb(0x5F, 0xCB, 0x7A)));
+        else if (line.Speaker is null) meta.Children.Add(Badge("seslendirilmedi", Color.FromRgb(0xC9, 0xC9, 0xCE)));
         if (stats.DubbingTimeFor(line.Corrected ?? line.Turkish) is { } ms)
             meta.Children.Add(new TextBlock { Text = $"{ms / 1000.0:0.0} sn", FontFamily = (FontFamily)FindResource("YMono"), FontSize = 11.5, Foreground = (Brush)FindResource("YDim"), Margin = new Thickness(8, 2, 0, 0) });
         Grid.SetColumn(meta, 3);
@@ -194,7 +194,7 @@ public partial class HistoryPage : UserControl
     {
         CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1), Padding = new Thickness(6, 1, 6, 2),
         BorderBrush = new SolidColorBrush(Color.FromArgb(0x59, color.R, color.G, color.B)), Background = new SolidColorBrush(Color.FromArgb(0x14, color.R, color.G, color.B)),
-        Child = new TextBlock { Text = text.ToUpper(new System.Globalization.CultureInfo("tr-TR")), FontFamily = (FontFamily)FindResource("YDisplay"), FontStretch = FontStretches.Condensed,
+        Child = new TextBlock { Text = text, FontFamily = (FontFamily)FindResource("YUi"),
             FontWeight = FontWeights.SemiBold, FontSize = 10.5, Foreground = new SolidColorBrush(color) },
     };
 

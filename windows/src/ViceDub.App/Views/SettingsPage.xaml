@@ -28,7 +28,7 @@
           <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource YLine}" BorderThickness="0,1,0,0" Padding="14,12">
             <StackPanel>
               <TextBlock x:Name="AboutTitle" Text="ViceDub" Style="{StaticResource YRowTitle}" FontSize="12.5"/>
-              <TextBlock Text="yalnız bu bilgisayar için" Style="{StaticResource YRowHint}" FontSize="11.5"/>
+              <TextBlock Text="ücretsiz ve açık kaynak" Style="{StaticResource YRowHint}" FontSize="11.5"/>
               <TextBlock Text="CouchSubs'tan türetildi · AGPL-3.0" Style="{StaticResource YRowHint}" FontSize="11.5"/>
             </StackPanel>
           </Border>
@@ -114,7 +114,7 @@
                     <StackPanel>
                       <DockPanel>
                         <Border DockPanel.Dock="Right" CornerRadius="5" Background="{StaticResource YPink}" Padding="6,1" VerticalAlignment="Center">
-                          <TextBlock Text="ÖNERİLEN" FontFamily="{StaticResource YDisplay}" FontStretch="Condensed" FontWeight="Bold" FontSize="10" Foreground="{StaticResource YOnPink}"/>
+                          <TextBlock Text="önerilen" FontSize="11.5" Foreground="{StaticResource YOnPink}"/>
                         </Border>
                         <TextBlock Text="Google Gemini" Style="{StaticResource YRowTitle}" FontSize="14"/>
                       </DockPanel>
@@ -551,7 +551,7 @@
       <StackPanel Grid.Column="4">
         <Border Style="{StaticResource YPanel}" Padding="16,12,16,14">
           <StackPanel>
-            <TextBlock Text="SON 10 DAKİKA" Style="{StaticResource YCap}"/>
+            <TextBlock Text="Son 10 dakika" Style="{StaticResource YCap}"/>
             <Grid Margin="0,12,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
               <StackPanel>
@@ -582,7 +582,7 @@
         </Border>
         <Border Style="{StaticResource YPanel}" Padding="16,12,16,14" Margin="0,14,0,0">
           <StackPanel>
-            <TextBlock Text="GEMİNİ'Yİ DENE" Style="{StaticResource YCap}"/>
+            <TextBlock Text="Gemini'yi dene" Style="{StaticResource YCap}"/>
             <TextBlock Text="Örnek bir satırı şimdi Gemini'ye çevirtir; anahtar ve günlük hak burada görünür." Style="{StaticResource YSmall}" Margin="0,6,0,10"/>
             <Button x:Name="TestButton" Content="Şimdi dene" Style="{StaticResource YGhostButton}" HorizontalAlignment="Left" Click="OnTest"/>
             <Border x:Name="SampleBox" Margin="0,12,0,0" CornerRadius="10" BorderThickness="1" BorderBrush="#665CC2FF" Background="#0D5CC2FF" Padding="12,10" Visibility="Collapsed">

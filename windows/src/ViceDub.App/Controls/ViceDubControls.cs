@@ -118,7 +118,7 @@ public sealed class Sparkline : FrameworkElement
         var guide = new Pen(new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)), 1) { DashStyle = new DashStyle([3, 4], 0) };
         context.DrawLine(guide, new Point(0, Y(1000)), new Point(width, Y(1000)));
         var label = new FormattedText("1 sn", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface("Cascadia Mono"), 9, new SolidColorBrush(Color.FromRgb(0x6C, 0x61, 0x86)), 1.0);
+            new Typeface("Segoe UI Variable Text"), 9, new SolidColorBrush(Color.FromRgb(0x8D, 0x8D, 0x94)), 1.0);
         context.DrawText(label, new Point(width - label.Width - 1, Y(1000) - label.Height - 1));
         if (values.Count < 2) return;
         var step = width / (values.Count - 1);

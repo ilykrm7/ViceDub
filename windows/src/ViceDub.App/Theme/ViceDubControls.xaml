@@ -53,14 +53,14 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Root" CornerRadius="7" Background="Transparent" Padding="{TemplateBinding Padding}">
+          <Border x:Name="Root" CornerRadius="4" Background="Transparent" Padding="{TemplateBinding Padding}">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource YText}"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter Property="Foreground" Value="{StaticResource YText}"/>
-              <Setter TargetName="Root" Property="Background" Value="#2A1E47"/>
+              <Setter TargetName="Root" Property="Background" Value="#3A3A40"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
@@ -79,7 +79,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
           <Grid>
-            <Border x:Name="Root" CornerRadius="10" Background="Transparent" Padding="11,9"/>
+            <Border x:Name="Root" CornerRadius="5" Background="Transparent" Padding="11,9"/>
             <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" CornerRadius="1" Margin="0,8" Background="{StaticResource YPink}" Visibility="Collapsed"/>
             <ContentPresenter Margin="11,9"/>
           </Grid>
@@ -104,15 +104,15 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Root" CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource YLine2}" Background="{StaticResource YBg2}" Padding="13,12">
+          <Border x:Name="Root" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource YLine2}" Background="{StaticResource YBg2}" Padding="13,12">
             <ContentPresenter/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="#33FFFFFF"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Root" Property="BorderBrush" Value="#99FF3E8E"/>
+              <Setter TargetName="Root" Property="BorderBrush" Value="#CCFF5C8F"/>
               <Setter TargetName="Root" Property="Background">
-                <Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#22FF3E8E" Offset="0"/><GradientStop Color="#181029" Offset="0.65"/></LinearGradientBrush></Setter.Value>
+                <Setter.Value><SolidColorBrush Color="#333338"/></Setter.Value>
               </Setter>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.45"/></Trigger>
@@ -136,11 +136,11 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border x:Name="Root" CornerRadius="9" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+          <Border x:Name="Root" CornerRadius="5" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalScrollBarVisibility="Hidden"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="#99FF3E8E"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="#CCFF5C8F"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -157,11 +157,11 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="PasswordBox">
-          <Border x:Name="Root" CornerRadius="9" BorderThickness="1" BorderBrush="{StaticResource YLine2}" Background="{TemplateBinding Background}">
+          <Border x:Name="Root" CornerRadius="5" BorderThickness="1" BorderBrush="{StaticResource YLine2}" Background="{TemplateBinding Background}">
             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="#99FF3E8E"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="#CCFF5C8F"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -209,25 +209,22 @@
 
   <!-- Satır: solda başlık + açıklama, sağda denetim -->
   <Style x:Key="YRowTitle" TargetType="TextBlock" BasedOn="{StaticResource YBody}">
-    <Setter Property="FontSize" Value="13.5"/>
-    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="14"/>
   </Style>
   <Style x:Key="YRowHint" TargetType="TextBlock" BasedOn="{StaticResource YSmall}">
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="Margin" Value="0,1,0,0"/>
   </Style>
   <Style x:Key="YSectionTitle" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource YDisplay}"/>
-    <Setter Property="FontStretch" Value="SemiCondensed"/>
-    <Setter Property="FontWeight" Value="Bold"/>
-    <Setter Property="FontSize" Value="17"/>
+    <Setter Property="FontFamily" Value="{StaticResource YUi}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="15"/>
     <Setter Property="Foreground" Value="{StaticResource YText}"/>
   </Style>
   <Style x:Key="YPageTitle" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource YDisplay}"/>
-    <Setter Property="FontStretch" Value="Condensed"/>
-    <Setter Property="FontWeight" Value="Bold"/>
-    <Setter Property="FontSize" Value="30"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="28"/>
     <Setter Property="Foreground" Value="{StaticResource YText}"/>
   </Style>
 
@@ -269,7 +266,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4">
             <ScrollViewer Style="{StaticResource YScroll}" MaxHeight="420"><ItemsPresenter/></ScrollViewer>
           </Border>
         </ControlTemplate>

@@ -1,0 +1,191 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- ViceDub kurulumu ("Sade"): solda adımlar, sağda adımın içeriği ve Geri / Devam. Beş adım: hoş geldin, görüntü kaynağı
+     (Remote Play / chiaki-ng), çeviri, Türkçe ses (ekran kartına göre), oyundaki ayarlar. -->
+<UserControl x:Class="ViceDub.App.Views.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:ViceDub.App.Controls">
+  <Grid Margin="36,28,36,24">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240"/>
+      <ColumnDefinition Width="40"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Sol: adımlar -->
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+        <TextBlock Text="Kurulum" Style="{StaticResource YPageTitle}"/>
+        <TextBlock Text="Birkaç dakikada hazır olursun." Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,8,0,0"/>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom">
+        <TextBlock x:Name="Counter" Style="{StaticResource YSmall}" Margin="0,0,0,8"/>
+        <ProgressBar x:Name="Progress" Height="4" Minimum="0" Maximum="1" Foreground="{StaticResource YPink}" Background="{StaticResource YBg3}" BorderThickness="0"/>
+      </StackPanel>
+      <StackPanel x:Name="StepList"/>
+    </DockPanel>
+
+    <!-- Sağ: adım ve düğmeler -->
+    <DockPanel Grid.Column="2">
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+        <Button x:Name="BackButton" Style="{StaticResource YGhostButton}" Content="Geri" MinWidth="100" Click="OnBack"/>
+        <Button x:Name="NextButton" Style="{StaticResource YPrimaryButton}" Content="Devam" MinWidth="140" HorizontalAlignment="Right" IsDefault="True" Click="OnNext"/>
+      </DockPanel>
+      <ScrollViewer Style="{StaticResource YScroll}">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+
+          <!-- 1. Hoş geldin -->
+          <StackPanel x:Name="WelcomePanel">
+            <TextBlock Text="ViceDub'a hoş geldin" Style="{StaticResource YPageTitle}" FontSize="24"/>
+            <TextBlock Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,10,0,0" LineHeight="21"
+                       Text="ViceDub, PS5'te oynadığın GTA 6'nın İngilizce altyazılarını okur, Türkçeye çevirir ve karakterleri kendi Türkçe sesleriyle konuşturur. Oyunun müziğine ve efektlerine dokunmaz."/>
+            <TextBlock Text="Gerekenler" Style="{StaticResource YSectionTitle}" Margin="0,24,0,10"/>
+            <Border Style="{StaticResource YPanel}" Background="{StaticResource YBg2}">
+              <StackPanel>
+                <DockPanel Margin="16,13">
+                  <c:LineIcon DockPanel.Dock="Left" Data="{StaticResource IconLive}" Size="18" Foreground="{StaticResource YMuted}" VerticalAlignment="Top" Margin="0,1,14,0"/>
+                  <StackPanel>
+                    <TextBlock Text="Oyun bu bilgisayarda açık olsun" Style="{StaticResource YRowTitle}"/>
+                    <TextBlock Text="PS5 ve bu bilgisayar aynı ağda; oyun PS Remote Play ya da chiaki-ng penceresinde." Style="{StaticResource YRowHint}"/>
+                  </StackPanel>
+                </DockPanel>
+                <Border Height="1" Background="{StaticResource YLine}"/>
+                <DockPanel Margin="16,13">
+                  <c:LineIcon DockPanel.Dock="Left" Data="{StaticResource IconCaptions}" Size="18" Foreground="{StaticResource YMuted}" VerticalAlignment="Top" Margin="0,1,14,0"/>
+                  <StackPanel>
+                    <TextBlock Text="Oyunda altyazı ve konuşan adı açık" Style="{StaticResource YRowTitle}"/>
+                    <TextBlock Text="Kimin konuştuğunu adından anlar, her karaktere kendi sesini verir. Son adımda nasıl açılacağı yazıyor." Style="{StaticResource YRowHint}"/>
+                  </StackPanel>
+                </DockPanel>
+                <Border Height="1" Background="{StaticResource YLine}"/>
+                <DockPanel Margin="16,13">
+                  <c:LineIcon DockPanel.Dock="Left" Data="{StaticResource IconCast}" Size="18" Foreground="{StaticResource YMuted}" VerticalAlignment="Top" Margin="0,1,14,0"/>
+                  <StackPanel>
+                    <TextBlock Text="En iyi ses için NVIDIA ekran kartı" Style="{StaticResource YRowTitle}"/>
+                    <TextBlock x:Name="GpuText" Style="{StaticResource YRowHint}"/>
+                  </StackPanel>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- 2. Görüntü kaynağı -->
+          <StackPanel x:Name="SourcePanel" Visibility="Collapsed">
+            <TextBlock Text="Oyunu hangi uygulamayla açıyorsun?" Style="{StaticResource YPageTitle}" FontSize="24"/>
+            <TextBlock Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,10,0,20"
+                       Text="ViceDub bu uygulamanın penceresindeki altyazıyı okur. Pencereyi kendisi bulur."/>
+            <RadioButton x:Name="SourceSony" Style="{StaticResource YCardChoice}" GroupName="Source" Margin="0,0,0,10" IsChecked="True">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                  <TextBlock x:Name="SonyInstalled" Text="kurulu" Foreground="{StaticResource YTeal}" FontSize="13"/>
+                  <Button x:Name="SonyDownload" Style="{StaticResource YLinkButton}" Content="İndir" FontSize="13" Click="OnDownloadSony"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="PS Remote Play" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                  <TextBlock Text="Sony'nin resmi uygulaması. Çoğu kişi bunu kullanır." Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="SourceChiaki" Style="{StaticResource YCardChoice}" GroupName="Source" Margin="0,0,0,10">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                  <TextBlock x:Name="ChiakiInstalled" Text="kurulu" Foreground="{StaticResource YTeal}" FontSize="13"/>
+                  <Button x:Name="ChiakiDownload" Style="{StaticResource YLinkButton}" Content="İndir" FontSize="13" Click="OnDownloadChiaki"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="chiaki-ng" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                  <TextBlock Text="Açık kaynak Remote Play uygulaması; aynı bağlantı, daha çok görüntü ayarı." Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+            </RadioButton>
+            <RadioButton x:Name="SourcePs5" Style="{StaticResource YCardChoice}" GroupName="Source">
+              <StackPanel>
+                <TextBlock Text="PS5'e ikinci hesapla bağlan (gelişmiş)" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                <TextBlock Text="Görüntü doğrudan PS5'ten alınır, oyun TV'de kalır. İkinci bir PSN hesabı ve eşleştirme gerekir." Style="{StaticResource YRowHint}"/>
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+
+          <!-- 3. Çeviri -->
+          <StackPanel x:Name="TranslationPanel" Visibility="Collapsed">
+            <TextBlock Text="Çeviri" Style="{StaticResource YPageTitle}" FontSize="24"/>
+            <TextBlock Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,10,0,20"
+                       Text="Altyazılar bilgisayarındaki çeviri modeliyle, internetsiz çevrilir. Model bir kez iner."/>
+            <Border Style="{StaticResource YPanel}" Background="{StaticResource YBg2}" Padding="16,14">
+              <StackPanel>
+                <TextBlock x:Name="ModelTitle" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ModelHint" Style="{StaticResource YRowHint}" Margin="0,4,0,0"/>
+                <ProgressBar x:Name="ModelProgress" Height="4" Margin="0,12,0,0" Minimum="0" Maximum="1" Foreground="{StaticResource YPink}"
+                             Background="{StaticResource YBg3}" BorderThickness="0"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="Daha doğal çeviri (isteğe bağlı)" Style="{StaticResource YSectionTitle}" Margin="0,24,0,8"/>
+            <TextBlock Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,0,0,12"
+                       Text="Google'ın ücretsiz Gemini anahtarıyla çeviri daha doğal ve argolu olur, karakterleri tanır. Günlük ücretsiz hak bitince yerel çeviri devam eder. Sonra Ayarlar'dan da ekleyebilirsin."/>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" x:Name="SaveKeyButton" Style="{StaticResource YGhostButton}" Content="Kaydet ve dene" Margin="8,0,0,0" Click="OnSaveKey"/>
+              <PasswordBox x:Name="KeyBox" Style="{StaticResource YPasswordBox}"/>
+            </DockPanel>
+            <DockPanel Margin="0,8,0,0">
+              <Button DockPanel.Dock="Left" Style="{StaticResource YLinkButton}" Content="Ücretsiz anahtar al" FontSize="13" Click="OnGetKey"/>
+              <TextBlock x:Name="KeyState" Style="{StaticResource YSmall}" HorizontalAlignment="Right"/>
+            </DockPanel>
+          </StackPanel>
+
+          <!-- 4. Türkçe ses -->
+          <StackPanel x:Name="VoicePanel" Visibility="Collapsed">
+            <TextBlock Text="Türkçe ses" Style="{StaticResource YPageTitle}" FontSize="24"/>
+            <TextBlock x:Name="VoiceLead" Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,10,0,20"/>
+            <RadioButton x:Name="VoiceHigh" Style="{StaticResource YCardChoice}" GroupName="Voice" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="Yüksek kalite (önerilen)" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource YRowHint}" TextWrapping="Wrap"
+                           Text="Her karaktere kendi sesi: Jason, Lucia, Cal ve 17 ses daha. Ekran kartında çalışır. Bir kez iner: ~6,5 GB, diskte ~7 GB. Kurulum internet hızına göre 10-40 dakika sürer ve arkada devam eder."/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="VoiceLight" Style="{StaticResource YCardChoice}" GroupName="Voice" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock Text="Hafif" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                <TextBlock x:Name="VoiceLightHint" Style="{StaticResource YRowHint}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="VoiceOff" Style="{StaticResource YCardChoice}" GroupName="Voice">
+              <StackPanel>
+                <TextBlock Text="Şimdilik yalnız altyazı" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                <TextBlock Text="İndirme yok. Türkçe sesi sonra Ayarlar'dan açabilirsin." Style="{StaticResource YRowHint}"/>
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+
+          <!-- 5. Oyundaki ayarlar -->
+          <StackPanel x:Name="GamePanel" Visibility="Collapsed">
+            <TextBlock Text="Son olarak oyunda" Style="{StaticResource YPageTitle}" FontSize="24"/>
+            <TextBlock Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,10,0,20"
+                       Text="Bunları bir kez yapman yeter. Sonra ViceDub'da Başlat'a bas."/>
+            <Border Style="{StaticResource YPanel}" Background="{StaticResource YBg2}">
+              <ItemsControl x:Name="GameSteps">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{StaticResource YLine}" BorderThickness="0,0,0,1" Padding="16,13">
+                      <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Background="{StaticResource YBg3}" VerticalAlignment="Top" Margin="0,0,14,0">
+                          <TextBlock Text="{Binding Number}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" Style="{StaticResource YRowTitle}"/>
+                          <TextBlock Text="{Binding Hint}" Style="{StaticResource YRowHint}"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <TextBlock x:Name="ReadyNote" Style="{StaticResource YSmall}" Margin="0,14,0,0"/>
+          </StackPanel>
+
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

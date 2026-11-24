@@ -100,26 +100,26 @@ public partial class CastPage : UserControl
         Color Mix(Color c, double t, Color to) => Color.FromRgb((byte)(c.R + (to.R - c.R) * t), (byte)(c.G + (to.G - c.G) * t), (byte)(c.B + (to.B - c.B) * t));
         var band = new Border
         {
-            Height = 58, CornerRadius = new CornerRadius(15, 15, 0, 0),
-            Background = new LinearGradientBrush(Mix(color, 0.55, Colors.Black), Mix(color, 0.45, Colors.White), new Point(0, 0), new Point(1, 1)),
+            Height = 58, CornerRadius = new CornerRadius(8, 8, 0, 0),
+            Background = new SolidColorBrush(Color.FromArgb(0x2E, color.R, color.G, color.B)),
         };
         var role = new Border
         {
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 12, 14, 0), CornerRadius = new CornerRadius(6),
             Background = new SolidColorBrush(Color.FromArgb(0x80, 0x08, 0x04, 0x10)), Padding = new Thickness(8, 3, 8, 3),
-            Child = new TextBlock { Text = "ANA KARAKTER", FontFamily = (FontFamily)FindResource("YDisplay"), FontStretch = FontStretches.Condensed, FontWeight = FontWeights.Bold, FontSize = 10.5, Foreground = Brushes.White },
+            Child = new TextBlock { Text = "Ana karakter", FontSize = 12, Foreground = Brushes.White },
         };
         var portrait = new Border
         {
-            Width = 60, Height = 60, CornerRadius = new CornerRadius(19), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            Width = 60, Height = 60, CornerRadius = new CornerRadius(30), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(18, 26, 0, 0), BorderThickness = new Thickness(4), BorderBrush = (Brush)FindResource("YBg1"),
-            Background = new LinearGradientBrush(Mix(color, 0.4, Colors.White), Mix(color, 0.15, Colors.Black), new Point(0, 0), new Point(1, 1)),
-            Child = new TextBlock { Text = name[..1], FontFamily = (FontFamily)FindResource("YDisplay"), FontWeight = FontWeights.Bold, FontSize = 26, Foreground = new SolidColorBrush(Color.FromRgb(0x0D, 0x07, 0x18)),
+            Background = new SolidColorBrush(color),
+            Child = new TextBlock { Text = name[..1], FontFamily = (FontFamily)FindResource("YDisplay"), FontWeight = FontWeights.SemiBold, FontSize = 24, Foreground = new SolidColorBrush(Color.FromRgb(0x0D, 0x07, 0x18)),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
 
         var body = new StackPanel { Margin = new Thickness(18, 34, 18, 14) };
-        body.Children.Add(new TextBlock { Text = name, FontFamily = (FontFamily)FindResource("YDisplay"), FontStretch = FontStretches.SemiCondensed, FontWeight = FontWeights.Bold, FontSize = 21, Foreground = (Brush)FindResource("YText") });
+        body.Children.Add(new TextBlock { Text = name, FontFamily = (FontFamily)FindResource("YDisplay"), FontWeight = FontWeights.SemiBold, FontSize = 20, Foreground = (Brush)FindResource("YText") });
         var tags = new WrapPanel { Margin = new Thickness(0, 6, 0, 8) };
         foreach (var tag in (voice?.Style ?? "ses atanmadı").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             tags.Children.Add(new Border

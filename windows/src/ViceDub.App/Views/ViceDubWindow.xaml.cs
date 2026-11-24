@@ -136,17 +136,28 @@ public partial class ViceDubWindow : Window
         }
     }
 
-    /// <summary>Kurulum bittiyse Canlı sayfası, bitmediyse sihirbaz (eski görünümüyle).</summary>
+    /// <summary>Gösterilen ekran: Canlı (kurulum bitti), ViceDub kurulumu (ilk açılış) ya da PS5 ikinci hesap yolu (eski sihirbaz).</summary>
+    private OnboardingStep? shownStep;
+
+    /// <summary>Kurulum bittiyse Canlı sayfası; ilk adımdaysa ViceDub kurulumu; "gelişmiş" PS5 yolunda eski sihirbaz.</summary>
     private void ShowScreen(bool force = false)
     {
         var main = controller.Step == OnboardingStep.Done;
-        if (!force && main == showingMain) return;
+        var kind = main ? OnboardingStep.Done : controller.Step == OnboardingStep.Welcome ? OnboardingStep.Welcome : OnboardingStep.SecondAccount;
+        if (!force && kind == shownStep) return;
+        shownStep = kind;
         showingMain = main;
+        // Kurulum sürerken menü gizli: sayfalar kurulum bitmeden anlamsız.
+        NavItems.Visibility = RailSettings.Visibility = main ? Visibility.Visible : Visibility.Collapsed;
         if (main)
         {
-            live ??= new LivePage(controller, stats) { OpenCast = () => RailCast.IsChecked = true };
+            live ??= new LivePage(controller, stats) { OpenCast = () => RailCast.IsChecked = true, OpenArea = () => RailArea.IsChecked = true };
             Host.Content = live;
             RailLive.IsChecked = true;
+        }
+        else if (kind == OnboardingStep.Welcome)
+        {
+            Host.Content = new SetupView(controller);
         }
         else
         {
@@ -240,7 +251,7 @@ public sealed class PhonePage : UserControl
     public PhonePage()
     {
         var title = new TextBlock { Text = "Oyundaki telefon", FontFamily = (System.Windows.Media.FontFamily)Application.Current.FindResource("YDisplay"),
-            FontStretch = FontStretches.Condensed, FontWeight = FontWeights.Bold, FontSize = 30, Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("YText") };
+            FontWeight = FontWeights.SemiBold, FontSize = 28, Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("YText") };
         var body = new TextBlock
         {
             Text = "Telefon mesajlarının canlı çevirisi için önce telefonun ekrandaki yerini ölçmemiz gerekiyor. Oyunda telefonu açtığında haber ver; "

@@ -338,8 +338,8 @@ public partial class SettingsPage : UserControl
     {
         var color = tone switch
         {
-            Tone.Good => Color.FromRgb(0x33, 0xDC, 0xCB),
-            Tone.Warning => Color.FromRgb(0xFF, 0x95, 0x48),
+            Tone.Good => Color.FromRgb(0x5F, 0xCB, 0x7A),
+            Tone.Warning => Color.FromRgb(0xF2, 0xA6, 0x5C),
             Tone.Bad => Color.FromRgb(0xFF, 0x5A, 0x6A),
             _ => Color.FromRgb(0x5C, 0xC2, 0xFF),
         };
