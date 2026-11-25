@@ -140,6 +140,10 @@ public partial class SettingsPage : UserControl
             Steps16.IsChecked = d.LocalSteps is > 8 and <= 16;
             Steps32.IsChecked = d.LocalSteps > 16;
             NamedOnly.IsChecked = d.OnlyNamedSpeakers;
+            CatchUp.IsChecked = d.CatchUpWithSpeed;
+            BatchSpeech.IsChecked = d.BatchSpeech;
+            LevelAudio.IsChecked = d.NormalizeLoudness;
+            DuckGame.IsChecked = d.DuckGame;
             OutputComputer.IsChecked = d.Output == DubbingOutput.Computer;
             OutputTv.IsChecked = d.Output == DubbingOutput.Tv;
             GooglePanel.Visibility = controller.UsesGoogleDubbing ? Visibility.Visible : Visibility.Collapsed;
@@ -596,6 +600,20 @@ public partial class SettingsPage : UserControl
         if (loading) return;
         if (sender is RadioButton { Tag: string steps } && int.TryParse(steps, out var n)) { controller.SetLocalSteps(n); return; }
         if (sender == NamedOnly) { controller.SetOnlyNamedSpeakers(NamedOnly.IsChecked == true); return; }
+        if (sender is ToggleButton && sender != DubbingOn)
+        {
+            Change(s => s with
+            {
+                Dubbing = s.Dubbing with
+                {
+                    CatchUpWithSpeed = CatchUp.IsChecked == true,
+                    BatchSpeech = BatchSpeech.IsChecked == true,
+                    NormalizeLoudness = LevelAudio.IsChecked == true,
+                    DuckGame = DuckGame.IsChecked == true,
+                },
+            });
+            return;
+        }
         var engine = VoiceLocal.IsChecked == true ? DubbingEngine.Local : VoiceGoogle.IsChecked == true ? DubbingEngine.Google
             : controller.NaturalDubbingAvailable ? DubbingEngine.Natural : DubbingEngine.Fast;
         Change(s => s with { Dubbing = s.Dubbing with { Enabled = DubbingOn.IsChecked == true, Engine = engine } });

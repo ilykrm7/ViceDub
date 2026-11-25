@@ -34,6 +34,19 @@ public interface ISpeechBackend
     Task<byte[]> SynthesizeAsync(string text, string voice, CancellationToken cancellationToken = default);
 }
 
+/// <summary>OmniVoice: adım ve hız istekle değişir; önbellek anahtarı da buna göre ayrılır.</summary>
+public interface IPacedSpeech : ISpeechBackend
+{
+    string CacheIdentity(string voice, SpeechPace pace);
+    Task<byte[]> SynthesizeAsync(string text, string voice, SpeechPace pace, CancellationToken cancellationToken = default);
+}
+
+/// <summary>2–3 cümleyi tek üretimde ister. Olmazsa null; çağıran tek tek gider.</summary>
+public interface IBatchSpeech
+{
+    Task<IReadOnlyList<byte[]>?> SynthesizeBatchAsync(IReadOnlyList<(string Text, string Voice, SpeechPace Pace)> items, CancellationToken cancellationToken = default);
+}
+
 /// <summary>
 /// Google Cloud Text-to-Speech REST istemcisi (v1 <c>text:synthesize</c>). Anahtar <c>x-goog-api-key</c> başlığıyla gider,
 /// adrese yazılmaz. Ses 24 kHz, 16 bit PCM WAV olarak döner.
@@ -161,6 +174,9 @@ public sealed class CachedSpeechSynthesizer : ISpeechSynthesizer, ILineSynthesiz
 
     public event Action<string>? Notice;
 
+    /// <summary>OmniVoice hızı modelde uygulanır; çalarken bir daha esnetilmez.</summary>
+    public bool AppliesPace => client is IPacedSpeech;
+
     /// <param name="fallback">Yedek motoru oluşturur (Pocket TTS); yoksa null döner ve hata satırı atlatır.</param>
     /// <param name="fallbackOnTimeout">
     /// false: süre aşımında yedeğe düşülmez, satır atlanır (yerel motor: Pocket aynı bilgisayarda çalışıp yükü artırırdı); yedek
@@ -220,13 +236,16 @@ public sealed class CachedSpeechSynthesizer : ISpeechSynthesizer, ILineSynthesiz
     public Task<SpeechAudio> SynthesizeAsync(string text, Uri voice, CancellationToken cancellationToken = default) =>
         SynthesizeLineAsync(text, text, voice, cancellationToken);
 
-    public async Task<SpeechAudio> SynthesizeLineAsync(string turkish, string prepared, Uri voice, CancellationToken cancellationToken = default)
+    public Task<SpeechAudio> SynthesizeLineAsync(string turkish, string prepared, Uri voice, CancellationToken cancellationToken = default) =>
+        SynthesizeLineAsync(turkish, prepared, voice, default, cancellationToken);
+
+    public async Task<SpeechAudio> SynthesizeLineAsync(string turkish, string prepared, Uri voice, SpeechPace pace, CancellationToken cancellationToken = default)
     {
         var chirp = Uri.UnescapeDataString(voice.Fragment.TrimStart('#'));
         var text = Clean(turkish);
         if (chirp.Length == 0 || text.Length == 0) return await Fallback(prepared, voice, "ses seçilmedi", cancellationToken).ConfigureAwait(false);
 
-        var cached = CachePath(chirp, text);
+        var cached = CachePath(chirp, text, pace);
         if (cached is not null && File.Exists(cached))
         {
             try
@@ -241,7 +260,9 @@ public sealed class CachedSpeechSynthesizer : ISpeechSynthesizer, ILineSynthesiz
         }
 
         // İstek süre dolunca kesilmez, yalnız beklenmez: geç gelen ses yine önbelleğe yazılır (satır tekrar gelirse hazır).
-        var request = client.SynthesizeAsync(text, chirp, cancellationToken);
+        var request = client is IPacedSpeech paced && pace.Steps > 0
+            ? paced.SynthesizeAsync(text, chirp, pace, cancellationToken)
+            : client.SynthesizeAsync(text, chirp, cancellationToken);
         try
         {
             var wav = await request.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
@@ -278,12 +299,35 @@ public sealed class CachedSpeechSynthesizer : ISpeechSynthesizer, ILineSynthesiz
         if (client is IAsyncDisposable disposable) await disposable.DisposeAsync().ConfigureAwait(false);
     }
 
-    /// <summary>Önbellek dosyası: ses + metin özeti (aynı satır her zaman aynı dosyaya düşer).</summary>
-    internal string? CachePath(string chirp, string text)
+    /// <summary>Aynı metin, aynı hız ve adım: tek dosya. Hız 1 ve adım motorun varsayılanıysa eski anahtar durur.</summary>
+    internal string? CachePath(string chirp, string text, SpeechPace pace = default)
     {
         if (cacheDirectory is null) return null;
-        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{client.CacheIdentity(chirp)}|{text}")));
+        var identity = client is IPacedSpeech paced && pace.Steps > 0 ? paced.CacheIdentity(chirp, pace) : client.CacheIdentity(chirp);
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{identity}|{text}")));
         return Path.Combine(cacheDirectory, hash[..2], hash + ".wav");
+    }
+
+    /// <summary>OmniVoice toplu üretim. Sunucu ya da kart yetmezse null.</summary>
+    public async Task<IReadOnlyList<SpeechAudio>?> TryBatchAsync(IReadOnlyList<(string Text, string Voice, SpeechPace Pace)> items, CancellationToken cancellationToken = default)
+    {
+        if (client is not IBatchSpeech batch || items.Count < 2) return null;
+        IReadOnlyList<byte[]>? wavs;
+        try { wavs = await batch.SynthesizeBatchAsync(items, cancellationToken).ConfigureAwait(false); }
+        catch (Exception error) when (error is HttpRequestException or LocalTtsException or InvalidDataException or JsonException)
+        {
+            SubtitleLog.Write($"Dublaj: toplu üretim olmadı, tek tek gidilecek ({error.Message})");
+            return null;
+        }
+        if (wavs is null || wavs.Count != items.Count) return null;
+        var audios = new SpeechAudio[items.Count];
+        for (var i = 0; i < items.Count; i++)
+        {
+            audios[i] = SpeechAudio.FromWav(wavs[i]);
+            var cached = CachePath(items[i].Voice, Clean(items[i].Text), items[i].Pace);
+            if (cached is not null) Save(cached, wavs[i]);
+        }
+        return audios;
     }
 
     /// <summary>Google'a gidecek metin: Pocket'e özgü hazırlık yok, yalnız tipografi ve boşluklar düzelir.</summary>

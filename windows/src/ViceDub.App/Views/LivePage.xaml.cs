@@ -195,11 +195,15 @@ public partial class LivePage : UserControl
     /// <summary>Seçili ses motoru kurulu değilse kart görünür: kurulum, ilerleme ya da hata.</summary>
     private void ShowEngine()
     {
-        var missing = controller.Settings.Dubbing.Enabled && !controller.DubbingInstalled && controller.DubbingDownloadBytes > 0;
-        EngineCard.Visibility = missing || controller.DubbingDownloading ? Visibility.Visible : Visibility.Collapsed;
+        var needPocket = controller.Settings.Dubbing.Enabled && !controller.DubbingInstalled && controller.DubbingDownloadBytes > 0
+            && controller.Settings.Dubbing.Engine != DubbingEngine.Local;
+        var offerHq = controller.Settings.Dubbing.Enabled && !needPocket && controller.LocalDubbingAvailable && !controller.LocalVoiceInstalled
+            && VoiceEngineInstaller.CanInstall;
+        var installingHq = controller.DubbingDownloading && controller.Settings.Dubbing.Engine == DubbingEngine.Local;
+        EngineCard.Visibility = offerHq || needPocket || installingHq ? Visibility.Visible : Visibility.Collapsed;
         if (EngineCard.Visibility != Visibility.Visible) return;
-        var local = controller.UsesLocalDubbing;
-        EngineTitle.Text = local ? "Türkçe ses motoru kurulu değil" : "Türkçe sesler indirilmedi";
+        var local = offerHq || installingHq;
+        EngineTitle.Text = local ? "Daha doğal ses – isteğe bağlı, ~6,5 GB" : "Türkçe sesler indirilmedi";
         EngineProgress.Visibility = controller.DubbingDownloading ? Visibility.Visible : Visibility.Collapsed;
         EngineProgress.Value = controller.DubbingProgress;
         EngineButton.Visibility = controller.DubbingDownloading ? Visibility.Collapsed : Visibility.Visible;
@@ -213,13 +217,16 @@ public partial class LivePage : UserControl
         EngineHint.Text = controller.DubbingError is { } error
             ? "Olmadı: " + error
             : local
-                ? $"Karakterlere özel sesler, ekran kartında. Bir kez iner: ~6,5 GB, diskte ~7 GB ({VoiceEngineInstaller.Gpu?.Name})."
+                ? $"İsteğe bağlı. Hafif ses bu arada çalışır. Bir kez iner: ~6,5 GB, diskte ~7 GB ({VoiceEngineInstaller.Gpu?.Name})."
                 : $"{reason}Bir kez iner: {controller.DubbingDownloadBytes / 1_000_000:N0} MB.";
-        EngineButton.Content = controller.DubbingError is null ? (local ? "Kur" : "İndir") : "Yeniden dene";
+        EngineButton.Content = controller.DubbingError is null ? (local ? "İndir" : "İndir") : "Yeniden dene";
     }
 
     private async void OnInstallEngine(object sender, RoutedEventArgs e)
     {
+        if (controller.LocalDubbingAvailable && !controller.LocalVoiceInstalled && VoiceEngineInstaller.CanInstall
+            && controller.Settings.Dubbing.Engine != DubbingEngine.Local)
+            controller.Settings = controller.Settings with { Dubbing = controller.Settings.Dubbing with { Engine = DubbingEngine.Local } };
         try { await controller.DownloadDubbingAsync(); }
         catch (Exception error) { StartupGuard.Log("Ses motoru kurulamadı", error); }
         ShowEngine();

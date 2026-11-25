@@ -35,13 +35,13 @@ GTX 9xx and 10xx cards (for example a GTX 1060) cannot run the high-quality engi
 2. Open it. If Windows SmartScreen says it protected your PC, choose **More info › Run anyway**. The build is not code-signed yet; it is compiled from this repo on GitHub.
 3. Follow the first-run steps (Remote Play window, translation, Turkish voice, in-game subtitle settings), start GTA 6 in Remote Play, and press **Başlat** in ViceDub.
 
-The big voice download can finish in the background. Subtitles work while it runs; speech starts when the engine is ready.
+Speech starts on the light CPU voice (Pocket, about 440 MB, once). The high-quality engine is optional: **Daha doğal ses – isteğe bağlı, ~6,5 GB**. It is not downloaded on first launch unless you choose it. Subtitles work either way.
 
 ## FAQ and troubleshooting
 
 **SmartScreen / "Windows protected your PC".** The installer is unsigned. More info › Run anyway. Compare the SHA-256 in `SHA256SUMS.txt` with the file you downloaded.
 
-**No audio.** Turn the game's dialogue volume down and leave music and effects up. High-quality voices need the NVIDIA engine (4 GB VRAM, ~6.5 GB download). Other PCs use the light pack. If install fails, the message on the voice card is the reason (disk space, network, GPU).
+**No audio.** The light voice (Pocket) is the default and should speak as soon as its small download finishes. High-quality voices are optional (NVIDIA, 4 GB VRAM, ~6.5 GB) and are not required to start. Turn the game's dialogue volume down and leave music and effects up. While a Turkish line plays, Remote Play / chiaki can be ducked (Settings, on by default). If install fails, the message on the voice card is the reason (disk space, network, GPU).
 
 **Delay.** Translation plus speech is about 1–2 seconds behind the picture. There is no lip sync. Wired Ethernet on the PS5 and the PC is steadier than Wi-Fi.
 
@@ -117,7 +117,7 @@ Oyun PS5'te çalışır, görüntü PS Remote Play ya da chiaki-ng ile bu bilgis
 
 1. [Releases](https://github.com/ilykrm7/ViceDub/releases) sayfasından `ViceDub-Setup.exe` indir. İstersen `SHA256SUMS.txt` ile özeti karşılaştır.
 2. Aç. Windows "kişisel bilgisayarınızı korudu" derse **Ek bilgi › Yine de çalıştır**. Kurulum henüz imzasız; dosya bu depodaki koddan GitHub'da derlenir.
-3. İlk kurulumu bitir, GTA 6'yı Remote Play'de aç, ViceDub'da **Başlat**'a bas.
+3. İlk kurulumu bitir, GTA 6'yı Remote Play'de aç, ViceDub'da **Başlat**'a bas. Ses hafif motorla (Pocket) başlar. **Daha doğal ses – isteğe bağlı, ~6,5 GB** ilk açılışta inmez; istersen sonra indirirsin.
 
 ### Sık sorular
 

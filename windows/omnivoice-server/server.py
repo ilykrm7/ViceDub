@@ -7,13 +7,16 @@ Uygulama bunu ses motorunun Python ortamıyla başlatır (resmi `omnivoice` pake
 
   GET  /health  → 200 {"ready": true} model yüklenince; yüklenirken 503 {"ready": false}; hata olursa 500 {"error": "..."}
   POST /tts     ← {"text": "...", "voice": "erkek-derin", "instruct": "male, middle-aged, low pitch", "seed": 11, "steps": 32,
-                   "ref": "isteğe bağlı örnek cümle"}
+                   "speed": 1.0, "ref": "isteğe bağlı örnek cümle"}
                 → audio/wav (24 kHz, 16 bit, tek kanal)
+  POST /tts_batch ← {"items": [aynı gövde, en çok 3]} → {"wavs": ["<base64>", ...]}
+                Kart 8 GB'tan küçükse (6 GB ölçülmedi) ya da generate liste kabul etmezse cümleler tek tek üretilir.
 
 Her ses bir kez "instruct" ve sabit "seed" ile tasarlanır; örnek kayıt --voices klasörüne yazılır ve sonraki bütün cümleler
 o kayıttan klonlanır. Böylece bir karakterin sesi satırdan satıra ve uygulama yeniden açılınca da aynı kalır. "ref" verilirse
 ses o cümleyle tasarlanır: sesin karakteri (sert, şakacı, gülerek) bu cümlenin söylenişinden gelir.
 """
+import base64
 import hashlib
 import argparse
 import io
@@ -134,6 +137,49 @@ def prompt_for(voice, instruct, seed, ref=None):
     return prompts[key]
 
 
+def batch_allowed():
+    """
+    İki üç klonu tek generate() çağrısında üretmek 6 GB kartta ölçülmedi. Toplam bellek 8 GB'ın altındaysa
+    ya da boş bellek 1,2 GB'ın altındaysa cümleler tek tek gider.
+    """
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return False
+        total = torch.cuda.get_device_properties(0).total_memory
+        free, _ = torch.cuda.mem_get_info()
+        return total >= 8 * 1024 ** 3 and free >= int(1.2 * 1024 ** 3)
+    except Exception:  # noqa: BLE001 - bellek okunamazsa tek tek
+        return False
+
+
+def speak(text, prompt, steps, speed):
+    """Tek cümle. speed OmniVoice'un kendi parametresi; eski paket kabul etmezse hız 1 sayılır."""
+    kwargs = dict(text=text, language="tr", voice_clone_prompt=prompt, seed=7, num_step=steps, speed=float(speed))
+    try:
+        return generate(**kwargs)[0]
+    except TypeError:
+        kwargs.pop("speed")
+        return generate(**kwargs)[0]
+
+
+def speak_many(prepared, steps, speed):
+    """prepared: [(text, prompt)]. Olursa tek generate(); olmazsa tek tek."""
+    if len(prepared) == 1 or not batch_allowed():
+        return [speak(text, prompt, steps, speed) for text, prompt in prepared]
+    texts = [text for text, _ in prepared]
+    prompts = [prompt for _, prompt in prepared]
+    kwargs = dict(text=texts, language=["tr"] * len(texts), voice_clone_prompt=prompts, seed=7, num_step=steps, speed=float(speed))
+    try:
+        audio = generate(**kwargs)
+        if len(audio) == len(prepared):
+            return list(audio)
+    except Exception:  # noqa: BLE001 - liste biçimi bu pakette yoksa tek tek
+        traceback.print_exc()
+    return [speak(text, prompt, steps, speed) for text, prompt in prepared]
+
+
 def client_gone(handler):
     """İstemci bağlantıyı kapattı mı (uygulama bu cümleden vazgeçti): öyleyse ekran kartı boşuna çalışmasın."""
     import select
@@ -189,27 +235,35 @@ class Handler(BaseHTTPRequestHandler):
             voices = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8")).get("voices", [])
             threading.Thread(target=warm, args=(voices,), daemon=True).start()
             return self.reply(202, {"queued": len(voices)})
-        if self.path != "/tts":
+        if self.path not in ("/tts", "/tts_batch"):
             return self.reply(404, {"error": "yok"})
         if state["model"] is None:
             return self.reply(503, {"error": state["error"] or "model yükleniyor"})
         try:
             request = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode("utf-8"))
-            text = str(request["text"]).strip()
-            voice = str(request["voice"])
-            instruct = str(request.get("instruct") or "male, middle-aged")
-            seed = int(request.get("seed") or 0)
-            steps = max(4, min(64, int(request.get("steps") or 32)))
-            ref = request.get("ref") or None
-            if not text:
-                return self.reply(400, {"error": "metin boş"})
+            rows = request["items"] if self.path == "/tts_batch" else [request]
+            rows = rows[:3]
+            jobs = []
+            for item in rows:
+                text = str(item["text"]).strip()
+                if not text:
+                    return self.reply(400, {"error": "metin boş"})
+                jobs.append((text, str(item["voice"]), str(item.get("instruct") or "male, middle-aged"),
+                             int(item.get("seed") or 0), max(4, min(64, int(item.get("steps") or 32))),
+                             float(item.get("speed") or 1), item.get("ref") or None))
             with gpu:
                 if client_gone(self):
-                    print(f"vazgeçildi: {text[:40]}", flush=True)
+                    print(f"vazgeçildi: {jobs[0][0][:40]}", flush=True)
                     return
-                prompt = prompt_for(voice, instruct, seed, ref)
-                audio = generate(text=text, language="tr", voice_clone_prompt=prompt, seed=7, num_step=steps)[0]
-            return self.reply(200, to_wav(audio), "audio/wav")
+                prepared = [(text, prompt_for(voice, instruct, seed, ref)) for text, voice, instruct, seed, _, _, ref in jobs]
+                # Adım ve hız satırda aynı tutulur; karışıksa en yüksek adım, en yüksek hız (sıra zaten birikmiş demektir).
+                steps = max(job[4] for job in jobs)
+                speed = max(job[5] for job in jobs)
+                audios = speak_many(prepared, steps, speed)
+            if self.path == "/tts":
+                return self.reply(200, to_wav(audios[0]), "audio/wav")
+            encoded = [base64.b64encode(to_wav(audio)).decode("ascii") for audio in audios]
+            return self.reply(200, {"wavs": encoded})
         except Exception as error:  # noqa: BLE001 - satırın hatası uygulamaya döner, sunucu çalışmaya devam eder
             traceback.print_exc()
             return self.reply(500, {"error": f"{type(error).__name__}: {error}"})

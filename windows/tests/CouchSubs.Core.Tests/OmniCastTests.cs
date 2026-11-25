@@ -73,6 +73,9 @@ public class SpeechNamesTests
     [InlineData("Donnie o yeyoları satmak üzere.", "Doni o yeyoları satmak üzere.")]
     [InlineData("California'ya gidiyoruz, Calvin de geliyor.", "California'ya gidiyoruz, Calvin de geliyor.")]
     [InlineData("Brian's Marina'da J-Dog ile.", "Brayın's Marina'da Cey Dog ile.")]
+    [InlineData("FIB peşimizde, Dr. Smith çağırdı.", "ef ay bi peşimizde, Doktor Smith çağırdı.")]
+    [InlineData("Mr. Cal, LSPD burada.", "Bay Kal, el es pe de burada.")]
+    [InlineData("Mrs. Lucia geldi.", "Bayan Lusiya geldi.")]
     public void EnglishNamesAreSpokenTheTurkishWay(string text, string spoken) => Assert.Equal(spoken, SpeechNames.Respell(text));
 }
 
@@ -86,6 +89,13 @@ public class SoundTagTests
     [InlineData("Ona (yani Cal'e) söyle.", "Ona (yani Cal'e) söyle.")]
     [InlineData("Peki (güler) neden?", "Peki neden?")]
     public void SoundDescriptionsAreNotSpoken(string text, string spoken) => Assert.Equal(spoken, SpeechNames.WithoutSoundTags(text));
+
+    [Theory]
+    [InlineData("[güler]", "[laughter]")]
+    [InlineData("Tamam. [iç çeker] Gidelim.", "Tamam. [sigh] Gidelim.")]
+    [InlineData("*öksürür* Dur.", "[cough] Dur.")]
+    [InlineData("♪ müzik ♪ Devam.", "Devam.")]
+    public void OmniVoiceKeepsKnownSoundTags(string text, string spoken) => Assert.Equal(spoken, SpeechNames.ForOmniVoice(text));
 }
 
 public class NameGenderLikelyTests

@@ -185,6 +185,17 @@ public class DubberTests
         Assert.Equal(rate, Dubber.Tempo(behind, TimeSpan.FromSeconds(lateSeconds)));
 
     [Fact]
+    public void BusyQueueLowersStepsAndUsesNativeSpeed()
+    {
+        var calm = SpeechPace.ForQueue(16, 8, behind: 0, TimeSpan.Zero, catchUpWithSpeed: true);
+        Assert.Equal(new SpeechPace(16, 1), calm);
+        var busy = SpeechPace.ForQueue(16, 10, behind: 2, TimeSpan.FromSeconds(1), catchUpWithSpeed: true);
+        Assert.Equal(new SpeechPace(10, 1.25), busy);
+        var stretch = SpeechPace.ForQueue(16, 8, behind: 2, TimeSpan.FromSeconds(1), catchUpWithSpeed: false);
+        Assert.Equal(new SpeechPace(8, 1), stretch);
+    }
+
+    [Fact]
     public async Task PreviewAlwaysPlaysOnTheComputer()
     {
         var synth = new FakeSynth();

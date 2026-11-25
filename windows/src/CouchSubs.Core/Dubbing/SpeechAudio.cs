@@ -83,6 +83,28 @@ public sealed class SpeechAudio(float[] samples, int sampleRate)
     }
 
     /// <summary>
+    /// Klipleri aynı konuşma şiddetine çeker (RMS hedefi). Tepe 0,98'i geçmez. Zaten o seviyedeyse aynı nesne döner.
+    /// </summary>
+    public SpeechAudio Leveled(double targetRms = 0.09)
+    {
+        if (Samples.Length == 0) return this;
+        double sum = 0;
+        var peak = 1e-6f;
+        foreach (var sample in Samples)
+        {
+            sum += sample * (double)sample;
+            peak = Math.Max(peak, Math.Abs(sample));
+        }
+        var rms = Math.Sqrt(sum / Samples.Length);
+        if (rms < 1e-4) return this;
+        var gain = Math.Min(targetRms / rms, 0.98 / peak);
+        if (gain is > 0.97 and < 1.03) return this;
+        var scaled = new float[Samples.Length];
+        for (var i = 0; i < scaled.Length; i++) scaled[i] = (float)(Samples[i] * gain);
+        return new SpeechAudio(scaled, SampleRate);
+    }
+
+    /// <summary>
     /// Sesi perdesini değiştirmeden <paramref name="rate"/> kat hızlı çalınacak hâle getirir (WSOLA: 30 ms'lik pencereler üst
     /// üste bindirilir, her pencere bir öncekinin doğal devamına en çok benzeyen yerden alınır). Dublajın sırası birikince
     /// cümleler kesilmeden yetişsin diye. 1 ya da altı, ya da çok kısa ses olduğu gibi döner.

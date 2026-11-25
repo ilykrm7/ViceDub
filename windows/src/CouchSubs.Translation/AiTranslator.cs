@@ -32,9 +32,12 @@ public static class AiRequest
     public const int ScreenOutputTokens = 8192;
 
     public const string SystemPrompt =
-        "You translate English video game subtitles into natural, spoken Turkish, the way people really talk. " +
+        "You translate English video game subtitles into short, natural spoken Turkish for voice dubbing, the way people really talk. " +
         "Characters address each other informally (use \"sen\", not \"siz\") unless the line is clearly formal. " +
-        "Keep character names, place names and speaker labels such as \"ATREUS:\" exactly as they are. " +
+        "Keep character names, place names and speaker labels such as \"ATREUS:\" exactly as written; never translate a name. " +
+        "If the user message includes a glossary, use those Turkish equivalents and leave every listed name unchanged. " +
+        "Keep punctuation that carries emotion, especially ! and ?. " +
+        "Render slang, insults and military talk as natural spoken Turkish with the same force, not a word-for-word calque. " +
         "Keep line breaks. Keep the meaning and tone; do not add or leave out anything. " +
         // #296: OCR kaçan/yanlış harfler ve önceki altyazının devamı olan satırlar.
         "The text is read from the screen by OCR and may have misread or missing letters (\"Y u ave to ask?\", " +

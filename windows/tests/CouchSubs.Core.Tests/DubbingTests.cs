@@ -220,6 +220,23 @@ public class SpeechTempoTests
         return crossings / audio.Duration;
     }
 
+    [Fact]
+    public void LeveledClipsShareALevel()
+    {
+        var quiet = new SpeechAudio(Enumerable.Repeat(0.02f, 2400).ToArray(), 24000);
+        var loud = new SpeechAudio(Enumerable.Repeat(0.4f, 2400).ToArray(), 24000);
+        var a = quiet.Leveled();
+        var b = loud.Leveled();
+        double Rms(SpeechAudio audio)
+        {
+            double sum = 0;
+            foreach (var sample in audio.Samples) sum += sample * sample;
+            return Math.Sqrt(sum / audio.Samples.Length);
+        }
+        Assert.InRange(Rms(a), 0.07, 0.11);
+        Assert.InRange(Math.Abs(Rms(a) - Rms(b)), 0, 0.02);
+    }
+
     /// Hızlandırılan ses kısalır ama perdesi (sıfır geçiş sıklığı) aynı kalır: ses incelmez.
     [Fact]
     public void FasterShortensSpeechWithoutChangingPitch()

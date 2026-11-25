@@ -300,6 +300,22 @@
                   <StackPanel><TextBlock Text="Yalnız adı yazan satırlar" Style="{StaticResource YRowTitle}"/><TextBlock Text="Görev ve tuş yazıları seslendirilmez" Style="{StaticResource YRowHint}"/></StackPanel>
                 </DockPanel>
                 <DockPanel Margin="0,8">
+                  <ToggleButton x:Name="CatchUp" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnDubbing"/>
+                  <StackPanel><TextBlock Text="Sıra birikince hızlan" Style="{StaticResource YRowTitle}"/><TextBlock Text="OmniVoice adımı 8'e iner, hız modelde verilir" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <DockPanel Margin="0,8">
+                  <ToggleButton x:Name="BatchSpeech" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnDubbing"/>
+                  <StackPanel><TextBlock Text="Birkaç cümleyi birlikte üret" Style="{StaticResource YRowTitle}"/><TextBlock Text="8 GB altı kartta tek tek üretilir" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <DockPanel Margin="0,8">
+                  <ToggleButton x:Name="LevelAudio" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnDubbing"/>
+                  <StackPanel><TextBlock Text="Sesleri aynı seviyeye getir" Style="{StaticResource YRowTitle}"/><TextBlock Text="Satırlar birbirinden yüksek çıkmasın" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <DockPanel Margin="0,8">
+                  <ToggleButton x:Name="DuckGame" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnDubbing"/>
+                  <StackPanel><TextBlock Text="Dublajda oyun sesini kıs" Style="{StaticResource YRowTitle}"/><TextBlock Text="Remote Play ve chiaki, cümle bitince eski haline döner" Style="{StaticResource YRowHint}"/></StackPanel>
+                </DockPanel>
+                <DockPanel Margin="0,8">
                   <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                       <RadioButton x:Name="OutputComputer" Content="bu bilgisayar" Style="{StaticResource YSeg}" GroupName="VoiceOutput" Tag="Computer" Click="OnVoiceOutput"/>

@@ -245,12 +245,12 @@ public partial class SetupView : UserControl
         var high = VoiceEngineInstaller.CanInstall;
         VoiceHigh.Visibility = high ? Visibility.Visible : Visibility.Collapsed;
         VoiceLead.Text = high
-            ? $"Bu bilgisayarda {VoiceEngineInstaller.Gpu!.Name} var. En iyi ses için yüksek kaliteyi seç."
+            ? $"Hafif sesle hemen başlarsın. {VoiceEngineInstaller.Gpu!.Name} varsa daha doğal ses isteğe bağlıdır, ilk açılışta inmez."
             : (VoiceEngineInstaller.Unsupported is { } reason ? reason + ". " : "") + "Hafif sesle devam edebilirsin; altyazı her durumda çalışır.";
         VoiceLightHint.Text = controller.NaturalDubbingAvailable
-            ? "Ekran kartı gerekmez. 6 ses, daha sade. Bir kez iner: 440 MB."
+            ? "Ekran kartı gerekmez. 6 ses, daha sade. Bir kez iner: 440 MB. Oyun hemen bu sesle açılır."
             : "Windows'un kendi Türkçe sesi: indirme yok, daha mekanik.";
-        (high ? VoiceHigh : VoiceLight).IsChecked = true;
+        VoiceLight.IsChecked = true;
     }
 
     private void ApplyVoiceChoice()

@@ -2649,6 +2649,8 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     public bool NaturalDubbingAvailable => services.Dubbing is not null;
     public bool GoogleDubbingAvailable => services.GoogleDubbing is not null;
     public bool LocalDubbingAvailable => services.LocalDubbing is not null;
+    /// <summary>OmniVoice bu bilgisayarda kurulu.</summary>
+    public bool LocalVoiceInstalled => services.LocalDubbing?.IsInstalled == true;
     /// <summary>Google motoru seçili ve bu derlemede var.</summary>
     public bool UsesGoogleDubbing => services.GoogleDubbing is { } google && ReferenceEquals(ActiveDubbing, google);
     /// <summary>Yerel OmniVoice motoru seçili ve bu bilgisayarda var.</summary>
@@ -2657,7 +2659,9 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     private IDubbingModel? ActiveDubbing => settings.Dubbing.Engine switch
     {
         DubbingEngine.Google when services.GoogleDubbing is { } google => google,
-        DubbingEngine.Local when services.LocalDubbing is { } local => local,
+        // Yüksek kalite seçili ama henüz inmediyse konuşma hafif seste sürer; indirme bitince OmniVoice'a geçilir.
+        DubbingEngine.Local when services.LocalDubbing is { IsInstalled: true } local => local,
+        DubbingEngine.Local => services.Dubbing ?? services.FastDubbing ?? services.LocalDubbing,
         DubbingEngine.Fast when services.FastDubbing is { } fast => fast,
         _ => services.Dubbing ?? services.LocalDubbing ?? services.GoogleDubbing,
     };
@@ -2678,7 +2682,10 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     /// </summary>
     public async Task DownloadDubbingAsync()
     {
-        if ((ActiveDubbing ?? services.Dubbing) is not { } model || dubbingDownloading || model.IsInstalled) return;
+        var model = settings.Dubbing.Engine == DubbingEngine.Local && services.LocalDubbing is { IsInstalled: false } pending
+            ? pending
+            : ActiveDubbing ?? services.Dubbing;
+        if (model is null || dubbingDownloading || model.IsInstalled) return;
         DubbingDownloading = true;
         DubbingError = null;
         DubbingProgressDetail = null;
@@ -2689,7 +2696,9 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
                 DubbingProgress = value;
                 DubbingProgressDetail = VoiceInstallStatus.Format(VoiceInstallStatus.Current);
             })), CancellationToken.None));
-            if (settings.Dubbing.Enabled && isRunning) MakeDubber()?.Prepare();
+            if (settings.Dubbing.Engine == DubbingEngine.Local && services.LocalDubbing?.IsInstalled == true)
+                StopDubber();
+            if (settings.Dubbing.Enabled && isRunning && DubbingInstalled) MakeDubber()?.Prepare();
         }
         catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or TaskCanceledException
                                           or UnauthorizedAccessException)
@@ -2699,7 +2708,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         finally
         {
             DubbingDownloading = false;
-            Changed(nameof(DubbingInstalled), nameof(DubbingDownloadBytes));
+            Changed(nameof(DubbingInstalled), nameof(DubbingDownloadBytes), nameof(UsesLocalDubbing), nameof(LocalVoiceInstalled));
         }
     }
 
@@ -2809,6 +2818,12 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
                 : ReferenceEquals(model, services.LocalDubbing) ? settings.Dubbing.LocalCast.Copy() : null,
             Output = settings.Dubbing.Output,
             OnlyNamedSpeakers = settings.Dubbing.OnlyNamedSpeakers,
+            CalmSteps = settings.Dubbing.LocalSteps,
+            BusySteps = settings.Dubbing.BusySteps,
+            CatchUpWithSpeed = settings.Dubbing.CatchUpWithSpeed,
+            BatchSpeech = settings.Dubbing.BatchSpeech,
+            NormalizeLoudness = settings.Dubbing.NormalizeLoudness,
+            DuckGame = settings.Dubbing.DuckGame,
         };
         if (services.LocalDubbing is ILocalDubbingModel local) local.Steps = settings.Dubbing.LocalSteps;
         made.CastChanged += cast => Settings = settings with { Dubbing = settings.Dubbing with { Cast = cast } };
@@ -2886,6 +2901,12 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if (!ReferenceEquals(now.LocalCast, old.LocalCast) && dubber.NamedCast is OmniCast) dubber.NamedCast = now.LocalCast.Copy();
         if (now.LocalSteps != old.LocalSteps && services.LocalDubbing is ILocalDubbingModel local) local.Steps = now.LocalSteps;
         dubber.OnlyNamedSpeakers = now.OnlyNamedSpeakers;
+        dubber.CalmSteps = now.LocalSteps;
+        dubber.BusySteps = now.BusySteps;
+        dubber.CatchUpWithSpeed = now.CatchUpWithSpeed;
+        dubber.BatchSpeech = now.BatchSpeech;
+        dubber.NormalizeLoudness = now.NormalizeLoudness;
+        dubber.DuckGame = now.DuckGame;
         if (now.Output != old.Output)
         {
             dubber.Stop();

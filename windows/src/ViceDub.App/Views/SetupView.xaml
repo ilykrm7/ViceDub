@@ -138,9 +138,9 @@
             <TextBlock x:Name="VoiceLead" Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}" Margin="0,10,0,20"/>
             <RadioButton x:Name="VoiceHigh" Style="{StaticResource YCardChoice}" GroupName="Voice" Margin="0,0,0,10">
               <StackPanel>
-                <TextBlock Text="Yüksek kalite (önerilen)" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
+                <TextBlock Text="Daha doğal ses – isteğe bağlı, ~6,5 GB" Style="{StaticResource YRowTitle}" FontWeight="SemiBold"/>
                 <TextBlock Style="{StaticResource YRowHint}" TextWrapping="Wrap"
-                           Text="Her karaktere kendi sesi: Jason, Lucia, Cal ve 17 ses daha. Ekran kartında çalışır. Bir kez iner: ~6,5 GB, diskte ~7 GB. Kurulum internet hızına göre 10-40 dakika sürer ve arkada devam eder."/>
+                           Text="Her karaktere kendi sesi: Jason, Lucia, Cal ve 17 ses daha. Ekran kartında çalışır. İndirmezsen hafif sesle hemen oynarsın. Diskte ~7 GB, 10-40 dakika, arkada sürer."/>
               </StackPanel>
             </RadioButton>
             <RadioButton x:Name="VoiceLight" Style="{StaticResource YCardChoice}" GroupName="Voice" Margin="0,0,0,10">

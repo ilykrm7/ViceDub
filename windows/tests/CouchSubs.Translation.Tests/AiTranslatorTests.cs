@@ -346,6 +346,9 @@ public class AiTranslatorTests
         Assert.Null(request.Headers.Authorization);
         var json = JsonNode.Parse(body)!;
         Assert.Equal(AiRequest.SystemPrompt, json["systemInstruction"]!["parts"]![0]!["text"]!.GetValue<string>());
+        Assert.Contains("spoken Turkish", AiRequest.SystemPrompt);
+        Assert.Contains("! and ?", AiRequest.SystemPrompt);
+        Assert.Contains("never translate a name", AiRequest.SystemPrompt);
         Assert.Equal(AiRequest.MaxOutputTokens, json["generationConfig"]!["maxOutputTokens"]!.GetValue<int>());
         // Flash-Lite zaten en az düşünmeyle çalışır; düşünme ayarı gönderilmez.
         Assert.Null(json["generationConfig"]!["thinkingConfig"]);

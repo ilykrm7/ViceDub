@@ -35,8 +35,10 @@ public sealed record DubbingSettings
 {
     /// <summary>ViceDub'ın asıl işi dublaj: ilk açılışta açık (ses motoru kurulana dek yalnız altyazı gösterilir).</summary>
     public bool Enabled { get; init; } = true;
-    /// <summary>ViceDub'da varsayılan yerel motor; bu bilgisayarda yoksa (NVIDIA yok) Pocket'le konuşulur.</summary>
-    public DubbingEngine Engine { get; init; } = DubbingEngine.Local;
+    /// <summary>
+    /// İlk açılışta hafif Pocket sesi. Yüksek kalite (OmniVoice, ~6,5 GB) isteğe bağlıdır; kurulu değilse konuşma Pocket'te kalır.
+    /// </summary>
+    public DubbingEngine Engine { get; init; } = DubbingEngine.Natural;
     /// <summary>ViceDub'da ses bilgisayardan çıkar (TV yok).</summary>
     public DubbingOutput Output { get; init; } = DubbingOutput.Computer;
     public VoiceCast Cast { get; init; } = new();
@@ -44,10 +46,38 @@ public sealed record DubbingSettings
     public ChirpCast GoogleCast { get; init; } = new();
     /// <summary>Yerel OmniVoice seslerinin karakter dağıtımı (yerel motorda kullanılır).</summary>
     public OmniCast LocalCast { get; init; } = new();
-    /// <summary>Yerel motorun adım sayısı: 16 hızlı (~0,6 sn/cümle, varsayılan), 32 kaliteli (~1,2 sn/cümle).</summary>
+    /// <summary>Yerel motorun adım sayısı: 16 dengeli (varsayılan), 32 kaliteli, 8 hızlı.</summary>
     public int LocalSteps { get; init; } = 16;
+    /// <summary>
+    /// Sırada bekleyen cümle varken OmniVoice adımı (8–10 bandı). Kalite adımından büyük olmaz.
+    /// 8 adımda sesin bozulup bozulmadığı bu kartta ölçülmedi; ayardan yükseltilebilir.
+    /// </summary>
+    public int BusySteps { get; init; } = 8;
+    /// <summary>Sıra birikince OmniVoice'un kendi <c>speed</c> değeri kullanılır; sonradan tempo esnetilmez.</summary>
+    public bool CatchUpWithSpeed { get; init; } = true;
+    /// <summary>OmniVoice'ta 2–3 bekleyen cümle tek üretimde gider. Ekran kartı yetmezse tek tek üretilir.</summary>
+    public bool BatchSpeech { get; init; } = true;
+    /// <summary>Üretilen klipler aynı şiddet seviyesine çekilir.</summary>
+    public bool NormalizeLoudness { get; init; } = true;
+    /// <summary>Dublaj çalarken Remote Play / chiaki-ng sesi kısılır.</summary>
+    public bool DuckGame { get; init; } = true;
     /// <summary>Yalnız konuşmacı adı olan satırlar seslendirilir (oyunun ekran ipuçları okunmaz).</summary>
     public bool OnlyNamedSpeakers { get; init; } = true;
+}
+
+/// <summary>OmniVoice üretim ayarı: adım sayısı ve yerel hız (1 = normal). Adım 0 ise motorun kendi varsayılanı.</summary>
+public readonly record struct SpeechPace(int Steps, double Speed)
+{
+    public static SpeechPace Calm(int steps) => new(Math.Clamp(steps, 4, 64), 1);
+
+    /// <summary>Sırada cümle varken adım düşer ve, istenirse, hız OmniVoice'a verilir.</summary>
+    public static SpeechPace ForQueue(int calmSteps, int busySteps, int behind, TimeSpan late, bool catchUpWithSpeed)
+    {
+        var busy = behind > 0 || late > TimeSpan.FromSeconds(2.5);
+        var steps = busy ? Math.Min(calmSteps, busySteps) : calmSteps;
+        var speed = busy && catchUpWithSpeed ? Dubber.Tempo(behind, late) : 1;
+        return new SpeechPace(Math.Clamp(steps, 4, 64), speed);
+    }
 }
 
 /// <summary>Seslendirme motoru (gerçekte uygulamayla gelen pocket-tts, bkz. <see cref="PocketTtsServer"/>).</summary>
@@ -64,6 +94,10 @@ public interface ISpeechSynthesizer : IAsyncDisposable
 public interface ILineSynthesizer
 {
     Task<SpeechAudio> SynthesizeLineAsync(string turkish, string prepared, Uri voice, CancellationToken cancellationToken = default);
+
+    /// <summary>OmniVoice adım ve hızı. Diğer motorlar bunu yok sayar.</summary>
+    Task<SpeechAudio> SynthesizeLineAsync(string turkish, string prepared, Uri voice, SpeechPace pace, CancellationToken cancellationToken = default) =>
+        SynthesizeLineAsync(turkish, prepared, voice, cancellationToken);
 }
 
 /// <summary>Motorun kullanıcıya göstereceği kısa uyarılar (ör. "Google yanıt vermedi, yedek ses kullanıldı").</summary>
@@ -77,6 +111,25 @@ public interface IAudioOutput
 {
     void Play(byte[] wav);
     void Stop();
+}
+
+/// <summary>Dublaj çalarken oyunun (Remote Play / chiaki) kendi sesini kısar, bitince eski seviyeye alır.</summary>
+public interface IAudioDucker
+{
+    void Duck();
+    void Release();
+}
+
+/// <summary>Remote Play ve chiaki süreçleri. Ducker bunları arar.</summary>
+public static class RemotePlayAudio
+{
+    public static bool ShouldDuck(string? processName)
+    {
+        if (string.IsNullOrWhiteSpace(processName)) return false;
+        var name = processName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? processName[..^4] : processName;
+        return name.Equals("RemotePlay", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("chiaki", StringComparison.OrdinalIgnoreCase);
+    }
 }
 
 /// <summary>Dublaj modeli: kurulu mu, indir, seslerin dosyaları, motor oluştur.</summary>
@@ -183,6 +236,12 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     public INamedVoiceCast? NamedCast { get; set; }
     /// <summary>Yalnız konuşmacı adı olan satırlar seslendirilir: oyunun ekran ipuçları ("Atışını yap") okunmaz, diyaloğu kesmez.</summary>
     public bool OnlyNamedSpeakers { get; set; }
+    public int CalmSteps { get; set; } = 16;
+    public int BusySteps { get; set; } = 8;
+    public bool CatchUpWithSpeed { get; set; } = true;
+    public bool BatchSpeech { get; set; } = true;
+    public bool NormalizeLoudness { get; set; } = true;
+    public bool DuckGame { get; set; } = true;
     public DubbingOutput Output { get; set; } = DubbingOutput.Tv;
     /// <summary>Sıradaki cümle bundan eskiyse ve arkasında daha yenisi bekliyorsa atlanır (dublaj oyunun çok gerisinde kalmasın).</summary>
     public TimeSpan MaxLag { get; set; } = TimeSpan.FromSeconds(6);
@@ -195,8 +254,8 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     /// <summary>"Dinle"de çalınacak ses: Pocket/Windows sesi ya da adlı ses (Google Chirp, yerel OmniVoice).</summary>
     private sealed record PreviewVoice(DubbingVoice Pocket, string? Named);
 
-    /// <summary>Seslendirilmiş cümle: dublaja geliş anı (Stopwatch; deneme sesinde 0) çalma hızını belirler.</summary>
-    private sealed record Ready(SpeechAudio Audio, bool Preview, long Arrived);
+    /// <summary>Seslendirilmiş cümle. <paramref name="NativeSpeed"/> 1'den büyükse hız modelde verildi, bir daha esnetilmez.</summary>
+    private sealed record Ready(SpeechAudio Audio, bool Preview, long Arrived, double NativeSpeed);
 
     /// <summary>Model yüklenir, ilk cümle beklemesin.</summary>
     public void Prepare()
@@ -212,8 +271,12 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
 
     public void Speak(IReadOnlyList<SpokenLine> lines)
     {
-        // "[ikisi de güler]" gibi ses açıklamaları okunmaz; yalnız açıklamadan oluşan satır atlanır.
-        lines = [.. lines.Select(line => line with { Turkish = SpeechNames.WithoutSoundTags(line.Turkish) })
+        // OmniVoice bilinen sahne notlarını [laughter] gibi etiketlere çevirir. Diğer motorlar notu tamamen atar.
+        var omni = NamedCast is OmniCast;
+        lines = [.. lines.Select(line => line with
+            {
+                Turkish = omni ? SpeechNames.ForOmniVoice(line.Turkish) : SpeechNames.WithoutSoundTags(line.Turkish),
+            })
                          .Where(line => line.Turkish.Any(char.IsLetter) && (!OnlyNamedSpeakers || line.Speaker is not null))];
         if (lines.Count == 0) return;
         PublishVoices();
@@ -332,15 +395,15 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     }
 
     /// <summary>
-    /// Sıradaki cümleleri tek tek seslendirir (motor aynı anda tek cümle üretir) ve hazır olanı çalma sırasına koyar; çalma
-    /// sürerken sonrakiler hazırlanır, böylece cümleler arasında motor beklenmez.
+    /// Sıradaki cümleleri seslendirir. OmniVoice'ta 2–3 bekleyen satır tek istekte gidebilir; olmazsa tek tek üretilir.
+    /// Çalma sürerken sonrakiler hazırlanır.
     /// </summary>
     private async Task SynthesizeLoopAsync(int number)
     {
         while (true)
         {
-            var job = Next(number);
-            if (job is null)
+            var batch = NextBatch(number);
+            if (batch is null)
             {
                 lock (gate)
                 {
@@ -351,15 +414,15 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
                     return;
                 }
             }
-            var result = await job;
+            var results = await batch;
             bool start;
             lock (gate)
             {
                 if (number != generation) return;
                 rendering = false;
-                // Bir cümle seslendirilemediyse sıradakilerle sürer.
-                if (result is null) continue;
-                ready.Enqueue(result);
+                foreach (var result in results)
+                    if (result is not null) ready.Enqueue(result);
+                if (ready.Count == 0) continue;
                 start = !playing;
                 playing = true;
             }
@@ -383,13 +446,17 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
             }
             var late = item.Arrived == 0 ? TimeSpan.Zero : System.Diagnostics.Stopwatch.GetElapsedTime(item.Arrived);
             var rate = item.Preview ? 1.0 : Tempo(behind, late);
-            var speech = item.Audio;
-            if (rate > 1.0)
+            var speech = NormalizeLoudness ? item.Audio.Leveled() : item.Audio;
+            // Hız modelde verildiyse (OmniVoice speed) kalan fark kadar esnetilir; eşitse esnetme yok.
+            var stretch = item.NativeSpeed > 1 ? rate / item.NativeSpeed : rate;
+            if (stretch > 1.02)
             {
-                speech = speech.Faster(rate);
-                SubtitleLog.Write($"Dublaj: arkada {behind} cümle, {late.TotalMilliseconds:0} ms geç, {rate:0.00} kat hızlı");
+                speech = speech.Faster(stretch);
+                SubtitleLog.Write($"Dublaj: arkada {behind} cümle, {late.TotalMilliseconds:0} ms geç, {stretch:0.00} kat esnetildi");
             }
-            await PlayAsync(speech, item.Preview ? DubbingOutput.Computer : Output);
+            else if (item.NativeSpeed > 1)
+                SubtitleLog.Write($"Dublaj: arkada {behind} cümle, hız modelde {item.NativeSpeed:0.00}");
+            await PlayAsync(speech, item.Preview ? DubbingOutput.Computer : Output, DuckGame && !item.Preview);
         }
     }
 
@@ -402,29 +469,74 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     private TimeSpan Late(SpokenLine line) =>
         arrived.TryGetValue(line, out var since) ? System.Diagnostics.Stopwatch.GetElapsedTime(since.Value) : TimeSpan.Zero;
 
-    private Task<Ready?>? Next(int number)
+    private Task<IReadOnlyList<Ready?>>? NextBatch(int number)
     {
-        SpokenLine? line = null;
-        PreviewVoice? preview = null;
+        var taken = new List<(SpokenLine Line, PreviewVoice? Preview, long Since, SpeechPace Pace)>();
         CancellationToken token = default;
-        long since = 0;
         var skipped = new List<SpokenLine>();
         lock (gate)
         {
-            // Geç başlayan eski döngü yeni altyazının cümlesini alıp atmasın.
             if (number != generation) return null;
-            // Çok geride kalan cümle, arkasında daha yenisi bekliyorsa atlanır.
             while (queue.Count > 1 && queue.Peek().Preview is null && Late(queue.Peek().Line) > MaxLag) skipped.Add(queue.Dequeue().Line);
-            if (queue.Count > 0)
+            if (queue.Count == 0) return null;
+            var limit = BatchSpeech && queue.Peek().Preview is null && queue.Count > 1 ? 3 : 1;
+            while (taken.Count < limit && queue.Count > 0 && (taken.Count == 0 || queue.Peek().Preview is null))
             {
-                (line, preview) = queue.Dequeue();
-                token = stale.Token;
+                var (line, preview) = queue.Dequeue();
+                long since = 0;
                 if (preview is null && arrived.TryGetValue(line, out var box)) since = box.Value;
-                rendering = true;
+                var behind = queue.Count + taken.Count;
+                var late = since == 0 ? TimeSpan.Zero : System.Diagnostics.Stopwatch.GetElapsedTime(since);
+                var pace = preview is null
+                    ? SpeechPace.ForQueue(CalmSteps, BusySteps, behind, late, CatchUpWithSpeed)
+                    : SpeechPace.Calm(CalmSteps);
+                taken.Add((line, preview, since, pace));
             }
+            token = stale.Token;
+            rendering = true;
         }
         foreach (var old in skipped) SubtitleLog.Write($"Dublaj: geç kaldı, atlandı {SubtitleLog.Excerpt(old.Turkish, 40)}");
-        if (line is null) return null;
+        if (taken.Count == 0) return null;
+        var engine = Synthesizer();
+        return Task.Run<IReadOnlyList<Ready?>>(async () =>
+        {
+            if (taken.Count > 1 && engine is CachedSpeechSynthesizer cached)
+            {
+                var jobs = new List<(string Text, string Voice, SpeechPace Pace)>();
+                var prepared = new (SpokenLine Line, string Turkish, string Text, Uri Url, long Since, SpeechPace Pace)[taken.Count];
+                for (var i = 0; i < taken.Count; i++)
+                {
+                    var (line, _, since, pace) = taken[i];
+                    var (turkish, text, url) = Prepare(line, null);
+                    prepared[i] = (line, turkish, text, url, since, pace);
+                    jobs.Add((CleanForBatch(turkish), VoiceName(url), pace));
+                }
+                var audios = await cached.TryBatchAsync(jobs, token).ConfigureAwait(false);
+                if (audios is not null)
+                {
+                    var batched = new Ready?[taken.Count];
+                    for (var i = 0; i < taken.Count; i++)
+                    {
+                        var native = prepared[i].Pace.Speed > 1 ? prepared[i].Pace.Speed : 1;
+                        batched[i] = new Ready(audios[i].Tightened(), false, prepared[i].Since, native);
+                    }
+                    return batched;
+                }
+            }
+            var singles = new Ready?[taken.Count];
+            for (var i = 0; i < taken.Count; i++)
+                singles[i] = await RenderOne(taken[i].Line, taken[i].Preview, taken[i].Since, taken[i].Pace, engine, token).ConfigureAwait(false);
+            return singles;
+        });
+    }
+
+    private static string CleanForBatch(string turkish) =>
+        string.Join(' ', turkish.Replace("…", "...").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+    private static string VoiceName(Uri url) => Uri.UnescapeDataString(url.Fragment.TrimStart('#'));
+
+    private (string Turkish, string Text, Uri Url) Prepare(SpokenLine line, PreviewVoice? preview)
+    {
         DubbingVoice voice;
         string? named = null;
         if (preview is { } chosen)
@@ -458,56 +570,62 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
         // Oyundaki İngilizce adlar Türkçe okunuşuyla seslendirilir ("Lucia" → "Lusiya"); altyazı değişmez.
         var turkish = SpeechNames.Respell(line.Turkish);
         var text = SpeechText.Prepare(turkish, SpeechEmotions.Guess(line.English));
-        // Pocket sesinin adresi; adlı seslerde (Google, yerel) sesin adı adresin sonuna eklenir ("…/male_1.wav#Orus").
-        // Motor yanıt vermezse yedek motor adresin kendisiyle (aynı cinsiyetten Pocket sesiyle) okur.
         var url = new Uri($"http://127.0.0.1:{serverPort()}/voices/{voice.FileName()}.wav" + (named is null ? "" : "#" + named));
-        var engine = Synthesizer();
-        return Task.Run<Ready?>(async () =>
-        {
-            try
-            {
-                var speech = engine is ILineSynthesizer lines
-                    ? await lines.SynthesizeLineAsync(turkish, text, url, token)
-                    : await engine.SynthesizeAsync(text, url, token);
-                if (since != 0)
-                    SubtitleLog.Write($"Dublaj: ses hazır {System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalMilliseconds:0} ms " +
-                                      $"({named ?? voice.FileName()}) {SubtitleLog.Excerpt(turkish, 40)}");
-                return new Ready(speech.Tightened(), preview is not null, since);
-            }
-            // Dublaj durduruldu: cümle sessizce bırakılır.
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-                return null;
-            }
-            // Ses motoru açılıyor: cümle beklemeden atlanır (uyarı gösterilmez).
-            catch (SpeechEngineStartingException)
-            {
-                SubtitleLog.Write($"Dublaj: ses motoru hazırlanıyor, atlandı {SubtitleLog.Excerpt(turkish, 40)}");
-                return null;
-            }
-            // Motor ne olursa olsun (pocket-tts, Windows sesi) bir cümlenin hatası dublajı durdurmaz.
-            catch (Exception error)
-            {
-                post(() => Failed?.Invoke(error.Message));
-                return null;
-            }
-        });
+        return (turkish, text, url);
     }
 
-    private async Task PlayAsync(SpeechAudio speech, DubbingOutput output)
+    private async Task<Ready?> RenderOne(SpokenLine line, PreviewVoice? preview, long since, SpeechPace pace, ISpeechSynthesizer engine, CancellationToken token)
+    {
+        var (turkish, text, url) = Prepare(line, preview);
+        try
+        {
+            var speech = engine is ILineSynthesizer lines
+                ? await lines.SynthesizeLineAsync(turkish, text, url, pace, token).ConfigureAwait(false)
+                : await engine.SynthesizeAsync(text, url, token).ConfigureAwait(false);
+            if (since != 0)
+                SubtitleLog.Write($"Dublaj: ses hazır {System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalMilliseconds:0} ms " +
+                                  $"{SubtitleLog.Excerpt(turkish, 40)}");
+            var native = preview is null && pace.Speed > 1 && engine is CachedSpeechSynthesizer { AppliesPace: true } ? pace.Speed : 1;
+            return new Ready(speech.Tightened(), preview is not null, since, native);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return null;
+        }
+        catch (SpeechEngineStartingException)
+        {
+            SubtitleLog.Write($"Dublaj: ses motoru hazırlanıyor, atlandı {SubtitleLog.Excerpt(turkish, 40)}");
+            return null;
+        }
+        catch (Exception error)
+        {
+            post(() => Failed?.Invoke(error.Message));
+            return null;
+        }
+    }
+
+    private async Task PlayAsync(SpeechAudio speech, DubbingOutput output, bool duck)
     {
         var wav = speech.ToWav();
         var milliseconds = (int)(speech.Duration * 1000);
-        if (output == DubbingOutput.Tv)
+        if (duck && audio is IAudioDucker ducker) ducker.Duck();
+        try
         {
-            server().SendSpeech(wav, milliseconds);
-            // TV sesi ağdan alıp çalmaya biraz geç başlar; sıradaki cümle bunu kesmesin.
-            await Task.Delay(milliseconds + 250);
+            if (output == DubbingOutput.Tv)
+            {
+                server().SendSpeech(wav, milliseconds);
+                // TV sesi ağdan alıp çalmaya biraz geç başlar; sıradaki cümle bunu kesmesin.
+                await Task.Delay(milliseconds + 250);
+            }
+            else
+            {
+                audio.Play(wav);
+                await Task.Delay(milliseconds + 60);
+            }
         }
-        else
+        finally
         {
-            audio.Play(wav);
-            await Task.Delay(milliseconds + 60);
+            if (duck && audio is IAudioDucker release) release.Release();
         }
     }
 

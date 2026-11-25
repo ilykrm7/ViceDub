@@ -342,11 +342,10 @@ public class GoogleDubberTests
             NamedCast = new OmniCast(),
         };
         dubber.Speak([new SpokenLine("[both laugh]", "[ikisi de güler]"), new SpokenLine("Lucia, wait!", "Lucia, bekle! [güler]", "Jason")]);
-        await WaitUntil(() => audio.Played == 1);
-        await Task.Delay(100);
-        var call = Assert.Single(synth.Calls);
-        Assert.Equal("Lusiya, bekle!", call.Turkish);
-        Assert.Equal("jason", call.Voice.Fragment.TrimStart('#'));
+        await WaitUntil(() => synth.Calls.Count == 2);
+        Assert.Equal("[laughter]", synth.Calls[0].Turkish);
+        Assert.Equal("Lusiya, bekle! [laughter]", synth.Calls[1].Turkish);
+        Assert.Equal("jason", synth.Calls[1].Voice.Fragment.TrimStart('#'));
         await dubber.DisposeAsync();
     }
 

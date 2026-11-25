@@ -215,4 +215,11 @@ public class VoiceInstallStatusTests
         Assert.True(VoiceInstallStatus.IsTransientNetwork("Connection reset by peer"));
         Assert.False(VoiceInstallStatus.IsTransientNetwork("No space left on device"));
     }
+
+    [Theory]
+    [InlineData("RemotePlay", true)]
+    [InlineData("chiaki-ng", true)]
+    [InlineData("ViceDub", false)]
+    [InlineData(null, false)]
+    public void DuckingTargetsRemotePlay(string? name, bool duck) => Assert.Equal(duck, RemotePlayAudio.ShouldDuck(name));
 }

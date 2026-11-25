@@ -63,7 +63,7 @@ internal sealed class PocketDubbingModel : IDubbingModel
 }
 
 /// <summary>Bellekteki WAV'ı Windows'un kendi sesiyle (winmm PlaySound) çalar; ek kitaplık gerekmez.</summary>
-internal sealed partial class WindowsAudioOutput : IAudioOutput
+internal sealed partial class WindowsAudioOutput : IAudioOutput, IAudioDucker
 {
     private const uint SndAsync = 0x0001, SndMemory = 0x0004, SndNoDefault = 0x0002;
     private readonly object gate = new();
@@ -87,8 +87,13 @@ internal sealed partial class WindowsAudioOutput : IAudioOutput
         {
             PlaySound(0, 0, 0);
             if (playing.IsAllocated) playing.Free();
+            Release();
         }
     }
+
+    public void Duck() => GameAudioDucker.Duck();
+
+    public void Release() => GameAudioDucker.Release();
 
     [LibraryImport("winmm.dll", EntryPoint = "PlaySoundW")]
     [return: MarshalAs(UnmanagedType.Bool)]

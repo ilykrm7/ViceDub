@@ -36,7 +36,7 @@ public interface ILocalDubbingModel : IDubbingModel
 /// Yerel OmniVoice sunucusu (windows/omnivoice-server/server.py): ilk kullanımda açılır, modeli ekran kartına bir kez
 /// yükler (~10 sn), uygulama kapanınca kapanır. Yalnız 127.0.0.1'i dinler.
 /// </summary>
-public sealed class OmniVoiceBackend(LocalTtsConfig config, Func<int> steps) : ISpeechBackend, IAsyncDisposable
+public sealed class OmniVoiceBackend(LocalTtsConfig config, Func<int> steps) : ISpeechBackend, IPacedSpeech, IBatchSpeech, IAsyncDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(60) };
@@ -49,11 +49,15 @@ public sealed class OmniVoiceBackend(LocalTtsConfig config, Func<int> steps) : I
     public string DisplayName => "Yerel ses";
 
     /// <summary>Ses, tarifi, tohumu, örnek cümlesi ve adım sayısı önbellek anahtarına girer: biri değişince eski kayıt kullanılmaz.</summary>
-    public string CacheIdentity(string voice)
+    public string CacheIdentity(string voice) => CacheIdentity(voice, SpeechPace.Calm(steps()));
+
+    public string CacheIdentity(string voice, SpeechPace pace)
     {
         var known = OmniVoices.Find(voice);
         var reference = known?.Reference is { } text ? "|" + text : "";
-        return $"omnivoice|{voice}|{known?.Instruct}|{known?.Seed}|{steps()}{reference}";
+        var count = pace.Steps > 0 ? pace.Steps : steps();
+        var speed = pace.Speed > 1 ? $"|x{pace.Speed:0.00}" : "";
+        return $"omnivoice|{voice}|{known?.Instruct}|{known?.Seed}|{count}{reference}{speed}";
     }
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
@@ -70,15 +74,33 @@ public sealed class OmniVoiceBackend(LocalTtsConfig config, Func<int> steps) : I
         }
     }
 
-    public async Task<byte[]> SynthesizeAsync(string text, string voice, CancellationToken cancellationToken = default)
+    public Task<byte[]> SynthesizeAsync(string text, string voice, CancellationToken cancellationToken = default) =>
+        SynthesizeAsync(text, voice, SpeechPace.Calm(steps()), cancellationToken);
+
+    public async Task<byte[]> SynthesizeAsync(string text, string voice, SpeechPace pace, CancellationToken cancellationToken = default)
     {
-        if (!ready || process is not { HasExited: false })
+        return await PostAsync("/tts", Item(text, voice, pace), cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<byte[]>?> SynthesizeBatchAsync(IReadOnlyList<(string Text, string Voice, SpeechPace Pace)> items, CancellationToken cancellationToken = default)
+    {
+        if (items.Count < 2) return null;
+        var list = new JsonArray();
+        foreach (var (text, voice, pace) in items) list.Add(Item(text, voice, pace));
+        try
         {
-            ready = false;
-            // Açılış sürüyorsa ya da sunucu kapandıysa arka planda başlatılır; bu cümle beklemez.
-            _ = StartAsync(CancellationToken.None).ContinueWith(task => _ = task.Exception, TaskScheduler.Default);
-            throw new SpeechEngineStartingException();
+            return await PostBatchAsync(list, cancellationToken).ConfigureAwait(false);
         }
+        catch (LocalTtsException error)
+        {
+            SubtitleLog.Write($"Dublaj: toplu üretim reddedildi ({error.Message})");
+            return null;
+        }
+    }
+
+    private JsonObject Item(string text, string voice, SpeechPace pace)
+    {
+        EnsureReady();
         var known = OmniVoices.Find(voice) ?? throw new LocalTtsException($"bilinmeyen ses: {voice}");
         var body = new JsonObject
         {
@@ -86,14 +108,41 @@ public sealed class OmniVoiceBackend(LocalTtsConfig config, Func<int> steps) : I
             ["voice"] = known.Name,
             ["instruct"] = known.Instruct,
             ["seed"] = known.Seed,
-            ["steps"] = steps(),
+            ["steps"] = pace.Steps > 0 ? pace.Steps : steps(),
+            ["speed"] = pace.Speed > 0 ? pace.Speed : 1,
         };
         if (known.Reference is { } reference) body["ref"] = reference;
+        return body;
+    }
+
+    private void EnsureReady()
+    {
+        if (ready && process is { HasExited: false }) return;
+        ready = false;
+        // Açılış sürüyorsa ya da sunucu kapandıysa arka planda başlatılır; bu cümle beklemez.
+        _ = StartAsync(CancellationToken.None).ContinueWith(task => _ = task.Exception, TaskScheduler.Default);
+        throw new SpeechEngineStartingException();
+    }
+
+    private async Task<byte[]> PostAsync(string path, JsonObject body, CancellationToken cancellationToken)
+    {
         using var content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-        using var response = await http.PostAsync($"http://127.0.0.1:{port}/tts", content, cancellationToken).ConfigureAwait(false);
+        using var response = await http.PostAsync($"http://127.0.0.1:{port}{path}", content, cancellationToken).ConfigureAwait(false);
         var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode) throw new LocalTtsException("yerel ses sunucusu: " + ErrorOf(bytes));
         return bytes;
+    }
+
+    private async Task<IReadOnlyList<byte[]>> PostBatchAsync(JsonArray items, CancellationToken cancellationToken)
+    {
+        EnsureReady();
+        using var content = new StringContent(new JsonObject { ["items"] = items }.ToJsonString(), Encoding.UTF8, "application/json");
+        using var response = await http.PostAsync($"http://127.0.0.1:{port}/tts_batch", content, cancellationToken).ConfigureAwait(false);
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode) throw new LocalTtsException("yerel ses sunucusu: " + ErrorOf(bytes));
+        var wavs = JsonNode.Parse(bytes)?["wavs"]?.AsArray();
+        if (wavs is null || wavs.Count != items.Count) throw new LocalTtsException("toplu yanıt eksik");
+        return [.. wavs.Select(node => Convert.FromBase64String(node!.GetValue<string>()))];
     }
 
     public ValueTask DisposeAsync()
