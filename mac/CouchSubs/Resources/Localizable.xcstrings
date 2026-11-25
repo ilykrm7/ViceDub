@@ -6695,7 +6695,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ bu anahtarı kabul etmedi. Hesap sayfanızdan yeniden kopyalayın."
+            "value": "%@ anahtarı geçersiz: hesap sayfasından yeniden kopyalayıp yapıştır."
           }
         }
       }
@@ -7975,7 +7975,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'e ulaşılamıyor. Yeniden bağlanılıyor…"
+            "value": "PS5'e ulaşılamıyor; VPN açıksa kapat, Remote Play bağlantısını kesiyor olabilir. Yeniden bağlanılıyor."
           }
         }
       }
@@ -13772,7 +13772,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remote Play penceresi bekleniyor. Bu bilgisayarda PS Remote Play'i ya da chiaki-ng'yi aç."
+            "value": "Remote Play penceresi bulunamadı: bu bilgisayarda PS Remote Play ya da chiaki-ng'yi açıp oyunu başlat."
           }
         }
       }

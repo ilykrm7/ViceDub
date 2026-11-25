@@ -139,8 +139,15 @@ internal sealed class SerialQueue : IDisposable
 
     public void Post(Action action) => channel.Writer.TryWrite(action);
 
-    public void PostAfter(TimeSpan delay, Action action) =>
-        _ = Task.Delay(delay).ContinueWith(_ => Post(action), TaskScheduler.Default);
+    public void PostAfter(TimeSpan delay, Action action, CancellationToken cancellationToken = default)
+    {
+        // İptal edilen gecikme kuyruğa iş bırakmaz (Stop, bekleyen yeniden bağlamayı düşürür).
+        _ = Task.Delay(delay, cancellationToken).ContinueWith(done =>
+        {
+            if (done.IsCanceled || cancellationToken.IsCancellationRequested) return;
+            Post(action);
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+    }
 
     public bool IsCurrent => Thread.CurrentThread == thread;
 
@@ -197,6 +204,8 @@ public sealed class StreamSession : IStreamSession
     private bool running;
     private int generation;
     private bool disposed;
+    /// <summary>Bekleyen yeniden deneme ve uyanma yoklaması. Her kuşakta yenilenir, Stop iptal eder.</summary>
+    private CancellationTokenSource delays = new();
 
     public StreamSession(RegisteredConsole console, byte[] accountId, string? loginPasscode = null)
     {
@@ -264,8 +273,16 @@ public sealed class StreamSession : IStreamSession
         lock (stateLock)
         {
             this.running = running;
+            // Dispose etme: Task.Delay hâlâ bu belirteci tutuyor olabilir. İptal yeterli, nesne toplanır.
+            delays.Cancel();
+            delays = new CancellationTokenSource();
             return ++generation;
         }
+    }
+
+    private CancellationToken DelayToken()
+    {
+        lock (stateLock) return delays.Token;
     }
 
     private bool IsCurrent(int value)
@@ -281,7 +298,17 @@ public sealed class StreamSession : IStreamSession
         Emit(SessionState.Connecting);
 
         // PS5 uyuyorsa uyandır; uyanmayı kuyruğu bloklamadan, aralıklı kontrollerle bekle.
-        var info = ConsoleDiscovery.Discover(console.Host, TimeSpan.FromSeconds(2)).FirstOrDefault() ?? Relocate();
+        ConsoleInfo? info = null;
+        try
+        {
+            info = ConsoleDiscovery.Discover(console.Host, TimeSpan.FromSeconds(2)).FirstOrDefault() ?? Relocate();
+        }
+        catch (Exception error)
+        {
+            // Arama hatası oturumu Connecting'de bırakmasın: bağlanmayı yine dene, o da olmazsa yeniden planlanır.
+            RemotePlayLog.Write(1, $"discover: {error.Message}");
+        }
+        if (!IsCurrent(current)) return;
         searchAnswered = info is not null;
         RemotePlayLog.Note(info is null
             ? $"PS5 oturumu: {console.Host} aramaya yanıt vermedi, yine de bağlanılıyor"
@@ -329,7 +356,7 @@ public sealed class StreamSession : IStreamSession
                 WaitForWake(current, deadline);
             else
                 ScheduleReconnect(current, new DisconnectReason(DisconnectKind.ConsoleAsleep));
-        });
+        }, DelayToken());
     }
 
     private void OpenSession(int current)
@@ -425,7 +452,7 @@ public sealed class StreamSession : IStreamSession
             RemotePlayLog.Note($"PS5'ten {(int)gap.TotalSeconds} sn'dir görüntü gelmiyor (bağlantı açık); oturum yeniden kuruluyor");
             CloseBox();
             ScheduleReconnect(boxGeneration, new DisconnectReason(DisconnectKind.Other, PictureWatchdog.Reason));
-        });
+        }, DelayToken());
     }
 
     private void ScheduleReconnect(int current, DisconnectReason reason)
@@ -434,7 +461,7 @@ public sealed class StreamSession : IStreamSession
         Emit(new SessionState(SessionPhase.Disconnected, reason));
         if (!IsCurrent(current)) return;
         var delay = policy.NextDelay();
-        queue.PostAfter(TimeSpan.FromSeconds(delay), () => Connect(current));
+        queue.PostAfter(TimeSpan.FromSeconds(delay), () => Connect(current), DelayToken());
     }
 
     private void Emit(SessionState state)

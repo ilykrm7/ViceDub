@@ -1,0 +1,26 @@
+name: Feature request
+description: A change that would make ViceDub more useful
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is awkward or missing while you play?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you want
+      description: The smallest change that would fix it. ViceDub stays a GTA 6 / PS5 Remote Play app; it does not clone real actors' voices.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: A screenshot, a line that was translated badly, a glossary term.
+    validations:
+      required: false

@@ -1,0 +1,30 @@
+{
+  "game": "Grand Theft Auto VI",
+  "about": "GTA 6 glossary for ViceDub. Same format as glossary-en-tr.json. terms: English phrase -> Turkish (whole words, case-insensitive, longer phrases win). keep: names and places left exactly as written. Ambiguous everyday words (Captain, Major, General, Officer) are intentionally omitted. Ranks use Turkish Armed Forces (TSK) equivalents: Staff Sergeant is Üstçavuş, not a word-for-word calque. Contributors: add a term or a keep name here, or drop your own *.json into %LOCALAPPDATA%\\ViceDub\\glossary (those files override this one). See CONTRIBUTING.md.",
+  "terms": {
+    "Staff Sergeant": "Üstçavuş",
+    "Sergeant Major": "Başçavuş",
+    "First Sergeant": "Başçavuş",
+    "Master Sergeant": "Başçavuş",
+    "Sergeant First Class": "Başçavuş",
+    "Lance Corporal": "Onbaşı",
+    "Lieutenant Colonel": "Yarbay",
+    "Second Lieutenant": "Teğmen",
+    "First Lieutenant": "Üsteğmen",
+    "Police Sergeant": "Polis çavuşu",
+    "Police Officer": "Polis memuru",
+    "Deputy Sheriff": "Yardımcı şerif",
+    "Special Agent": "Özel ajan"
+  },
+  "keep": [
+    "Jason",
+    "Lucia",
+    "Brian",
+    "Donny",
+    "Cal",
+    "Duval",
+    "Caminos",
+    "Vice City",
+    "Leonida"
+  ]
+}

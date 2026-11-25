@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using CouchSubs.Core;
+using CouchSubs.Shell;
 
 namespace ViceDub.App.Services;
 
@@ -20,8 +21,11 @@ internal static class VoiceEngineInstaller
     public const string ModelRepository = "k2-fsa/OmniVoice";
     public const string ModelRevision = "c5fdb5ccb189668d56333f77ba2629f4cd7535f4";
     public const string PythonVersion = "3.11";
-    /// <summary>OmniVoice ölçümde en çok 2 GB görüntü belleği kullandı; Remote Play ve yazı tanıma da pay ister.</summary>
-    public const int MinimumGpuMemoryMb = 3500;
+    /// <summary>
+    /// Yüksek kalite ses için en az 4 GB görüntü belleği (nvidia-smi memory.total, MB). README ile aynı eşik.
+    /// OmniVoice ölçümde en çok 2 GB kullandı; Remote Play ve yazı tanıma da pay ister, 4 GB'ın altı yetmez.
+    /// </summary>
+    public const int MinimumGpuMemoryMb = 4096;
 
     /// <summary>İndirilecek toplam (PyTorch ve paketler ~3,3 GB sıkıştırılmış, model 3,27 GB): kullanıcıya gösterilen sayı.</summary>
     public const long DownloadBytes = 6_500_000_000;
@@ -58,8 +62,8 @@ internal static class VoiceEngineInstaller
     };
 
     /// <summary>
-    /// Ses motorunun klasörü. Python araçları (uv, torch, CTranslate2) Türkçe karakterli yolları açamıyor; kullanıcı adı
-    /// "İlyas" gibiyse veri klasörü de öyledir, o zaman herkesin yazabildiği C:\ProgramData altı kullanılır.
+    /// Ses motorunun klasörü. Python araçları (uv, torch, CTranslate2) Türkçe karakterli yolları açamıyor; veri
+    /// klasörünün yolunda ASCII dışı bir karakter varsa herkesin yazabildiği C:\ProgramData altı kullanılır.
     /// </summary>
     public static string Root
     {
@@ -153,15 +157,26 @@ internal static class VoiceEngineInstaller
             ["HF_HUB_DISABLE_TELEMETRY"] = "1",
             ["PYTHONIOENCODING"] = "utf-8",
         };
+        var free = FreeBytes(root);
+        if (free is < 8L * 1024 * 1024 * 1024)
+            throw new IOException("Diskte yer kalmadı: ses motoru için yaklaşık 8 GB boş alan açıp yeniden dene.");
         SubtitleLog.Write($"Ses motoru kuruluyor: {root} ({Gpu?.Name}, {Gpu?.MemoryMb} MB)");
         var started = Stopwatch.StartNew();
+        VoiceInstallStatus.Current = null;
 
         // İlerleme: indirilen paketler (uv önbelleği) ve model (hf) klasörlerinin büyümesi.
         long before = sharedCache is null ? 0 : FolderBytes(cache), modelBefore = FolderBytes(hfHome);
+        const long expected = PackagesBytes + ModelBytes;
         using var timer = new Timer(_ =>
         {
             var done = Math.Max(0, FolderBytes(cache) - before) + Math.Max(0, FolderBytes(hfHome) - modelBefore);
-            progress.Report(Math.Min(0.99, (double)done / (PackagesBytes + ModelBytes)));
+            var fraction = Math.Min(0.99, (double)done / expected);
+            var remaining = (long)(DownloadBytes * (1 - fraction));
+            TimeSpan? eta = fraction >= 0.02 && started.Elapsed.TotalSeconds >= 3
+                ? TimeSpan.FromSeconds(started.Elapsed.TotalSeconds * (1 - fraction) / fraction)
+                : null;
+            VoiceInstallStatus.Current = new VoiceInstallStatus(fraction, remaining, eta);
+            progress.Report(fraction);
         }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2));
 
         if (!File.Exists(python))
@@ -208,12 +223,53 @@ internal static class VoiceEngineInstaller
         var json = JsonSerializer.Serialize(new { python, hfHome }, new JsonSerializerOptions { WriteIndented = true });
         Directory.CreateDirectory(Path.GetDirectoryName(configFile)!);
         await File.WriteAllTextAsync(configFile, json, cancellationToken);
+        VoiceInstallStatus.Current = new VoiceInstallStatus(1, 0, TimeSpan.Zero);
         progress.Report(1);
         SubtitleLog.Write($"Ses motoru kuruldu: {started.Elapsed.TotalMinutes:F1} dk");
     }
 
+    /// <summary>Klasörün olduğu diskte boş bayt; ölçülemeyince null (denetim atlanır).</summary>
+    private static long? FreeBytes(string folder)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(folder));
+            return string.IsNullOrEmpty(root) ? null : new DriveInfo(root).AvailableFreeSpace;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Ağ koptuğunda aynı adım en çok bu kadar kez denenir (ilki dahil).</summary>
+    private const int NetworkAttempts = 3;
+
     /// <param name="hint">Adım başarısız olursa hatanın başına konan, kullanıcıya ne yapacağını söyleyen cümle.</param>
     private static async Task RunAsync(string file, IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string> environment,
+                                       string log, CancellationToken cancellationToken, string? hint = null)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await RunOnceAsync(file, arguments, environment, log, cancellationToken, hint);
+                return;
+            }
+            catch (IOException error) when (hint is null && attempt < NetworkAttempts && VoiceInstallStatus.IsTransientNetwork(error.Message))
+            {
+                SubtitleLog.Write($"İndirme ağı koptu ({attempt}/{NetworkAttempts}), yeniden deneniyor.");
+                await Task.Delay(TimeSpan.FromSeconds(2 * attempt), cancellationToken);
+            }
+            catch (IOException error) when (hint is null)
+            {
+                throw new IOException(VoiceInstallStatus.FriendlyFailure(error.Message, log));
+            }
+        }
+    }
+
+    /// <param name="hint">Adım başarısız olursa hatanın başına konan, kullanıcıya ne yapacağını söyleyen cümle.</param>
+    private static async Task RunOnceAsync(string file, IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string> environment,
                                        string log, CancellationToken cancellationToken, string? hint = null)
     {
         var start = new ProcessStartInfo(file)
@@ -264,7 +320,8 @@ internal static class VoiceEngineInstaller
                 string last;
                 lock (tail) last = string.Join(" ", tail.Where(l => l.Trim().Length > 0).TakeLast(2));
                 SubtitleLog.Write($"Ses motoru kurulamadı ({Path.GetFileName(file)}, çıkış {process.ExitCode}): {last}");
-                throw new IOException(hint is null ? $"Ses motoru kurulamadı: {last} (ayrıntı: {log})" : $"{hint} ({last}; ayrıntı: {log})");
+                // Ham çıktı burada kalır; RunAsync son denemede Türkçe cümleye çevirir. hint varsa o cümle yeter.
+                throw new IOException(hint is null ? last : $"{hint} ({last}; ayrıntı: {log})");
             }
         }
     }

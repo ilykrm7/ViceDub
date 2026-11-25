@@ -76,12 +76,13 @@ public static class AiRequest
     /// etiketlerinden öğrenilip cümlelerde geçen adlar; model "Price"ı "Fiyat" diye çevirmesin diye adıyla söylenir (#287).
     /// </summary>
     public static string UserMessage(IReadOnlyList<string> sentences, IReadOnlyList<AiContextLine> context, string? game = null,
-                                     IReadOnlyList<string>? names = null)
+                                     IReadOnlyList<string>? names = null, string? glossary = null)
     {
         var parts = new List<string>();
         if (!string.IsNullOrEmpty(game)) parts.Add($"Game: {game}");
         if (names is { Count: > 0 })
             parts.Add($"Character names (keep them exactly as written, do not translate them): {string.Join(", ", names)}");
+        if (!string.IsNullOrEmpty(glossary)) parts.Add(glossary);
         if (context.Count > 0)
         {
             var lines = new List<string> { "Previous subtitles, for context only (do not translate them again):" };
@@ -115,10 +116,10 @@ public static class AiRequest
     public static HttpRequestMessage Build(AiProvider provider, string key, AiModel model, IReadOnlyList<string> sentences,
                                            IReadOnlyList<AiContextLine> context, string? game = null, LocalAiServer? server = null,
                                            int maxOutputTokens = MaxOutputTokens, bool thinkingOff = true,
-                                           IReadOnlyList<string>? names = null, string? instruction = null)
+                                           IReadOnlyList<string>? names = null, string? instruction = null, string? glossary = null)
     {
         key = key.Trim();
-        var user = UserMessage(sentences, context, game, names);
+        var user = UserMessage(sentences, context, game, names, glossary);
         var system = SystemPromptWith(instruction);
         HttpRequestMessage request;
         JsonObject body;
@@ -420,7 +421,7 @@ internal sealed class AiRateLimitedException(AiRateLimit limit) : Exception("AI 
 /// Bir altyazının çevrilmemiş bütün cümleleri tek istekte gider. Ücretsiz katmanın dakikalık sınırı için model listesindeki
 /// <c>requestsPerMinute</c> kadar istek hakkı vardır; hak bitince o satır sessizce (hata göstermeden) yerel çeviriyle çevrilir.
 /// </summary>
-public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
+public sealed class AiTranslator : ITextTranslator, IOnlineTranslator, ITranslationFallback
 {
     /// <summary>Bağlama giden önceki satır sayısı.</summary>
     internal const int ContextLines = 3;
@@ -525,8 +526,16 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
     /// <summary>Son hata; çeviri düzgün gidiyorsa null.</summary>
     public OnlineKeyState? LastError => _failure;
 
-    /// <summary>Son satır dakikalık sınır yüzünden yerel çeviriyle çevrildi (hata sayılmaz, bildirilmez).</summary>
+    /// <summary>Son satır dakikalık sınır yüzünden yerel çeviriyle çevrildi (hata sayılmaz, <see cref="FailureChanged"/> bildirmez).</summary>
     public bool LastLineWasRateLimited { get; private set; }
+
+    /// <summary>Kota ya da 429 yüzünden yerel çeviriye düşüldü. Hizmet bir satırı yine kendisi çevirince kapanır.</summary>
+    public bool QuotaFallback { get; private set; }
+
+    /// <summary>Kotanın yeniden deneneceği an; günlük kotada süre bilinmez, null kalır.</summary>
+    public DateTimeOffset? FallbackUntil { get; private set; }
+
+    public event Action? FallbackChanged;
 
     public event Action<OnlineKeyState?>? FailureChanged;
 
@@ -567,15 +576,25 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
         // beklemede yerel çeviri yoksa (inmemiş, açılamadı) satır düşmesin: hizmet yine denenir. 429 beklemesi kalır.
         if (sources.Count > 0 && DateTimeOffset.UtcNow < _pausedUntil)
         {
-            if (_pauseRateLimited) return Remember(await FallbackAsync(text, cancellationToken).ConfigureAwait(false), text, game);
+            if (_pauseRateLimited)
+            {
+                NoteQuotaFallback(_pausedUntil);
+                return Remember(await FallbackAsync(text, cancellationToken).ConfigureAwait(false), text, game);
+            }
             if (await TryFallbackAsync(text, cancellationToken).ConfigureAwait(false) is { } offline) return Remember(offline, text, game);
         }
         // Dakikalık hak bittiyse satır sessizce yerel çeviriyle çevrilir (hata değildir). Hak uygulamanın temkinli
         // tahminidir; yerel çeviri yoksa satır denenmeden düşmesin, istek yine gönderilir.
+        DateTimeOffset? budgetUntil = null;
         LastLineWasRateLimited = sources.Count > 0 && _budget is { } budget && !budget.TryTake();
         if (LastLineWasRateLimited)
         {
-            if (await TryFallbackAsync(text, cancellationToken).ConfigureAwait(false) is { } offline) return Remember(offline, text, game);
+            budgetUntil = _budget?.NextSlot();
+            if (await TryFallbackAsync(text, cancellationToken).ConfigureAwait(false) is { } offline)
+            {
+                NoteQuotaFallback(budgetUntil);
+                return Remember(offline, text, game);
+            }
             LastLineWasRateLimited = false;
         }
 
@@ -584,7 +603,11 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
         {
             var present = SpeakerNameGuard.Occurring(_speakers.Protected, string.Join("\n", sources), exact: true);
             translated = sources.Count == 0 ? [] : await RequestAsync(sources, context, game, present, cancellationToken).ConfigureAwait(false);
-            if (sources.Count > 0) Report(null);
+            if (sources.Count > 0)
+            {
+                Report(null);
+                ClearQuotaFallback();
+            }
         }
         catch (AiRateLimitedException limited) when (!cancellationToken.IsCancellationRequested)
         {
@@ -595,14 +618,18 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
             LastLineWasRateLimited = true;
             _pausedUntil = DateTimeOffset.UtcNow + pause;
             _pauseRateLimited = true;
+            NoteQuotaFallback(_pausedUntil);
             return Remember(await FallbackAsync(text, cancellationToken).ConfigureAwait(false), text, game);
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or AiException
                                       && !cancellationToken.IsCancellationRequested)
         {
-            Report(StateOf(error));
+            var state = StateOf(error);
+            Report(state);
             _pausedUntil = DateTimeOffset.UtcNow + ErrorPause;
             _pauseRateLimited = false;
+            // Günlük kota 429'u dakikalık sınır saymaz; rozet çıkar, sıfırlanma saati uydurulmaz.
+            if (state == OnlineKeyState.QuotaExceeded) NoteQuotaFallback(null);
             return Remember(await FallbackAsync(text, cancellationToken).ConfigureAwait(false), text, game);
         }
         var local = false;
@@ -684,8 +711,10 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
             {
                 var sentences = chunk.Select(i => texts[i]).ToList();
                 var translated = await PerformAsync(thinkingOff => AiRequest.Build(Provider, _key, Model, sentences, [], game, Server,
-                    maxOutputTokens: AiRequest.ScreenOutputTokens, thinkingOff: thinkingOff, instruction: _instruction), _screenHttp, sentences.Count, cancellationToken).ConfigureAwait(false);
+                    maxOutputTokens: AiRequest.ScreenOutputTokens, thinkingOff: thinkingOff, instruction: _instruction,
+                    glossary: Glossary.Bundled.PromptHint(string.Join('\n', sentences))), _screenHttp, sentences.Count, cancellationToken).ConfigureAwait(false);
                 Report(null);
+                ClearQuotaFallback();
                 for (var i = 0; i < chunk.Count; i++)
                 {
                     results[chunk[i]] = translated[i];
@@ -700,14 +729,17 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
                 LastLineWasRateLimited = true;
                 _pausedUntil = DateTimeOffset.UtcNow + pause;
                 _pauseRateLimited = true;
+                NoteQuotaFallback(_pausedUntil);
                 failed = true;
             }
             catch (Exception error) when (error is HttpRequestException or TaskCanceledException or AiException
                                           && !cancellationToken.IsCancellationRequested)
             {
-                Report(StateOf(error));
+                var state = StateOf(error);
+                Report(state);
                 _pausedUntil = DateTimeOffset.UtcNow + ErrorPause;
                 _pauseRateLimited = false;
+                if (state == OnlineKeyState.QuotaExceeded) NoteQuotaFallback(null);
                 failed = true;
             }
         }
@@ -767,6 +799,25 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
         FailureChanged?.Invoke(state);
     }
 
+    /// <summary>Kota rozetini açar. Süre değişmediyse olay yinelenmez. Yalnız Gemini: rozet metni ona özeldir.</summary>
+    private void NoteQuotaFallback(DateTimeOffset? until)
+    {
+        if (Provider != AiProvider.Gemini) return;
+        if (QuotaFallback && FallbackUntil == until) return;
+        QuotaFallback = true;
+        FallbackUntil = until;
+        FallbackChanged?.Invoke();
+    }
+
+    /// <summary>Hizmet bir satırı yine kendisi çevirince rozet kalkar.</summary>
+    private void ClearQuotaFallback()
+    {
+        if (!QuotaFallback && FallbackUntil is null) return;
+        QuotaFallback = false;
+        FallbackUntil = null;
+        FallbackChanged?.Invoke();
+    }
+
     private async Task<string> FallbackAsync(string text, CancellationToken cancellationToken) =>
         _fallback is null ? throw new TranslatorException(TranslatorStatus.NeedsDownload)
             : await _fallback.TranslateAsync(text, cancellationToken).ConfigureAwait(false);
@@ -774,7 +825,7 @@ public sealed class AiTranslator : ITextTranslator, IOnlineTranslator
     private Task<string[]> RequestAsync(List<string> sentences, List<AiContextLine> context, string? game,
                                         IReadOnlyList<string> names, CancellationToken cancellationToken) =>
         PerformAsync(thinkingOff => AiRequest.Build(Provider, _key, Model, sentences, context, game, Server, thinkingOff: thinkingOff, names: names,
-                                                       instruction: _instruction),
+                                                       instruction: _instruction, glossary: Glossary.Bundled.PromptHint(string.Join('\n', sentences))),
                      _http, sentences.Count, cancellationToken);
 
     /// <summary>Düşünmeyi kapatan alanları reddeden Ollama sunucuları; uygulama açık kaldıkça hatırlanır.</summary>

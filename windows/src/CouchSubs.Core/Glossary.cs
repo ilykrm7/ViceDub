@@ -39,6 +39,14 @@ public sealed class Glossary
     /// <summary>Uygulamayla gelen genel oyun terimleri (core/Sources/CouchSubsCore/Resources/glossary-en-tr.json).</summary>
     public static Glossary BuiltIn => BuiltInValue.Value;
 
+    private static readonly Lazy<Glossary> Gta6Value = new(LoadGta6);
+
+    /// <summary>GTA 6 adları ve rütbeleri (core/Sources/CouchSubsCore/Resources/glossary-gta6.json). Biçim <see cref="Parse"/> ile aynı.</summary>
+    public static Glossary Gta6 => Gta6Value.Value;
+
+    /// <summary>Uygulamayla gelen sözlükler: genel terimler, sonra GTA 6 (aynı anahtarda GTA 6 kazanır).</summary>
+    public static Glossary Bundled => Merge([BuiltIn, Gta6]);
+
     private Glossary(Dictionary<string, (string English, string Turkish, bool Exact)> terms,
         Dictionary<string, string> phrases, Dictionary<string, string> lines)
     {
@@ -159,10 +167,29 @@ public sealed class Glossary
         return new Glossary(terms, phrases, lines);
     }
 
-    /// <summary>Genel sözlük ve klasördeki <c>*.json</c> dosyaları; okunamayan ya da bozuk dosya atlanır.</summary>
+    /// <summary>
+    /// Eşleşen terimlerin Gemini istemine eklenecek satırı. Adlar olduğu gibi, çevirisi farklı olanlar "English = Türkçe"
+    /// diye yazılır. Eşleşme yoksa null.
+    /// </summary>
+    public string? PromptHint(string text)
+    {
+        var found = Find(text);
+        if (found.Count == 0) return null;
+        var parts = new List<string>();
+        foreach (var match in found)
+        {
+            var piece = string.Equals(match.English, match.Turkish, StringComparison.Ordinal)
+                ? match.English
+                : $"{match.English} = {match.Turkish}";
+            if (!parts.Contains(piece)) parts.Add(piece);
+        }
+        return "Glossary (keep these names as written, and translate listed terms exactly): " + string.Join("; ", parts);
+    }
+
+    /// <summary>Genel sözlük, GTA 6 sözlüğü ve klasördeki <c>*.json</c> dosyaları; okunamayan ya da bozuk dosya atlanır. Aynı terimde sonraki kazanır.</summary>
     public static Glossary Load(string? directory)
     {
-        var all = new List<Glossary> { BuiltIn };
+        var all = new List<Glossary> { BuiltIn, Gta6 };
         foreach (var file in UserFiles(directory))
         {
             try { all.Add(Parse(File.ReadAllText(file, Encoding.UTF8))); }
@@ -272,9 +299,13 @@ public sealed class Glossary
         return "g" + hash.ToString("x8");
     }
 
-    private static Glossary LoadBuiltIn()
+    private static Glossary LoadBuiltIn() => LoadResource("glossary-en-tr.json");
+
+    private static Glossary LoadGta6() => LoadResource("glossary-gta6.json");
+
+    private static Glossary LoadResource(string name)
     {
-        using var stream = typeof(Glossary).Assembly.GetManifestResourceStream("glossary-en-tr.json");
+        using var stream = typeof(Glossary).Assembly.GetManifestResourceStream(name);
         if (stream is null) return Empty;
         using var reader = new StreamReader(stream, Encoding.UTF8);
         return Parse(reader.ReadToEnd());

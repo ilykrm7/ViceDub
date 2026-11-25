@@ -35,6 +35,18 @@ public sealed class RequestBudget
         get { lock (gate) return limit; }
     }
 
+    /// <summary>Hak yoksa en eski isteğin pencereden çıkacağı an; hak varsa null.</summary>
+    public DateTimeOffset? NextSlot()
+    {
+        lock (gate)
+        {
+            var time = now();
+            while (sent.Count > 0 && time - sent.Peek() >= Window) sent.Dequeue();
+            if (sent.Count < limit || sent.Count == 0) return null;
+            return sent.Peek() + Window;
+        }
+    }
+
     /// <summary>Hak varsa bir istek hakkı kullanır ve true döner; yoksa false (istek gönderilmemeli).</summary>
     public bool TryTake()
     {

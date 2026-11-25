@@ -240,6 +240,20 @@ public class SubtitlePipelineTests
     }
 
     [Fact]
+    public async Task SpeakerLinesAreTranslatedAndOtherTextIsIgnored()
+    {
+        var sender = new FakeSender();
+        var translator = new FakeTranslator();
+        var pipeline = new SubtitlePipeline(new FakeReader("LUCIA: Let's go.", "LUCIA: Let's go.", "LUCIA: Let's go.",
+            "Welcome to Vice City tonight.", "Welcome to Vice City tonight.", "Welcome to Vice City tonight."), translator, sender)
+        { OnlySpeakerLines = true };
+        await Run(pipeline, 6);
+        Assert.Equal(["Let's go."], translator.Requested);
+        Assert.Equal(["LUCIA: TR: Let's go."], sender.Sent);
+        Assert.True(pipeline.IgnoredNonSpeaker >= 1);
+    }
+
+    [Fact]
     public async Task StableTextIsTranslatedAndSentOnce()
     {
         var sender = new FakeSender();

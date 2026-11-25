@@ -238,6 +238,10 @@
                     <StackPanel><TextBlock Text="Konuşan adlarını göster" Style="{StaticResource YRowTitle}"/><TextBlock Text="Altyazıda &quot;Lucia:&quot; gibi" Style="{StaticResource YRowHint}"/></StackPanel>
                   </DockPanel>
                   <DockPanel Margin="0,8">
+                    <ToggleButton x:Name="OnlyDialogue" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnPreference"/>
+                    <StackPanel><TextBlock Text="Yalnız konuşma satırları" Style="{StaticResource YRowTitle}"/><TextBlock Text="&quot;Ad: cümle&quot; değilse Gemini'ye gitmez" Style="{StaticResource YRowHint}"/></StackPanel>
+                  </DockPanel>
+                  <DockPanel Margin="0,8">
                     <Border DockPanel.Dock="Right" Style="{StaticResource YSegBox}" VerticalAlignment="Center">
                       <StackPanel Orientation="Horizontal">
                         <RadioButton x:Name="DeviceCpu" Content="işlemci" Style="{StaticResource YSeg}" GroupName="Device" Click="OnPreference"/>

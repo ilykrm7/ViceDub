@@ -140,6 +140,15 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
     /// <summary>Konuşan adı ("ARTHUR: …") TV'ye giden çeviride gösterilir; kapalıysa yalnız cümle gider.</summary>
     public bool ShowSpeakerNames { get; set; } = true;
     /// <summary>
+    /// Yalnız "Konuşan: cümle" biçimindeki satırlar çevrilir ve seslendirilir. Menü, reklam ve arayüz yazısı çevirmene
+    /// gitmez. Varsayılan kapalıdır (eski davranış ve testler); ViceDub ayarı açar.
+    /// </summary>
+    public bool OnlySpeakerLines { get; set; }
+    /// <summary><see cref="OnlySpeakerLines"/> yüzünden yok sayılan satır sayısı.</summary>
+    public int IgnoredNonSpeaker { get; private set; }
+    /// <summary>Konuşan adı olmayan bir satır yok sayılınca (kilit bırakıldıktan sonra).</summary>
+    public event Action? NonSpeakerIgnored;
+    /// <summary>
     /// Hedef dil Türkçe: yüksek güvenle Türkçe olan satır (<see cref="TurkishText.IsSure"/>) çevirmene gönderilmez (#289).
     /// Uygulama hedef dil Türkçe değilse kapatır.
     /// </summary>
@@ -260,7 +269,8 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
             var box = reading.Box?.PlacedIn(area).CenteredOnScreen();
             // Satır henüz doğrulanmadı: çevirisi şimdiden başlasın, doğrulanınca beklemeden gösterilsin.
             if (action.Kind == StabilizerKind.None && translator.Prefetches && reading.Text.Trim() is { Length: >= 6 } early && early != lastPrefetched
-                && !(SkipsTurkish && TurkishText.IsSure(early)))
+                && !(SkipsTurkish && TurkishText.IsSure(early))
+                && !(OnlySpeakerLines && SpeakerPrefix.Parse(early) is null))
             {
                 lastPrefetched = early;
                 var earlyPrefix = SpeakerPrefix.Parse(early);
@@ -335,7 +345,9 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
                     if (!LooksMisread(waiting.Source)) flushed = Enqueue(waiting.Source, waiting.Box, waiting.Read);
                     else Write($"bozuk okuma atıldı: {SubtitleLog.Excerpt(waiting.Source)} beklerken kalktı");
                 }
-                else if (reading.Text.Trim().Length >= 3 && FindPack(reading.Text) is { } packed)
+                else if (reading.Text.Trim() is { Length: >= 3 } heldLine
+                    && (!OnlySpeakerLines || SpeakerPrefix.Parse(heldLine) is not null)
+                    && FindPack(heldLine) is { } packed)
                 {
                     // Aynı satır bu kez düzgün okundu: paketteki Türkçesi gösterilir, bozuk okuma çevrilmez.
                     held = null;
@@ -599,6 +611,14 @@ public sealed class SubtitlePipeline(ITextReader reader, ITextTranslator transla
         var request = new Request(++lastRequested, source, box, session) { Read = read ?? currentRead ?? new ReadInfo(now(), null, null) };
         lineOnScreen = request.Number;
         lastSent = (source, ReadingScore(source), now());
+        if (OnlySpeakerLines && request.Prefix is null)
+        {
+            IgnoredNonSpeaker++;
+            Remember(request.Number, source, null);
+            Write(request, $"{SubtitleLog.Excerpt(source)} → konuşan adı yok, yok sayıldı");
+            var notify = NonSpeakerIgnored;
+            return notify is null ? null : () => notify();
+        }
         if (FindPack(source) is { } packed) return ShowPacked(request, packed);
         if (SkipsTurkish && TurkishText.IsSure(source))
         {

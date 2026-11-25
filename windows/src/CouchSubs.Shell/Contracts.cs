@@ -291,6 +291,11 @@ public sealed record UserSettings
     public bool AskGame { get; init; } = true;
     /// <summary>Altyazıdaki konuşan adı ("ARTHUR: …") çeviride gösterilir; kapalıysa yalnız Türkçe cümle görünür.</summary>
     public bool ShowSpeakerNames { get; init; } = true;
+    /// <summary>
+    /// Yalnız "Konuşan: cümle" satırları Gemini'ye gider ve seslendirilir. Menü, reklam ve arayüz yazısı kotayı yemez.
+    /// Eski ayar dosyalarında yoktur; açık başlar. Kapatılırsa her okunan satır eskisi gibi çevrilir.
+    /// </summary>
+    public bool OnlySpeakerLines { get; init; } = true;
     /// <summary>Koyu, açık ya da sistemle aynı. Eski ayar dosyalarında yoktur; onlar da koyu açılır.</summary>
     public AppAppearance Appearance { get; init; } = AppAppearance.Dark;
     /// <summary>Görüntü PS5 bağlantısından mı, bu bilgisayardaki Remote Play penceresinden mi okunur.</summary>

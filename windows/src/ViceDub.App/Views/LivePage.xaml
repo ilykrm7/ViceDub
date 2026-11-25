@@ -22,14 +22,20 @@
           </StackPanel>
         </Button>
       </StackPanel>
-      <StackPanel>
-        <TextBlock Text="Canlı" Style="{StaticResource YPageTitle}"/>
-        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-          <Ellipse x:Name="Led" Width="8" Height="8" VerticalAlignment="Center"/>
-          <TextBlock x:Name="StatusText" Margin="9,0,0,0" Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}"
-                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        <StackPanel>
+          <TextBlock Text="Canlı" Style="{StaticResource YPageTitle}"/>
+          <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <Ellipse x:Name="Led" Width="8" Height="8" VerticalAlignment="Center"/>
+            <TextBlock x:Name="StatusText" Margin="9,0,0,0" Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}"
+                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Border x:Name="QuotaBadge" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,4" CornerRadius="10"
+                  Background="#33F2A65C" HorizontalAlignment="Left">
+            <TextBlock x:Name="QuotaBadgeText" FontSize="12" Foreground="#F2A65C"/>
+          </Border>
+          <TextBlock x:Name="HintText" Style="{StaticResource YSmall}" Foreground="{StaticResource YOrange}" Margin="0,6,0,0"
+                     TextWrapping="Wrap" Visibility="Collapsed"/>
         </StackPanel>
-      </StackPanel>
     </DockPanel>
 
     <Grid Grid.Row="1" Margin="0,24,0,0">

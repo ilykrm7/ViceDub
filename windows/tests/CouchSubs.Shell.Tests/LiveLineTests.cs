@@ -42,7 +42,7 @@ public sealed class LiveLineTests : IDisposable
     [Fact]
     public async Task ShownLineGoesToMetricsAndHistory()
     {
-        var services = new FakeServices { ReaderLines = Reading.FromText("Hold the gate") };
+        var services = new FakeServices { ReaderLines = Reading.FromText("LUCIA: Hold the gate") };
         var controller = Ready(services);
         await controller.StartAsync();
         Assert.Equal("", controller.MetricsText);
@@ -50,7 +50,7 @@ public sealed class LiveLineTests : IDisposable
         controller.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         await FeedUntil(services, () => controller.History.Count == 1 && controller.MetricsText.Length > 0);
         var entry = controller.History[0];
-        Assert.Equal(("Hold the gate", "TR: Hold the gate", LineOrigin.Engine), (entry.Source, entry.Translation, entry.Origin));
+        Assert.Equal(("LUCIA: Hold the gate", "LUCIA: TR: Hold the gate", LineOrigin.Engine), (entry.Source, entry.Translation, entry.Origin));
         Assert.Matches(@"^OCR \d+ ms · Translation \d+ ms · Delay \d+ ms$", controller.MetricsText);
         Assert.Contains(nameof(AppController.History), changed);
         Assert.Contains(nameof(AppController.MetricsText), changed);
@@ -65,16 +65,16 @@ public sealed class LiveLineTests : IDisposable
     public async Task HistoryIsSavedAndLoadedOnTheNextStart()
     {
         var file = Path.Combine(folder, "history.json");
-        var services = new FakeServices { ReaderLines = Reading.FromText("Hold the gate"), HistoryFile = file };
+        var services = new FakeServices { ReaderLines = Reading.FromText("LUCIA: Hold the gate"), HistoryFile = file };
         var controller = Ready(services);
         await controller.StartAsync();
         await FeedUntil(services, () => controller.History.Count == 1);
         await controller.WaitForHistoryAsync();
         controller.Dispose();
-        Assert.Equal("TR: Hold the gate", Assert.Single(SubtitleHistory.Load(file).Entries).Translation);
+        Assert.Equal("LUCIA: TR: Hold the gate", Assert.Single(SubtitleHistory.Load(file).Entries).Translation);
 
         var reopened = Ready(new FakeServices { HistoryFile = file });
-        Assert.Equal("TR: Hold the gate", Assert.Single(reopened.History).Translation);
+        Assert.Equal("LUCIA: TR: Hold the gate", Assert.Single(reopened.History).Translation);
         reopened.ClearHistory();
         await reopened.WaitForHistoryAsync();
         Assert.Empty(reopened.History);
@@ -144,6 +144,8 @@ public class AreaPresetSettingsTests
     [Fact]
     public void KeepCenteredIsOnByDefaultAndInOldSettings()
     {
+        Assert.True(new UserSettings().OnlySpeakerLines);
+        Assert.True(JsonSerializer.Deserialize<UserSettings>("""{"SourceLanguage":"en"}""")!.OnlySpeakerLines);
         Assert.True(new UserSettings().KeepAreaCentered);
         Assert.True(JsonSerializer.Deserialize<UserSettings>("""{"SourceLanguage":"en"}""")!.KeepAreaCentered);
         var off = JsonSerializer.Serialize(new UserSettings() with { KeepAreaCentered = false });
@@ -189,5 +191,28 @@ public class AreaPresetSettingsTests
         controller.Settings = controller.Settings.WithAreaPreset(AreaPreset.Full);
         Assert.Equal(AreaPreset.Full, store.Saved?.AreaPreset);
         Assert.Equal(new CropRegion(0, 1, 0, 1), AppControllerTests.Make(settings: store).Settings.Region);
+    }
+}
+
+public class VoiceInstallStatusTests
+{
+    [Fact]
+    public void ProgressTextIncludesRemainingSizeAndEta()
+    {
+        var text = VoiceInstallStatus.Format(new VoiceInstallStatus(0.4, 3_200_000_000, TimeSpan.FromMinutes(12.2)));
+        Assert.Equal("Kalan 3.2 GB · yaklaşık 13 dk", text);
+        Assert.Null(VoiceInstallStatus.Format(new VoiceInstallStatus(0, 6_500_000_000, null)));
+    }
+
+    [Fact]
+    public void KnownInstallFailuresAreOneTurkishSentence()
+    {
+        Assert.Equal("Diskte yer kalmadı: ses motoru için yaklaşık 8 GB boş alan açıp yeniden dene.",
+            VoiceInstallStatus.FriendlyFailure("OSError: [Errno 28] No space left on device", "kurulum.log"));
+        Assert.Equal("İndirme yarıda kaldı: interneti kontrol et. VPN açıksa kapatıp yeniden dene.",
+            VoiceInstallStatus.FriendlyFailure("HTTPSConnectionPool: Max retries exceeded", "kurulum.log"));
+        Assert.Contains("kurulum.log", VoiceInstallStatus.FriendlyFailure("torch import failed", "kurulum.log"));
+        Assert.True(VoiceInstallStatus.IsTransientNetwork("Connection reset by peer"));
+        Assert.False(VoiceInstallStatus.IsTransientNetwork("No space left on device"));
     }
 }

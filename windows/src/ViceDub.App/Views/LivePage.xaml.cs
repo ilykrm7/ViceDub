@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using CouchSubs.Core;
 using CouchSubs.Core.Dubbing;
+using CouchSubs.RemotePlay;
 using CouchSubs.Shell;
 using ViceDub.App.Services;
 
@@ -61,7 +62,8 @@ public partial class LivePage : UserControl
                 ShowPreview(force: true);
                 break;
             case nameof(AppController.Ps5StatusText) or nameof(AppController.Ps5Tone) or nameof(AppController.SessionState)
-                or nameof(AppController.CanStart) or nameof(AppController.IsStarting) or nameof(AppController.PlayedGame):
+                or nameof(AppController.CanStart) or nameof(AppController.IsStarting) or nameof(AppController.PlayedGame)
+                or nameof(AppController.GeminiFallbackText) or nameof(AppController.DialogueHint) or nameof(AppController.OnlineIssue):
                 ShowStatus();
                 break;
             case nameof(AppController.SubtitlesPaused):
@@ -82,7 +84,7 @@ public partial class LivePage : UserControl
                 ShowEngine();
                 break;
             case nameof(AppController.DubbingInstalled) or nameof(AppController.DubbingDownloading) or nameof(AppController.DubbingProgress)
-                or nameof(AppController.DubbingError) or nameof(AppController.DubbingDownloadBytes):
+                or nameof(AppController.DubbingProgressDetail) or nameof(AppController.DubbingError) or nameof(AppController.DubbingDownloadBytes):
                 ShowEngine();
                 break;
             case nameof(AppController.LastFrame):
@@ -103,10 +105,18 @@ public partial class LivePage : UserControl
     {
         var running = controller.IsRunning;
         var median = stats.Take().MedianMs;
-        var status = controller.Ps5StatusText.TrimEnd('.');
+        var status = FailureStatus(running) ?? controller.Ps5StatusText.TrimEnd('.');
         StatusText.Text = running && median is { } ms
             ? $"{status}. Türkçe ses ortalama {Seconds(ms)} saniyede geliyor."
             : status.Length > 0 ? status + "." : "";
+        var quota = running ? controller.GeminiFallbackText : null;
+        QuotaBadge.Visibility = string.IsNullOrEmpty(quota) ? Visibility.Collapsed : Visibility.Visible;
+        QuotaBadgeText.Text = quota ?? "";
+        var hint = running && controller.OnlineIssue == OnlineKeyState.Invalid && controller.Settings.Engine == TranslationEngine.Gemini
+            ? "Gemini anahtarı geçersiz: Ayarlar › Çeviri'den anahtarı yeniden yapıştır."
+            : running ? controller.DialogueHint : null;
+        HintText.Text = hint ?? "";
+        HintText.Visibility = string.IsNullOrEmpty(hint) ? Visibility.Collapsed : Visibility.Visible;
         Led.Fill = new SolidColorBrush(controller.Ps5Tone switch
         {
             StatusTone.Good => Color.FromRgb(0x5F, 0xCB, 0x7A),
@@ -126,6 +136,19 @@ public partial class LivePage : UserControl
             _ => "PS5",
         };
         LiveDot.Visibility = running && !controller.SubtitlesPaused ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Sık kurulum hataları: tek cümle Türkçe. Diğer durumlarda null (yerelleştirilmiş durum metni kalır).</summary>
+    private string? FailureStatus(bool running)
+    {
+        if (!running) return null;
+        var settings = controller.Settings;
+        if (settings.FrameSource == FrameSource.RemotePlayWindow && !controller.RemotePlayMissing
+            && controller.SessionState.Phase != SessionPhase.Streaming)
+            return "Remote Play penceresi bulunamadı: PS Remote Play ya da chiaki-ng'yi bu bilgisayarda açıp oyunu başlat";
+        if (controller.SessionState.Reason?.Kind == DisconnectKind.Network)
+            return "PS5'e ulaşılamıyor; VPN açıksa kapat, Remote Play bağlantısını kesiyor olabilir";
+        return null;
     }
 
     private async void OnToggle(object sender, RoutedEventArgs e)
@@ -182,7 +205,8 @@ public partial class LivePage : UserControl
         EngineButton.Visibility = controller.DubbingDownloading ? Visibility.Collapsed : Visibility.Visible;
         if (controller.DubbingDownloading)
         {
-            EngineHint.Text = $"{(local ? "Kuruluyor" : "İniyor")}… %{controller.DubbingProgress * 100:0}. Bu arada altyazı çalışır; bitince ses kendiliğinden başlar.";
+            var detail = controller.DubbingProgressDetail is { Length: > 0 } extra ? $" {extra}." : "";
+            EngineHint.Text = $"{(local ? "Kuruluyor" : "İniyor")}… %{controller.DubbingProgress * 100:0}.{detail} Bu arada altyazı çalışır; bitince ses kendiliğinden başlar.";
             return;
         }
         var reason = !local && VoiceEngineInstaller.Gpu is not null && VoiceEngineInstaller.Unsupported is { } why ? why + ". " : "";

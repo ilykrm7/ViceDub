@@ -233,5 +233,21 @@ public interface IOnlineTranslator
     bool LastLineWasRateLimited => false;
 }
 
+/// <summary>
+/// Gemini (veya başka bir bulut çevirmen) kotaya düşünce satırı yerel modele bıraktığını bildirir. Hata değildir:
+/// <see cref="IOnlineTranslator.FailureChanged"/> suskun kalır, canlı ekran ayrı bir rozet gösterir.
+/// </summary>
+public interface ITranslationFallback
+{
+    /// <summary>Son düşüş kota ya da 429 yüzündense true. Hizmet yine çevirince false.</summary>
+    bool QuotaFallback { get; }
+
+    /// <summary>Hizmetin yeniden deneneceği an; bilinmiyorsa (günlük kota gibi) null.</summary>
+    DateTimeOffset? FallbackUntil { get; }
+
+    /// <summary><see cref="QuotaFallback"/> ya da <see cref="FallbackUntil"/> değişince.</summary>
+    event Action? FallbackChanged;
+}
+
 /// <summary>Ayarlardaki "Dene": örnek satırın çevirisi ya da hatanın türü.</summary>
 public sealed record AiTestResult(OnlineKeyState State, string? Sample = null);

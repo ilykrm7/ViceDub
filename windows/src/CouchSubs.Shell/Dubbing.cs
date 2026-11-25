@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+using System.Globalization;
 using System.Text.Json.Serialization;
 using CouchSubs.Core;
 using CouchSubs.Core.Dubbing;
@@ -86,6 +87,54 @@ public interface IDubbingModel
     Task DownloadAsync(IProgress<double> progress, CancellationToken cancellationToken);
     byte[] VoiceFile(DubbingVoice voice);
     ISpeechSynthesizer CreateSynthesizer();
+}
+
+/// <summary>Ses motoru indirilirken kalan boyut ve tahmini süre. Kurulum kodu yazar, arayüz okur.</summary>
+public sealed record VoiceInstallStatus(double Fraction, long RemainingBytes, TimeSpan? Eta)
+{
+    public static VoiceInstallStatus? Current { get; set; }
+
+    /// <summary>"Kalan 3.2 GB · yaklaşık 12 dk". İlerleme henüz ölçülemiyorsa null.</summary>
+    public static string? Format(VoiceInstallStatus? status)
+    {
+        if (status is null || status.Fraction <= 0.01) return null;
+        var remaining = Math.Max(0, status.RemainingBytes);
+        var size = remaining >= 1_000_000_000
+            ? $"{(remaining / 1_000_000_000d).ToString("0.0", CultureInfo.InvariantCulture)} GB"
+            : $"{Math.Max(1, remaining / 1_000_000).ToString(CultureInfo.InvariantCulture)} MB";
+        var eta = status.Eta is { } time && time.TotalSeconds >= 5
+            ? time.TotalMinutes >= 1
+                ? $" · yaklaşık {(int)Math.Ceiling(time.TotalMinutes)} dk"
+                : $" · yaklaşık {(int)Math.Ceiling(time.TotalSeconds)} sn"
+            : "";
+        return $"Kalan {size}{eta}";
+    }
+
+    /// <summary>Bilinen ağ ve disk hatalarını tek cümle Türkçeye çevirir; tanınmayan metin log yolu ile kalır.</summary>
+    public static string FriendlyFailure(string raw, string log)
+    {
+        if (IsDiskFull(raw)) return "Diskte yer kalmadı: ses motoru için yaklaşık 8 GB boş alan açıp yeniden dene.";
+        if (IsTransientNetwork(raw)) return "İndirme yarıda kaldı: interneti kontrol et. VPN açıksa kapatıp yeniden dene.";
+        return $"Ses motoru kurulamadı: {raw} (ayrıntı: {log})";
+    }
+
+    public static bool IsDiskFull(string text)
+    {
+        var lower = text.ToLowerInvariant();
+        return lower.Contains("no space") || lower.Contains("not enough space") || lower.Contains("disk full")
+            || lower.Contains("errno 28") || lower.Contains("yetersiz disk") || lower.Contains("there is not enough space");
+    }
+
+    public static bool IsTransientNetwork(string text)
+    {
+        if (IsDiskFull(text)) return false;
+        var lower = text.ToLowerInvariant();
+        return lower.Contains("connection") || lower.Contains("timeout") || lower.Contains("timed out")
+            || lower.Contains("network") || lower.Contains("unreachable") || lower.Contains("name resolution")
+            || lower.Contains("getaddrinfo") || lower.Contains("connectionerror") || lower.Contains("urlerror")
+            || lower.Contains("max retries") || lower.Contains("temporary failure") || lower.Contains("reset by peer")
+            || lower.Contains("ssl") || lower.Contains("tls");
+    }
 }
 
 /// <summary>

@@ -89,6 +89,7 @@ public partial class SettingsPage : UserControl
     {
         if (e.PropertyName is nameof(AppController.Settings) or nameof(AppController.Ps5StatusText)
             or nameof(AppController.DubbingInstalled) or nameof(AppController.DubbingDownloading) or nameof(AppController.DubbingProgress)
+            or nameof(AppController.DubbingProgressDetail)
             or nameof(AppController.DubbingError) or nameof(AppController.HasGoogleTtsKey) or nameof(AppController.UsesGoogleDubbing)
             or nameof(AppController.UsesLocalDubbing) or nameof(AppController.AdvancedOcrInstalled) or nameof(AppController.AdvancedOcrDownloading)
             or nameof(AppController.AdvancedOcrProgress) or nameof(AppController.AdvancedOcrError))
@@ -112,6 +113,7 @@ public partial class SettingsPage : UserControl
             foreach (var choice in ModelChoices.Children.OfType<RadioButton>()) choice.IsChecked = (string)choice.Tag == s.GeminiModel;
             if (!Instruction.IsKeyboardFocused) Instruction.Text = s.AiInstruction;
             ShowNames.IsChecked = s.ShowSpeakerNames;
+            OnlyDialogue.IsChecked = s.OnlySpeakerLines;
             DeviceCpu.IsChecked = s.TranslationDevice == TranslationDevice.Cpu;
             DeviceGpu.IsChecked = s.TranslationDevice == TranslationDevice.Gpu;
             var threads = CpuThreadOptions.Normalize(s.CpuTranslationThreads, Environment.ProcessorCount);
@@ -152,9 +154,10 @@ public partial class SettingsPage : UserControl
             PocketTitle.Text = localMissing ? "Yerel ses motoru kurulu değil" : "Pocket sesleri yüklü değil";
             PocketDownloadButton.Content = localMissing ? "Kur" : "Sesleri indir";
             var gpu = VoiceEngineInstaller.Gpu is { } card ? $" · {card.Name}" : "";
+            var detail = controller.DubbingProgressDetail is { Length: > 0 } extra ? $" · {extra}" : "";
             PocketProgress.Text = controller.DubbingDownloading
-                ? localMissing ? $"Kuruluyor… %{(int)(controller.DubbingProgress * 100)} (internet hızına göre 10-40 dk)" : $"İniyor… %{(int)(controller.DubbingProgress * 100)}"
-                : localMissing ? $"Bir kez iner (~6,5 GB, diskte ~7 GB){gpu}" : "Bir kez iner (440 MB)";
+                ? localMissing ? $"Kuruluyor… %{(int)(controller.DubbingProgress * 100)}{detail}" : $"İniyor… %{(int)(controller.DubbingProgress * 100)}{detail}"
+                : localMissing ? $"Bir kez iner (~6,5 GB, diskte ~7 GB, en az 4 GB ekran kartı belleği){gpu}" : "Bir kez iner (440 MB)";
             DubbingError.Text = controller.DubbingError ?? "";
             DubbingError.Visibility = controller.DubbingError is null ? Visibility.Collapsed : Visibility.Visible;
             NavDubbingHint.Text = !d.Enabled ? "kapalı" : d.Engine == DubbingEngine.Local ? $"OmniVoice · {d.LocalSteps} adım" : d.Engine == DubbingEngine.Google ? "Google Chirp" : "Pocket";
@@ -243,6 +246,7 @@ public partial class SettingsPage : UserControl
     private void OnPreference(object sender, RoutedEventArgs e) => Change(s => s with
     {
         ShowSpeakerNames = ShowNames.IsChecked == true,
+        OnlySpeakerLines = OnlyDialogue.IsChecked == true,
         TranslationDevice = DeviceGpu.IsChecked == true ? TranslationDevice.Gpu : TranslationDevice.Cpu,
     });
 

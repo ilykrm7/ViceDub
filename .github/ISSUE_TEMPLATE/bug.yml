@@ -1,0 +1,61 @@
+name: Bug
+description: Something broke while playing or installing
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what ViceDub did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      placeholder: |
+        1. Start Remote Play and GTA 6
+        2. Press Başlat
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Subtitles / OCR
+        - Translation / Gemini
+        - Turkish voice
+        - Remote Play window
+        - Installer
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ViceDub version
+      description: Settings, or the release tag (for example 0.1.0).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: machine
+    attributes:
+      label: PC
+      description: Windows version, GPU if you use the high-quality voice, Remote Play or chiaki-ng.
+      placeholder: "Windows 11, RTX 3060 6 GB, chiaki-ng"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Attach the logs. They are in %LOCALAPPDATA%\ViceDub\ (paste that into Explorer).
+        Add hata.log, altyazi.log, and remoteplay.log. Zip them if they are long.
+        Delete any Gemini key or PSN password before uploading. The app does not write those into these files, but check.
+    validations:
+      required: true

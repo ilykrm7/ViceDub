@@ -64,6 +64,22 @@ public class GlossaryTests
     }
 
     [Fact]
+    public void Gta6GlossaryKeepsNamesAndUsesTurkishRanks()
+    {
+        var glossary = Glossary.Gta6;
+        Assert.Equal("Jason", glossary.Turkish("jason"));
+        Assert.Equal("Lucia", glossary.Turkish("LUCIA"));
+        Assert.Equal("Vice City", glossary.Turkish("vice city"));
+        Assert.Equal("Üstçavuş", glossary.Turkish("Staff Sergeant"));
+        Assert.Equal("Polis çavuşu", glossary.Turkish("police sergeant"));
+        Assert.Null(glossary.Turkish("Captain"));
+        Assert.Contains("Jason", glossary.PromptHint("Jason, move.")!);
+        Assert.Contains("Staff Sergeant = Üstçavuş", glossary.PromptHint("The Staff Sergeant waited.")!);
+        Assert.Null(glossary.PromptHint("Nothing to keep here."));
+        Assert.Equal("g978a414e", Glossary.BuiltIn.Fingerprint);
+    }
+
+    [Fact]
     public void BuiltInGlossaryHasGeneralGameTerms()
     {
         Assert.True(Glossary.BuiltIn.Count >= 10);
@@ -110,7 +126,8 @@ public class GlossaryTests
             Assert.Equal("Leviathan Baltası", glossary.Turkish("Leviathan Axe"));
             Assert.Equal("can iksiri", glossary.Turkish("health potion"));
             Assert.Null(glossary.Turkish("Ignored"));
-            Assert.Equal(Glossary.BuiltIn.Count, Glossary.Load(Path.Combine(directory, "missing")).Count);
+            Assert.Equal(Glossary.Load(null).Count, Glossary.Load(Path.Combine(directory, "missing")).Count);
+            Assert.True(Glossary.Load(null).Count > Glossary.BuiltIn.Count);
         }
         finally
         {

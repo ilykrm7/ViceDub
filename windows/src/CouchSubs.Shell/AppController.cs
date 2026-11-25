@@ -54,6 +54,9 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     private string lastTranslation = "";
     private TranslatorStatus translatorStatus = TranslatorStatus.Ready;
     private OnlineKeyState? onlineIssue;
+    private string? geminiFallbackText;
+    private string? dialogueHint;
+    private ITranslationFallback? liveFallback;
     private bool ocrMissing;
     private Frame? lastFrame;
     private bool modelDownloading;
@@ -81,6 +84,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     private string? updateError;
     private bool dubbingDownloading;
     private double dubbingProgress;
+    private string? dubbingProgressDetail;
     private string? dubbingError;
     private IReadOnlyList<GamePackLibrary.Info> installedPacks = [];
     private Timer? poolTimer;
@@ -365,6 +369,10 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     public bool GpuFallbackWarning { get => gpuFallbackWarning; private set => Set(ref gpuFallbackWarning, value); }
     /// <summary>Çevrimiçi çeviri (DeepL ya da yapay zekâ) şu an çeviremiyor; o satırlar cihaz üstü modelle çevriliyor.</summary>
     public OnlineKeyState? OnlineIssue { get => onlineIssue; private set => Set(ref onlineIssue, value); }
+    /// <summary>Gemini kotası yüzünden yerel çeviri kullanılıyorsa rozet metni; hizmet yine çevirince null.</summary>
+    public string? GeminiFallbackText { get => geminiFallbackText; private set => Set(ref geminiFallbackText, value); }
+    /// <summary>Konuşan adı olmayan yazı birikince: oyunda altyazı ya da konuşan adı kapalı olabilir.</summary>
+    public string? DialogueHint { get => dialogueHint; private set => Set(ref dialogueHint, value); }
 
     private readonly UserCorrections corrections;
 
@@ -408,7 +416,12 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
             if (old.Output != value.Output) OutputChanged();
             if (old.Dubbing != value.Dubbing) DubbingSettingsChanged(old.Dubbing);
             if (old.GamePacks != value.GamePacks && pipeline is not null) ConnectPacks(pipeline);
-            if (pipeline is not null) pipeline.ShowSpeakerNames = value.ShowSpeakerNames;
+            if (pipeline is not null)
+            {
+                pipeline.ShowSpeakerNames = value.ShowSpeakerNames;
+                pipeline.OnlySpeakerLines = value.OnlySpeakerLines;
+            }
+            if (old.OnlySpeakerLines != value.OnlySpeakerLines && !value.OnlySpeakerLines) DialogueHint = null;
             if ((old.MisreadWaitMs != value.MisreadWaitMs || old.PartialWaitMs != value.PartialWaitMs) && pipeline is not null) ApplyWaits(pipeline);
             if (old.SharePool != value.SharePool) services.Pool?.SetEnabled(value.SharePool);
             if (old.TranslationDevice != value.TranslationDevice)
@@ -1982,9 +1995,11 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if (reader is null) return;
         var scheduler = new ReadScheduler(maxReuse: settings.FastSubtitleDetection
             ? ReadScheduler.FastMaxReuse : ReadScheduler.DefaultMaxReuse);
-        var built = new SubtitlePipeline(reader, new CorrectedTranslator(MakeTranslator(), corrections), server, scheduler)
+        var translator = MakeTranslator(reportFallback: true);
+        var built = new SubtitlePipeline(reader, new CorrectedTranslator(translator, corrections), server, scheduler)
         {
             ShowSpeakerNames = settings.ShowSpeakerNames,
+            OnlySpeakerLines = settings.OnlySpeakerLines,
             SkipsTurkish = settings.TargetLanguage == "tr",
         };
         built.MetricsReady += metrics => post(() => MetricsText = metrics.Summary(text));
@@ -2004,6 +2019,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
                 }
                 LastSource = source;
                 LastTranslation = translation;
+                DialogueHint = null;
                 if (box is not null) lastSubtitleBox = box;
                 AddToHistory(source, translation, origin);
             });
@@ -2012,11 +2028,19 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         built.TranslationResult += error => post(() => TranslatorStatus = error ?? TranslatorStatus.Ready);
         built.SpeechReady += lines => post(() => Speak(lines));
         built.PackMissed += OfferToPool;
+        built.NonSpeakerIgnored += () => post(() =>
+        {
+            // Aynı menü satırı bir kez sayılır (yeniden okuma yeniden kuyruğa girmez). İlk konuşma gelince yazı kalkar.
+            if (!settings.OnlySpeakerLines || !string.IsNullOrEmpty(LastTranslation)) return;
+            DialogueHint = "Oyunda altyazı veya konuşan adları kapalı görünüyor: GTA 6 ayarlarından altyazıyı ve konuşan adını aç.";
+        });
         built.Log = SubtitleLog.Write;
         built.PackName = () => services.GamePacks?.SearchScope;
         ConnectPacks(built);
         ApplyWaits(built);
+        DialogueHint = null;
         OnlineIssue = null;
+        GeminiFallbackText = null;
         pipeline = built;
         UpdateRegionWatcher();
     }
@@ -2082,8 +2106,9 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
-    private ITextTranslator MakeTranslator()
+    private ITextTranslator MakeTranslator(bool reportFallback = false)
     {
+        if (reportFallback) liveFallback = null;
         var local = MakeLocalTranslator();
         // Açılamayan ücretsiz motor yedek olamaz; çevrimiçi motor çeviremeyince satır yeniden denenir.
         var fallback = local is UnavailableTranslator || services.Translation.EngineFailed ? null : local;
@@ -2109,6 +2134,19 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if (online is null) return local;
         // Hizmet çeviremeyince ana ekranda uyarı çıkar; düzelince kalkar.
         if (online is IOnlineTranslator reporting) reporting.FailureChanged += state => post(() => OnlineIssue = state);
+        if (reportFallback && online is ITranslationFallback quota)
+        {
+            liveFallback = quota;
+            quota.FallbackChanged += () => post(() =>
+            {
+                if (!ReferenceEquals(liveFallback, quota)) return;
+                GeminiFallbackText = quota.QuotaFallback
+                    ? quota.FallbackUntil is { } until
+                        ? $"Gemini hakkı doldu – yerel çeviri ({until.ToLocalTime():HH:mm})"
+                        : "Gemini hakkı doldu – yerel çeviri"
+                    : null;
+            });
+        }
         return online;
     }
 
@@ -2630,6 +2668,8 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     public long DubbingDownloadBytes => ActiveDubbing?.DownloadBytes ?? services.Dubbing?.DownloadBytes ?? 0;
     public bool DubbingDownloading { get => dubbingDownloading; private set => Set(ref dubbingDownloading, value); }
     public double DubbingProgress { get => dubbingProgress; private set => Set(ref dubbingProgress, value); }
+    /// <summary>İndirme sürerken kalan boyut ve tahmini süre; yoksa null.</summary>
+    public string? DubbingProgressDetail { get => dubbingProgressDetail; private set => Set(ref dubbingProgressDetail, value); }
     public string? DubbingError { get => dubbingError; private set => Set(ref dubbingError, value); }
 
     /// <summary>
@@ -2641,9 +2681,14 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if ((ActiveDubbing ?? services.Dubbing) is not { } model || dubbingDownloading || model.IsInstalled) return;
         DubbingDownloading = true;
         DubbingError = null;
+        DubbingProgressDetail = null;
         try
         {
-            await Task.Run(() => model.DownloadAsync(new ImmediateProgress(value => post(() => DubbingProgress = value)), CancellationToken.None));
+            await Task.Run(() => model.DownloadAsync(new ImmediateProgress(value => post(() =>
+            {
+                DubbingProgress = value;
+                DubbingProgressDetail = VoiceInstallStatus.Format(VoiceInstallStatus.Current);
+            })), CancellationToken.None));
             if (settings.Dubbing.Enabled && isRunning) MakeDubber()?.Prepare();
         }
         catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or TaskCanceledException

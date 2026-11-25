@@ -1098,6 +1098,7 @@ public class AiTranslatorTests
         Assert.True(budget.TryTake());
         Assert.True(budget.TryTake());
         Assert.False(budget.TryTake());
+        Assert.Equal(time + TimeSpan.FromSeconds(40), budget.NextSlot());
         time += TimeSpan.FromSeconds(39);
         Assert.False(budget.TryTake());
         time += TimeSpan.FromSeconds(1); // ilk istek 60 sn önceydi
@@ -1156,7 +1157,39 @@ public class AiTranslatorTests
         Assert.Null(translator.LastError);
         Assert.Empty(reported);
         Assert.True(translator.LastLineWasRateLimited);
+        Assert.True(translator.QuotaFallback);
+        Assert.NotNull(translator.FallbackUntil);
         Assert.Equal(5, budget.PerMinute);
+    }
+
+    [Fact]
+    public async Task QuotaFallbackClearsWhenGeminiWorksAgain()
+    {
+        var calls = 0;
+        var fake = new FakeAi((request, body) =>
+        {
+            calls++;
+            return calls == 1
+                ? Json(RateLimitBody(PerMinute, "5", "1s"), HttpStatusCode.TooManyRequests)
+                : Wrap(request, EchoText(UserText(request, body)));
+        });
+        var translator = Make(AiProvider.Gemini, fake);
+        Assert.Equal("yerel: Run!", await translator.TranslateAsync("Run!"));
+        Assert.True(translator.QuotaFallback);
+        await Task.Delay(1600);
+        Assert.Equal("[tr] Hide!", await translator.TranslateAsync("Hide!"));
+        Assert.False(translator.QuotaFallback);
+        Assert.Null(translator.FallbackUntil);
+    }
+
+    [Fact]
+    public async Task Gta6GlossaryIsIncludedInThePrompt()
+    {
+        var fake = new FakeAi();
+        await Make(AiProvider.Gemini, fake).TranslateAsync("Staff Sergeant Jason is here.");
+        var user = User(fake, 0);
+        Assert.Contains("Staff Sergeant = Üstçavuş", user);
+        Assert.Contains("Jason", user);
     }
 
     /// <summary>Günlük sınır dolunca kullanıcıya söylenir (dakikalık beklemeyle geçmez).</summary>

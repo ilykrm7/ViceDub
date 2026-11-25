@@ -244,6 +244,10 @@ jobs:
           Get-ChildItem Releases -File |
             Where-Object { $_.Name -like "*$version*" -or $_.Name -like "releases.*.json" -or $_.Name -like "assets.*.json" -or $_.Name -eq "RELEASES" } |
             ForEach-Object { Copy-Item $_.FullName installer/ }
+          Get-FileHash -Algorithm SHA256 installer/ViceDub-Setup.exe |
+            ForEach-Object { "{0}  ViceDub-Setup.exe" -f $_.Hash.ToLowerInvariant() } |
+            Set-Content -Encoding ascii installer/SHA256SUMS.txt
+          Get-Content installer/SHA256SUMS.txt
           Get-ChildItem installer
           exit 0
 
@@ -283,5 +287,7 @@ jobs:
           **Türkçe ses:** NVIDIA GTX 16xx / RTX 20xx ve üstü (en az 4 GB) için yüksek kalite: bir kez ~6,5 GB indirir, diskte ~7 GB. Diğer bilgisayarlarda hafif ses (440 MB).
 
           `ViceDub-Portable.zip`: kurulumsuz sürüm.
+
+          `SHA256SUMS.txt`: `ViceDub-Setup.exe` özeti (SHA-256). İndirdikten sonra `Get-FileHash ViceDub-Setup.exe -Algorithm SHA256` ile karşılaştır.
           NOTES
           gh release create "$GITHUB_REF_NAME" installer/* --repo "$GITHUB_REPOSITORY" --title "ViceDub ${GITHUB_REF_NAME#v}" --notes-file notes.md
