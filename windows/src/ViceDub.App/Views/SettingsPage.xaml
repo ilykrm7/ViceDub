@@ -547,6 +547,15 @@
             </Border>
             <Border Style="{StaticResource YPanel}" Padding="18,14,18,14" Margin="0,14,0,0">
               <DockPanel>
+                <ToggleButton x:Name="CheckUpdates" DockPanel.Dock="Right" Style="{StaticResource YSwitch}" Click="OnCheckUpdates"/>
+                <StackPanel>
+                  <TextBlock Text="Güncellemeleri denetle" Style="{StaticResource YRowTitle}"/>
+                  <TextBlock Text="Günde bir kez. Yeni sürüm inerken ayarlara ve seslere dokunulmaz." Style="{StaticResource YRowHint}"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <Border Style="{StaticResource YPanel}" Padding="18,14,18,14" Margin="0,14,0,0">
+              <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Hakkında" Style="{StaticResource YGhostButton}" Click="OnAbout"/>
                 <StackPanel>
                   <TextBlock x:Name="VersionText" Style="{StaticResource YRowTitle}"/>

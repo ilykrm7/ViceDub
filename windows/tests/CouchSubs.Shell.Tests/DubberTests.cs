@@ -218,6 +218,57 @@ public class AppVersionTests
     [InlineData("v0.1.0-beta.9", "0.1.0-beta.9", false)]
     [InlineData("0.1.0-beta.9", "0.1.0-beta.10", false)]
     [InlineData("0.1.0-beta.9", "0.1.0", false)]
+    [InlineData("1.10.0", "1.2.0", true)]
+    [InlineData("1.2.0", "1.10.0", false)]
     public void PreReleaseNumbersCompareAsNumbers(string candidate, string current, bool newer) =>
         Assert.Equal(newer, AppVersion.IsNewer(candidate, current));
+}
+
+public class ReleaseFeedTests
+{
+    private const string Sums = """
+        abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789  ViceDub-Setup.exe
+        # not a hash
+        """;
+
+    private const string Latest = """
+        {"tag_name":"v1.2.0","assets":[
+          {"name":"ViceDub-Portable.zip","browser_download_url":"https://example.test/portable.zip"},
+          {"name":"ViceDub-Setup.exe","browser_download_url":"https://example.test/ViceDub-Setup.exe"},
+          {"name":"SHA256SUMS.txt","browser_download_url":"https://example.test/SHA256SUMS.txt"}
+        ]}
+        """;
+
+    [Fact]
+    public void LatestReleasePointsAtTheInstallerAndChecksum()
+    {
+        var offer = ReleaseFeed.ParseLatest(Latest);
+        Assert.Equal("1.2.0", offer!.Version);
+        Assert.Equal("https://example.test/ViceDub-Setup.exe", offer.SetupUrl);
+        Assert.Equal("https://example.test/SHA256SUMS.txt", offer.ChecksumUrl);
+        Assert.Null(ReleaseFeed.ParseLatest("""{"tag_name":"v1.0.0","assets":[]}"""));
+    }
+
+    [Fact]
+    public void ChecksumFileMatchesTheInstallerBytes()
+    {
+        var expected = ReleaseChecksum.HashFor(Sums);
+        Assert.Equal("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", expected);
+        var bytes = "ViceDub"u8.ToArray();
+        var real = ReleaseChecksum.Sha256(bytes);
+        var file = real + "  ViceDub-Setup.exe\n";
+        Assert.True(ReleaseChecksum.Matches(bytes, ReleaseChecksum.HashFor(file)!));
+        Assert.False(ReleaseChecksum.Matches(bytes, expected!));
+        Assert.Null(ReleaseChecksum.HashFor("nope  other.exe\n"));
+    }
+
+    [Fact]
+    public void AutomaticCheckRunsAtMostOnceADay()
+    {
+        var now = new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
+        Assert.False(ReleaseFeed.Due(false, null, now));
+        Assert.True(ReleaseFeed.Due(true, null, now));
+        Assert.False(ReleaseFeed.Due(true, now.AddHours(-12), now));
+        Assert.True(ReleaseFeed.Due(true, now.AddDays(-1), now));
+    }
 }

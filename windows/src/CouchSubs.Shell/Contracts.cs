@@ -296,6 +296,10 @@ public sealed record UserSettings
     /// Eski ayar dosyalarında yoktur; açık başlar. Kapatılırsa her okunan satır eskisi gibi çevrilir.
     /// </summary>
     public bool OnlySpeakerLines { get; init; } = true;
+    /// <summary>Açılışta günde en çok bir kez GitHub sürümüne bakılır. Eski ayar dosyalarında yoktur; açık başlar.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+    /// <summary>Son sürüm denetiminin zamanı (UTC). Yoksa henüz bakılmamıştır.</summary>
+    public DateTimeOffset? UpdateCheckedAt { get; init; }
     /// <summary>Koyu, açık ya da sistemle aynı. Eski ayar dosyalarında yoktur; onlar da koyu açılır.</summary>
     public AppAppearance Appearance { get; init; } = AppAppearance.Dark;
     /// <summary>Görüntü PS5 bağlantısından mı, bu bilgisayardaki Remote Play penceresinden mi okunur.</summary>

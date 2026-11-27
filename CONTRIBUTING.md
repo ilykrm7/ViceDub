@@ -14,6 +14,16 @@ dotnet test ViceDub.slnx -c Release --no-build -m:1
 
 The native library, voice runtime, and CTranslate2 runtime come from `.github/workflows/windows.yml`. A checkout without them can still build and run most of the unit tests; tests that need `couchsubs_native.dll` skip themselves.
 
+## Cut a release
+
+Installed copies look at the public GitHub release for `ilykrm7/ViceDub` at most once a day. The running version is the assembly informational version, which the workflow sets from the git tag.
+
+1. Tag the commit `vX.Y.Z` (or `vX.Y.Z-beta.N`) and push the tag. The `windows` workflow publishes the app with `-p:Version=X.Y.Z` (the `v` is stripped) and packs `ViceDub-Setup.exe`.
+2. The same job writes `SHA256SUMS.txt` (`<sha256>  ViceDub-Setup.exe`) and the release job uploads `installer/*` to that tag, including the Velopack feed files.
+3. After the repo is public, an older install shows **Yeni sürüm var: vX.Y.Z**. **Şimdi güncelle** downloads the setup, checks it against `SHA256SUMS.txt`, starts the installer, and exits. Settings, the data folder, and downloaded voice models stay where they are (`%LOCALAPPDATA%\ViceDub` or the `ViceDub-veri` pointer). **Sonra** hides the prompt until the next day's check. Settings › Genel can turn the check off.
+
+A private repo or a machine with no network makes the check return nothing. Do not attach a token.
+
 ## GTA 6 glossary
 
 Translation uses two embedded glossaries, then any `*.json` you put in `%LOCALAPPDATA%\ViceDub\glossary` (later files win):

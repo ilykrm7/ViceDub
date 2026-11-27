@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace CouchSubs.Shell;
 
@@ -58,4 +60,66 @@ public static class AppVersion
         var pre = dash < 0 ? [] : text[(dash + 1)..].Split('.');
         return (core, pre);
     }
+}
+
+/// <summary>GitHub sürümündeki kurulum dosyası ve SHA-256 listesi. Ağ yok; yalnız metin okunur.</summary>
+public static class ReleaseFeed
+{
+    public const string InstallerName = "ViceDub-Setup.exe";
+    public const string ChecksumName = "SHA256SUMS.txt";
+    public static readonly TimeSpan CheckInterval = TimeSpan.FromDays(1);
+
+    /// <summary>Otomatik denetim açık ve son bakış bir günden eskiyse true.</summary>
+    public static bool Due(bool enabled, DateTimeOffset? lastCheck, DateTimeOffset now) =>
+        enabled && (lastCheck is null || now - lastCheck >= CheckInterval);
+
+    /// <summary>releases/latest gövdesi. Kurulum veya özet dosyası yoksa null.</summary>
+    public static ReleaseOffer? ParseLatest(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("tag_name", out var tagElement)) return null;
+        var tag = tagElement.GetString()?.Trim().TrimStart('v');
+        if (string.IsNullOrWhiteSpace(tag) || !root.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array)
+            return null;
+        string? setup = null, checksum = null;
+        foreach (var asset in assets.EnumerateArray())
+        {
+            var name = asset.TryGetProperty("name", out var nameElement) ? nameElement.GetString() : null;
+            var url = asset.TryGetProperty("browser_download_url", out var urlElement) ? urlElement.GetString() : null;
+            if (name is null || url is null) continue;
+            if (name.Equals(InstallerName, StringComparison.OrdinalIgnoreCase)) setup = url;
+            else if (name.Equals(ChecksumName, StringComparison.OrdinalIgnoreCase)) checksum = url;
+        }
+        return setup is null || checksum is null ? null : new ReleaseOffer(tag, setup, checksum);
+    }
+}
+
+/// <param name="Version">Etiket, baştaki v olmadan.</param>
+public sealed record ReleaseOffer(string Version, string SetupUrl, string ChecksumUrl);
+
+/// <summary>SHA256SUMS.txt satırı: <c>&lt;hex&gt;  ViceDub-Setup.exe</c>.</summary>
+public static class ReleaseChecksum
+{
+    public static string? HashFor(string sums, string fileName = ReleaseFeed.InstallerName)
+    {
+        foreach (var raw in sums.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith('#')) continue;
+            var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2 && parts[^1].Equals(fileName, StringComparison.OrdinalIgnoreCase) && IsHex(parts[0]))
+                return parts[0].ToLowerInvariant();
+        }
+        return null;
+    }
+
+    public static string Sha256(ReadOnlySpan<byte> content) =>
+        Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
+
+    public static bool Matches(ReadOnlySpan<byte> content, string expectedHex) =>
+        IsHex(expectedHex) && string.Equals(Sha256(content), expectedHex.Trim().ToLowerInvariant(), StringComparison.Ordinal);
+
+    private static bool IsHex(string text) =>
+        text.Length >= 64 && text.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F');
 }

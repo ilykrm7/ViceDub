@@ -2569,13 +2569,24 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     /// <summary>Kurulum dosyasıyla kurulduysa tek tıkla güncellenir; değilse sürüm sayfası açılır.</summary>
     public bool CanUpdateItself => services.Updater?.CanUpdateItself == true;
 
-    /// <summary>Açılışta bir kez; ağ yoksa sessizce geçer.</summary>
+    /// <summary>Kurulum başlatıldı; pencere kapanmalı. Veri klasörüne dokunulmaz.</summary>
+    public bool UpdateLaunched { get; private set; }
+
+    /// <summary>Açılışta, günde en çok bir kez. Kapalıysa, ağ yoksa veya depo gizliyse sessizce geçer.</summary>
     public async Task CheckForUpdateAsync()
     {
+        if (!ReleaseFeed.Due(settings.CheckForUpdates, settings.UpdateCheckedAt, DateTimeOffset.UtcNow)) return;
         if (services.Updater is not { } updater) return;
-        try { UpdateVersion = await updater.CheckAsync(); }
+        try
+        {
+            UpdateVersion = await updater.CheckAsync();
+            Settings = settings with { UpdateCheckedAt = DateTimeOffset.UtcNow };
+        }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or IOException or InvalidOperationException) { }
     }
+
+    /// <summary>"Sonra": bu oturumda sorma. Ertesi günkü denetim durur.</summary>
+    public void DismissUpdate() => UpdateVersion = null;
 
     public async Task InstallUpdateAsync()
     {
@@ -2592,6 +2603,7 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
             // Çeviri sürüyorsa önce durur; uygulama güncellenip yeniden açılır.
             Stop();
             await updater.InstallAsync(new ImmediateProgress(value => post(() => UpdateProgress = value)));
+            UpdateLaunched = true;
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or IOException or InvalidOperationException
                                           or UnauthorizedAccessException)

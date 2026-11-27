@@ -187,6 +187,7 @@ public partial class SettingsPage : UserControl
             StreamGreen.IsChecked = controller.StreamBackground == StreamBackground.Green;
             StreamBlack.IsChecked = controller.StreamBackground == StreamBackground.Black;
             StreamMagenta.IsChecked = controller.StreamBackground == StreamBackground.Magenta;
+            CheckUpdates.IsChecked = s.CheckForUpdates;
         }
         finally
         {
@@ -984,6 +985,12 @@ public partial class SettingsPage : UserControl
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{DataFolder.Root}\"") { UseShellExecute = true }); }
         catch (Exception error) when (error is Win32Exception or InvalidOperationException) { }
+    }
+
+    private void OnCheckUpdates(object sender, RoutedEventArgs e)
+    {
+        if (loading) return;
+        controller.Settings = controller.Settings with { CheckForUpdates = CheckUpdates.IsChecked == true };
     }
 
     private void OnAbout(object sender, RoutedEventArgs e) => AboutWindow.Open(Window.GetWindow(this));

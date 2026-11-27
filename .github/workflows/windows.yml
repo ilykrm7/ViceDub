@@ -151,7 +151,8 @@ jobs:
       - name: Testler
         run: dotnet test windows/ViceDub.slnx -c Release --no-build -m:1
 
-      # Sürüm etiketten gelir (v0.1.0-beta.1 → 0.1.0-beta.1).
+      # Sürüm etiketten gelir (v0.1.0-beta.1 → 0.1.0-beta.1) ve derlemenin InformationalVersion'ı olur.
+      # Kurulu kopya GitHub'daki tag_name ile bunu karşılaştırır; etiket v ile başlar, karşılaştırma v'siz yapılır.
       - name: Yayınla
         shell: bash
         run: |

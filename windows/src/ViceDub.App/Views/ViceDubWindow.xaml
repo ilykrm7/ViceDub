@@ -62,7 +62,18 @@
       <!-- Pencere başlığı yalnız görev çubuğu ve erişilebilirlik için; ekranda yazmaz. -->
       <TextBlock x:Name="TitleText" Grid.Row="0" Visibility="Collapsed"/>
       <Border Grid.Row="1" Background="{StaticResource YBg1}" BorderBrush="{StaticResource YLine}" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
-        <ContentControl x:Name="Host" Focusable="False"/>
+        <DockPanel>
+          <Border x:Name="UpdateBar" DockPanel.Dock="Top" Visibility="Collapsed" Background="#332A2418" Padding="16,10" Margin="12,12,12,0" CornerRadius="8">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="UpdateLater" Content="Sonra" Style="{StaticResource YGhostButton}" Margin="0,0,8,0" Click="OnUpdateLater"/>
+                <Button x:Name="UpdateNow" Content="Şimdi güncelle" Style="{StaticResource YPrimaryButton}" Click="OnUpdateNow"/>
+              </StackPanel>
+              <TextBlock x:Name="UpdateText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource YText}"/>
+            </DockPanel>
+          </Border>
+          <ContentControl x:Name="Host" Focusable="False"/>
+        </DockPanel>
       </Border>
     </Grid>
 

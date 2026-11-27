@@ -67,6 +67,12 @@ public partial class ViceDubWindow : Window
         };
         ShowScreen(force: true);
         ShowStatus();
+        ShowUpdate();
+        Loaded += async (_, _) =>
+        {
+            try { await controller.CheckForUpdateAsync(); }
+            catch (Exception error) { StartupGuard.Log("Güncelleme denetlenemedi", error); }
+        };
         // "ViceDub.exe --baslat": açılır açılmaz okumayı başlatır (kısayoldan ya da uzaktan açınca düğmeye basmak gerekmez).
         if (Environment.GetCommandLineArgs().Contains("--baslat", StringComparer.OrdinalIgnoreCase))
             Loaded += async (_, _) =>
@@ -112,6 +118,39 @@ public partial class ViceDubWindow : Window
         if (e.PropertyName is nameof(AppController.IsRunning) or nameof(AppController.HotkeysPaused) or nameof(AppController.Settings))
             ApplyHotkeys();
         if (e.PropertyName is nameof(AppController.Settings) or nameof(AppController.IsRunning)) ShowStatus();
+        if (e.PropertyName is nameof(AppController.UpdateVersion) or nameof(AppController.Updating)
+            or nameof(AppController.UpdateProgress) or nameof(AppController.UpdateError))
+            ShowUpdate();
+    }
+
+    private void ShowUpdate()
+    {
+        var version = controller.UpdateVersion;
+        UpdateBar.Visibility = version is null && controller.UpdateError is null ? Visibility.Collapsed : Visibility.Visible;
+        if (UpdateBar.Visibility != Visibility.Visible) return;
+        var label = version is null ? "" : (version.StartsWith('v') ? version : "v" + version);
+        UpdateText.Text = controller.Updating
+            ? $"Yeni sürüm iniyor… %{controller.UpdateProgress * 100:0}"
+            : controller.UpdateError is { } error
+                ? error
+                : $"Yeni sürüm var: {label} — Şimdi güncelle / Sonra";
+        UpdateNow.IsEnabled = !controller.Updating && version is not null;
+        UpdateLater.IsEnabled = !controller.Updating;
+    }
+
+    private void OnUpdateLater(object sender, RoutedEventArgs e) => controller.DismissUpdate();
+
+    private async void OnUpdateNow(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await controller.InstallUpdateAsync();
+            if (controller.UpdateLaunched) Close();
+        }
+        catch (Exception error)
+        {
+            StartupGuard.Log("Güncelleme kurulamadı", error);
+        }
     }
 
     private void ApplyHotkeys()

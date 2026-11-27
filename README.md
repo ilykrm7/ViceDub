@@ -37,6 +37,8 @@ GTX 9xx and 10xx cards (for example a GTX 1060) cannot run the high-quality engi
 
 Speech starts on the light CPU voice (Pocket, about 440 MB, once). The high-quality engine is optional: **Daha doğal ses – isteğe bağlı, ~6,5 GB**. It is not downloaded on first launch unless you choose it. Subtitles work either way.
 
+Once the repository is public, ViceDub checks GitHub Releases at most once a day. A newer version shows **Yeni sürüm var: vX.Y.Z**. Updating downloads `ViceDub-Setup.exe`, checks `SHA256SUMS.txt`, starts the installer, and quits. Your settings and voice downloads are not replaced. Turn the check off under Settings › Genel. See [CONTRIBUTING.md](CONTRIBUTING.md) for how a tag becomes that release.
+
 ## FAQ and troubleshooting
 
 **SmartScreen / "Windows protected your PC".** The installer is unsigned. More info › Run anyway. Compare the SHA-256 in `SHA256SUMS.txt` with the file you downloaded.
@@ -118,6 +120,8 @@ Oyun PS5'te çalışır, görüntü PS Remote Play ya da chiaki-ng ile bu bilgis
 1. [Releases](https://github.com/ilykrm7/ViceDub/releases) sayfasından `ViceDub-Setup.exe` indir. İstersen `SHA256SUMS.txt` ile özeti karşılaştır.
 2. Aç. Windows "kişisel bilgisayarınızı korudu" derse **Ek bilgi › Yine de çalıştır**. Kurulum henüz imzasız; dosya bu depodaki koddan GitHub'da derlenir.
 3. İlk kurulumu bitir, GTA 6'yı Remote Play'de aç, ViceDub'da **Başlat**'a bas. Ses hafif motorla (Pocket) başlar. **Daha doğal ses – isteğe bağlı, ~6,5 GB** ilk açılışta inmez; istersen sonra indirirsin.
+
+Depo herkese açık olunca ViceDub günde bir kez yeni sürüme bakar. **Şimdi güncelle** kurulum dosyasını indirir, SHA-256 ile doğrular, kurucuyu açar ve çıkar. Ayarların ve ses modellerin yerinde kalır. Kapatmak için: Ayarlar › Genel.
 
 ### Sık sorular
 
