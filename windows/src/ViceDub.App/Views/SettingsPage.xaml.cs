@@ -10,8 +10,8 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 using ViceDub.App.Services;
 
 namespace ViceDub.App.Views;
@@ -55,7 +55,7 @@ public partial class SettingsPage : UserControl
         ObsAddress.Text = $"http://localhost:{controller.ServerPort}/obs";
         // Localhost'u kabul etmeyen yayın programları (TikTok LIVE Studio) için aynı adres bilgisayarın ağ adresiyle.
         // Altyazı sunucusu yalnız bu bilgisayara açık: başka bilgisayardan bağlanılamaz.
-        if (!CouchSubs.Core.SubtitleServer.LocalOnly && controller.NetworkObsAddress is { } networkObs) NetworkObsAddress.Text = networkObs;
+        if (!ViceDub.Core.SubtitleServer.LocalOnly && controller.NetworkObsAddress is { } networkObs) NetworkObsAddress.Text = networkObs;
         else NetworkObsPanel.Visibility = Visibility.Collapsed;
         BuildShortcuts();
         Load();

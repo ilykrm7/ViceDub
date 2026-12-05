@@ -34,7 +34,7 @@ public static class Program
             })
             .Run();
         // ViceDub TV'ye yayın yapmaz: altyazı sunucusu (OBS katmanı, dublaj sesi) yalnız bu bilgisayara açık.
-        CouchSubs.Core.SubtitleServer.LocalOnly = true;
+        ViceDub.Core.SubtitleServer.LocalOnly = true;
         var app = new App();
         app.InitializeComponent();
         app.Run();

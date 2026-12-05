@@ -3,13 +3,13 @@
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
-using CouchSubs.Core;
-using CouchSubs.Core.LgTv;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
-using CouchSubs.Translation;
-using CouchSubs.TvInstall.Android;
-using CouchSubs.TvInstall.Samsung;
+using ViceDub.Core;
+using ViceDub.Core.LgTv;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
+using ViceDub.Translation;
+using ViceDub.TvInstall.Android;
+using ViceDub.TvInstall.Samsung;
 
 namespace ViceDub.App.Services;
 
@@ -66,7 +66,7 @@ public sealed class LiveServices : IAppServices
             return localDubbing;
         }
     }
-    public Task<CouchSubs.Core.Dubbing.VoiceGender?> AskSpeakerGenderAsync(string key, string name, string? game, IReadOnlyList<string> lines) =>
+    public Task<ViceDub.Core.Dubbing.VoiceGender?> AskSpeakerGenderAsync(string key, string name, string? game, IReadOnlyList<string> lines) =>
         new SpeakerGenderOracle(key).AskAsync(name, game, lines);
     public IAudioOutput? Audio { get; } = new WindowsAudioOutput();
     // ViceDub'ın kendi GitHub sürümleri (Velopack); depo yoksa ya da erişilemezse sessizce güncelleme yok sayılır.
@@ -75,12 +75,12 @@ public sealed class LiveServices : IAppServices
     // Oyun paketleri: uygulamaya gömülü paket yok; yalnız veri klasöründeki packs klasörüne konanlar.
     public GamePackLibrary? GamePacks { get; } = new(GamePackLibrary.EmbeddedPacks, GamePackLibrary.UserDirectory);
     public PackMatch? FindInPacks(string text) => GamePacks is { } packs ? PackLookup.Match(packs, text) : null;
-    // Ortak satır havuzu CouchSubs'ın sunucusuna gider; ViceDub hiçbir satırı dışarı göndermez.
+    // Ortak satır havuzu ViceDub'ın sunucusuna gider; ViceDub hiçbir satırı dışarı göndermez.
     public LinePool? Pool => null;
     public string? HistoryFile { get; } = Path.Combine(AppPaths.Data, "history.json");
     public string? CorrectionsFile { get; } = Path.Combine(AppPaths.Data, "duzeltmeler.json");
     public Task<RunningGame?> RunningGameAsync(string host) => ConsoleDiscovery.RunningGameAsync(host);
-    // Paket sunucusu yapılandırıldıysa (COUCHSUBS_PACKS_URL ya da derlemedeki CouchSubsPacksUrl) indirilen paketler
+    // Paket sunucusu yapılandırıldıysa (VICEDUB_PACKS_URL ya da derlemedeki ViceDubPacksUrl) indirilen paketler
     // kullanıcının paket klasörüne gider; adres yoksa kapalı.
     public PackUpdater? PackUpdates { get; } = PackUpdater.ConfiguredBaseUrl() is { } url
         ? new PackUpdater(url, GamePackLibrary.UserDirectory, Path.Combine(AppPaths.Data, "packs-remote.json"))
@@ -233,11 +233,11 @@ public sealed class LiveServices : IAppServices
         }
     }
 
-    // --- Samsung ve Android TV (CouchSubs.TvInstall) ---
+    // --- Samsung ve Android TV (ViceDub.TvInstall) ---
 
     /// <summary>Kalıcı dosyalar: ADB anahtarı ve Samsung sertifikaları.</summary>
     private static string DataDirectory(string name) =>
-        Path.Combine(global::CouchSubs.Core.DataFolder.Root, name);
+        Path.Combine(global::ViceDub.Core.DataFolder.Root, name);
 
     public BundledTvApp? BundledApp(TvBrand brand)
     {
@@ -245,7 +245,7 @@ public sealed class LiveServices : IAppServices
         var folder = Path.Combine(AppContext.BaseDirectory, "tv-app");
         if (pattern is null || !Directory.Exists(folder)) return null;
         var file = Directory.EnumerateFiles(folder, pattern).FirstOrDefault();
-        return file is not null && CouchSubs.TvInstall.Versions.OfBundledFile(file) is { } version ? new BundledTvApp(file, version) : null;
+        return file is not null && ViceDub.TvInstall.Versions.OfBundledFile(file) is { } version ? new BundledTvApp(file, version) : null;
     }
 
     public Task<bool> IsSamsungDevModeOnAsync(string host) => SamsungTvInstaller.IsDevModeOnAsync(host);
@@ -259,7 +259,7 @@ public sealed class LiveServices : IAppServices
     public async Task<(string Version, bool Installed)> InstallSamsungAppAsync(string host, BundledTvApp app, Action<TvInstallEvent> onEvent)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(1) };
-        var log = new CouchSubs.TvInstall.InstallLog(TvInstallLogPath);
+        var log = new ViceDub.TvInstall.InstallLog(TvInstallLogPath);
         var installer = new SamsungTvInstaller(host, DataDirectory("samsung"), new SamsungCertificates(http, log))
         {
             Log = log,
@@ -284,7 +284,7 @@ public sealed class LiveServices : IAppServices
         }
     }
 
-    /// <summary>Samsung kurulum günlüğü: %LOCALAPPDATA%\CouchSubs\tvinstall.log (hata iletisinde de yazar).</summary>
+    /// <summary>Samsung kurulum günlüğü: %LOCALAPPDATA%\ViceDub\tvinstall.log (hata iletisinde de yazar).</summary>
     public static string TvInstallLogPath => DataDirectory("tvinstall.log");
 
     internal static DevModeError SamsungError(SamsungInstallError error) => error switch
@@ -311,7 +311,7 @@ public sealed class LiveServices : IAppServices
         var installer = new AndroidTvInstaller(host, DataDirectory("adb"))
         {
             OnApprovalNeeded = () => onEvent(new TvInstallEvent(TvInstallEventKind.ApproveOnTv)),
-            // CouchSubs TV Play'de ve TV'de Play Store varsa TV'de Play sayfası açılır (PlayStoreRedirect.cs).
+            // ViceDub TV Play'de ve TV'de Play Store varsa TV'de Play sayfası açılır (PlayStoreRedirect.cs).
             PlayListed = AndroidTvInstaller.IsListedOnPlayAsync,
             OnPlayOpened = () => onEvent(new TvInstallEvent(TvInstallEventKind.Progress, Step: "play")),
         };
@@ -517,7 +517,7 @@ public sealed class DpapiAppStore : IAppStore
     public void Remove(string key) => SecureStore.Default.Remove(key);
 }
 
-/// <summary>Sıradan ayarlar: %LOCALAPPDATA%\CouchSubs\settings.json.</summary>
+/// <summary>Sıradan ayarlar: %LOCALAPPDATA%\ViceDub\settings.json.</summary>
 public sealed class FileSettingsStore : ISettingsStore
 {
     private static readonly string FilePath = Path.Combine(AppPaths.Data, "settings.json");

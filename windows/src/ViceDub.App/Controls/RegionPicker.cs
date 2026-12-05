@@ -6,9 +6,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using CouchSubs.Core;
-using Frame = CouchSubs.Core.Frame;
-using Handle = CouchSubs.Core.RegionEdit.Handle;
+using ViceDub.Core;
+using Frame = ViceDub.Core.Frame;
+using Handle = ViceDub.Core.RegionEdit.Handle;
 
 namespace ViceDub.App.Controls;
 

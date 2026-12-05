@@ -5,9 +5,9 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using CouchSubs.Core;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -153,17 +153,17 @@ internal sealed class XboxStreamSession(XboxBridge bridge, XboxConsole console, 
         browserEnded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         window.Closed += (_, _) => browserEnded?.TrySetResult(true);
         window.Show();
-        var profile = Path.Combine(global::CouchSubs.Core.DataFolder.Root, "xbox-webview");
+        var profile = Path.Combine(global::ViceDub.Core.DataFolder.Root, "xbox-webview");
         var options = new CoreWebView2EnvironmentOptions("--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
         var environment = await CoreWebView2Environment.CreateAsync(null, profile, options);
         await browser.EnsureCoreWebView2Async(environment);
         browser.CoreWebView2.Settings.IsStatusBarEnabled = false;
         browser.CoreWebView2.Settings.AreDevToolsEnabled = false;
-        browser.CoreWebView2.SetVirtualHostNameToFolderMapping("couchsubs-xbox.local", folder, CoreWebView2HostResourceAccessKind.DenyCors);
+        browser.CoreWebView2.SetVirtualHostNameToFolderMapping("vicedub-xbox.local", folder, CoreWebView2HostResourceAccessKind.DenyCors);
         try
         {
             await browser.CoreWebView2.Profile.SetPermissionStateAsync(
-                CoreWebView2PermissionKind.Autoplay, "https://couchsubs-xbox.local",
+                CoreWebView2PermissionKind.Autoplay, "https://vicedub-xbox.local",
                 playAudio ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Default);
         }
         catch (Exception error)
@@ -181,7 +181,7 @@ internal sealed class XboxStreamSession(XboxBridge bridge, XboxConsole console, 
             }
             catch { browserEnded?.TrySetResult(true); }
         };
-        browser.CoreWebView2.Navigate("https://couchsubs-xbox.local/player.html");
+        browser.CoreWebView2.Navigate("https://vicedub-xbox.local/player.html");
     }
 
     private async void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs eventArgs)

@@ -7,10 +7,10 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using CouchSubs.Core;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.Dubbing;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
 using ViceDub.App.Services;
 
 namespace ViceDub.App.Views;

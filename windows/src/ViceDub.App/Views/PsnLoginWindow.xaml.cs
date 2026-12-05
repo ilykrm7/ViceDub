@@ -3,7 +3,7 @@
 using System.IO;
 using System.Windows;
 using ViceDub.App.Services;
-using CouchSubs.RemotePlay;
+using ViceDub.RemotePlay;
 using Microsoft.Web.WebView2.Core;
 
 namespace ViceDub.App.Views;
@@ -56,7 +56,7 @@ public partial class PsnLoginWindow : Window
             const text = document.body ? (document.body.innerText || '').slice(0, 4000) : '';
             if (text === last) return;
             last = text;
-            window.chrome.webview.postMessage('couchsubs-page-text:' + text);
+            window.chrome.webview.postMessage('vicedub-page-text:' + text);
           };
           const schedule = () => { if (!timer) timer = setTimeout(send, 500); };
           const start = () => {
@@ -149,7 +149,7 @@ public partial class PsnLoginWindow : Window
         string message;
         try { message = e.TryGetWebMessageAsString(); }
         catch (ArgumentException) { return; }
-        const string prefix = "couchsubs-page-text:";
+        const string prefix = "vicedub-page-text:";
         if (!message.StartsWith(prefix, StringComparison.Ordinal) || !PsnAccount.LooksServerUnreachable(message[prefix.Length..])) return;
         useBrowser = true;
         problem = "Sony: Can't connect to the server";

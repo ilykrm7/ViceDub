@@ -110,7 +110,7 @@
                                     <ComboBoxItem Content="{t:T 'Overlay (for a black screen)'}" Tag="Overlay" />
                                 </ComboBox>
                                 <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,12"
-                                           Text="{t:T 'If the PS5 picture stays black inside the CouchSubs TV app, choose Overlay: the TV shows the PS5 on its own HDMI input and the subtitles appear on top. If the picture never arrives, the TV app switches to Overlay by itself.'}" />
+                                           Text="{t:T 'If the PS5 picture stays black inside the ViceDub TV app, choose Overlay: the TV shows the PS5 on its own HDMI input and the subtitles appear on top. If the picture never arrives, the TV app switches to Overlay by itself.'}" />
                             </StackPanel>
                             <Button Content="{t:T 'Send test subtitle'}" Click="OnTest" />
                         </StackPanel>
@@ -149,7 +149,7 @@
                                            Text="{t:T 'This uses most of your CPU threads and may slow down the game.'}" />
                             </StackPanel>
                             <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                       Text="{t:T 'CPU works on every computer. GPU needs a compatible NVIDIA card; the first time you choose it, CouchSubs downloads about 565 MB of CUDA files from NVIDIA (about 790 MB on disk). If unavailable, CouchSubs uses CPU.'}" />
+                                       Text="{t:T 'CPU works on every computer. GPU needs a compatible NVIDIA card; the first time you choose it, ViceDub downloads about 565 MB of CUDA files from NVIDIA (about 790 MB on disk). If unavailable, ViceDub uses CPU.'}" />
                             <TextBlock Foreground="{DynamicResource warningBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
                                        Visibility="{Binding GpuFallbackWarning, Converter={StaticResource VisibleIf}}"
                                        Text="{t:T 'GPU could not be used; free translation is running on CPU.'}" />
@@ -491,7 +491,7 @@
                             <TextBlock x:Name="ShortcutError" Style="{StaticResource ErrorText}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed" />
                             <Button Content="{t:T 'Restore defaults'}" Click="OnShortcutDefaults" HorizontalAlignment="Left" Margin="0,12,0,0" />
                             <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                       Text="{t:T 'The shortcuts work only while translating, even when CouchSubs is in the background.'}" />
+                                       Text="{t:T 'The shortcuts work only while translating, even when ViceDub is in the background.'}" />
                         </StackPanel>
                     </c:Card>
                 </StackPanel>
@@ -523,7 +523,7 @@
                     <c:Card Title="{t:T 'Stream window'}" Margin="0,12,0,0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,12"
-                                       Text="{t:T 'For streaming apps without a transparent browser source (TikTok LIVE Studio, Streamlabs and others): open the stream window, add it with Window capture (the window is called CouchSubs Stream) and remove its background with a Chroma key filter.'}" />
+                                       Text="{t:T 'For streaming apps without a transparent browser source (TikTok LIVE Studio, Streamlabs and others): open the stream window, add it with Window capture (the window is called ViceDub Stream) and remove its background with a Chroma key filter.'}" />
                             <DockPanel Margin="0,0,0,12">
                                 <TextBlock Text="{t:T 'Background'}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                 <ComboBox x:Name="StreamBackgroundChoice" Width="180" HorizontalAlignment="Left" SelectionChanged="OnStreamBackground">
@@ -562,9 +562,9 @@
                                 </ComboBox>
                             </StackPanel>
                             <TextBlock x:Name="WindowSourceHint" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                       Text="{t:T 'Play in PS Remote Play or chiaki-ng on this PC; CouchSubs reads only that window, so no second account is needed. Show the subtitles on the computer screen.'}" />
+                                       Text="{t:T 'Play in PS Remote Play or chiaki-ng on this PC; ViceDub reads only that window, so no second account is needed. Show the subtitles on the computer screen.'}" />
                             <StackPanel x:Name="CaptureWindowPanel" Margin="0,12,0,0" Visibility="Collapsed">
-                                <TextBlock Text="{t:T 'Open an OBS projector or game window, then select it below. Only that window is read: CouchSubs never switches to the whole desktop when it closes.'}"
+                                <TextBlock Text="{t:T 'Open an OBS projector or game window, then select it below. Only that window is read: ViceDub never switches to the whole desktop when it closes.'}"
                                            Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,8" />
                                 <DockPanel>
                                     <Button Content="{t:T 'Refresh windows'}" DockPanel.Dock="Right" Margin="10,0,0,0"
@@ -586,7 +586,7 @@
                                 <Button x:Name="ChiakiDownloadButton" Content="{t:T 'Download chiaki-ng'}" HorizontalAlignment="Right" Click="OnDownloadChiaki" />
                             </Grid>
                             <TextBlock x:Name="Ps5SourceHint" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                       Text="{t:T 'CouchSubs connects to the PS5 with the second account. Sony\'s PS Remote Play can\'t be used at the same time.'}" />
+                                       Text="{t:T 'ViceDub connects to the PS5 with the second account. Sony\'s PS Remote Play can\'t be used at the same time.'}" />
                             <!-- PS5 seçili ama ikinci hesap ya da PS5 eşleşmesi yok: sihirbazı ikinci hesap adımından açar. -->
                             <Grid x:Name="Ps5LinkPanel" Margin="0,12,0,0">
                                 <TextBlock Text="{t:T 'The PS5 is not linked yet. Sign in with the second account and pair the PS5.'}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,170,0" />
@@ -615,7 +615,7 @@
                     <c:Card>
                         <StackPanel>
                             <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,12"
-                                       Text="{t:T 'Only needed if the second account has a login passcode on the PS5. CouchSubs enters it when the PS5 asks. It is stored encrypted on this PC.'}" />
+                                       Text="{t:T 'Only needed if the second account has a login passcode on the PS5. ViceDub enters it when the PS5 asks. It is stored encrypted on this PC.'}" />
                             <StackPanel x:Name="NewPasscode" Orientation="Horizontal">
                                 <PasswordBox x:Name="PasscodeBox" Width="160" MaxLength="4" VerticalContentAlignment="Center" />
                                 <Button Content="{t:T 'Save'}" Margin="12,0,0,0" Click="OnPasscodeSave" />
@@ -630,9 +630,9 @@
                     </c:Card>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="{t:T 'About CouchSubs'}">
+            <TabItem Header="{t:T 'About ViceDub'}">
                 <StackPanel>
-                    <TextBlock Text="{t:T 'About CouchSubs'}" Style="{StaticResource DisplayText}" Margin="0,0,0,12" />
+                    <TextBlock Text="{t:T 'About ViceDub'}" Style="{StaticResource DisplayText}" Margin="0,0,0,12" />
                     <s:TvAppCard Margin="0,0,0,12" />
                     <!-- Uygulamanın görünümü: koyu (varsayılan), açık ya da Windows'un temasıyla aynı; anında uygulanır. -->
                     <c:Card Margin="0,0,0,12">
@@ -647,7 +647,7 @@
                     </c:Card>
                     <c:Card>
                         <Grid>
-                            <Button Content="{t:T 'About CouchSubs'}" Click="OnAbout" />
+                            <Button Content="{t:T 'About ViceDub'}" Click="OnAbout" />
                             <Button Content="{t:T 'Set up again…'}" HorizontalAlignment="Right" Foreground="{DynamicResource dangerBrush}" Click="OnReset" />
                         </Grid>
                     </c:Card>

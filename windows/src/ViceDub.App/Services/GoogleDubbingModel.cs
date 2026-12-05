@@ -2,14 +2,14 @@
 
 using System.IO;
 using System.Net.Http;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.Shell;
+using ViceDub.Core.Dubbing;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 
 /// <summary>
 /// Google Cloud Text-to-Speech, Chirp 3 HD sesleri. İndirme yok; kullanıcının API anahtarı şifreli depoda (secure.dat,
-/// DPAPI) durur. Seslendirilen satırlar %LOCALAPPDATA%\CouchSubs-Dublaj\tts-cache\google altında saklanır. Pocket TTS
+/// DPAPI) durur. Seslendirilen satırlar %LOCALAPPDATA%\ViceDub-Dublaj\tts-cache\google altında saklanır. Pocket TTS
 /// kuruluysa Google'ın yanıt vermediği satırlar onunla okunur.
 /// </summary>
 internal sealed class GoogleDubbingModel(PocketDubbingModel? pocket) : IDubbingModel

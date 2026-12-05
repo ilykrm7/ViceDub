@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 using System.Text.RegularExpressions;
-using CouchSubs.Core;
+using ViceDub.Core;
 
 namespace ViceDub.App.Services;
 

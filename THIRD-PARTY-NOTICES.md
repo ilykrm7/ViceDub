@@ -1,8 +1,8 @@
 # Third-party notices / Üçüncü taraf bileşenler
 
-CouchSubs is licensed under the GNU AGPL-3.0 (see [LICENSE](LICENSE)). It includes or downloads the
-following third-party components. Full source code for CouchSubs, including the build scripts that
-produce the bundled libraries, is available at https://github.com/yorulmazsinan/couchsubs.
+ViceDub is licensed under the GNU AGPL-3.0 (see [LICENSE](LICENSE)). It includes or downloads the
+following third-party components. Full source code for ViceDub, including the build scripts that
+produce the bundled libraries, is in this repository: https://github.com/ilykrm7/ViceDub.
 
 ## Bundled in the Mac and Windows apps
 
@@ -22,25 +22,25 @@ produce the bundled libraries, is available at https://github.com/yorulmazsinan/
 | .NET runtime (Mac TV install helper, Native AOT) | MIT | https://github.com/dotnet/runtime |
 | pocket-tts (Turkish dubbing voice engine, unmodified release binary; includes xn-ptts, Apache-2.0, and SentencePiece, Apache-2.0) | MIT, Copyright (c) Kyutai | https://github.com/kyutai-labs/pocket-tts |
 
-The Android phone app (`couchsubs-android`, experimental "install the TV app from this phone") contains a Kotlin port of
+The Android phone app (`vicedub-android`, experimental "install the TV app from this phone") contains a Kotlin port of
 the TizenSdb.Core sdb protocol and package signing and of the Apps2Samsung sign-in and certificate flow
-(`app/src/main/java/com/couchsubs/mobile/tv/samsung/`), under the same MIT terms below. For installing on Android TV it
+(`app/src/main/java/com/vicedub/mobile/tv/samsung/`), under the same MIT terms below. For installing on Android TV it
 bundles Bouncy Castle (`bctls`, `bcpkix`, `bcprov`, `bcutil`; MIT, Copyright (c) The Legion of the Bouncy Castle Inc.,
 https://www.bouncycastle.org) for the TLS 1.3 of ADB wireless debugging, and the released Android TV app
-(`CouchSubs-androidtv.apk`, part of CouchSubs). For installing on LG TVs it bundles JSch (mwiede/jsch fork; BSD-3-Clause,
+(`ViceDub-androidtv.apk`, part of ViceDub). For installing on LG TVs it bundles JSch (mwiede/jsch fork; BSD-3-Clause,
 Copyright (c) 2002-2018 ymnk, JCraft, Inc., https://github.com/mwiede/jsch) for the developer-mode SSH connection, and the
-released LG TV app (`com.couchsubs.tv_*_all.ipk`, part of CouchSubs).
+released LG TV app (`com.vicedub.tv_*_all.ipk`, part of ViceDub).
 
-The iPhone app (`couchsubs-ios`, "install the TV app from this phone") contains a Swift port of the same TizenSdb.Core and
-Apps2Samsung code (`CouchSubs/TVInstall/`), under the same MIT terms below. It uses only Apple's frameworks (Security,
+The iPhone app (`vicedub-ios`, "install the TV app from this phone") contains a Swift port of the same TizenSdb.Core and
+Apps2Samsung code (`ViceDub/TVInstall/`), under the same MIT terms below. It uses only Apple's frameworks (Security,
 CryptoKit, CommonCrypto, Network) for TLS and signing. For LG TVs it contains its own minimal SSH client
-(`CouchSubs/TVInstall/SshClient.swift`, part of CouchSubs under AGPL-3.0; written from RFC 4253/4252/4254, no third-party
+(`ViceDub/TVInstall/SshClient.swift`, part of ViceDub under AGPL-3.0; written from RFC 4253/4252/4254, no third-party
 SSH code), negotiating the same algorithms JSch uses with LG TVs. It bundles the released Android TV and LG TV apps and the Samsung CA
 certificates below.
 
 Samsung developer CA certificates (`vd_tizen_dev_author_ca`, `author_ca`, `vd_tizen_dev_public2`, `public2`) are
 redistributed unmodified from Tizen Studio, solely so that the TV app can be signed for the user's own Samsung TV. They
-are the property of Samsung Electronics Co., Ltd. and are not covered by the CouchSubs license.
+are the property of Samsung Electronics Co., Ltd. and are not covered by the ViceDub license.
 
 MIT License text (TizenSdb.Core, Apps2Samsung): Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -54,7 +54,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 
 ## Game translation packs
 
-The packs in `core/Sources/CouchSubsCore/Resources/packs` contain only hashed keys and Turkish text; no game text is
+The packs in `core/Sources/ViceDubCore/Resources/packs` contain only hashed keys and Turkish text; no game text is
 included. The Elden Ring pack (`elden-ring.json.gz`) was translated with Claude (Claude ile çevrildi) from the
 English text dumps of the [Carian Archive](https://github.com/AsteriskAmpersand/Carian-Archive) (base game) and
 [Impaler's Archive](https://github.com/ividyon/Impalers-Archive) (Shadow of the Erdtree). Its terminology follows the
@@ -72,7 +72,7 @@ The Marvel's Spider-Man 2 pack (`marvels-spider-man-2.json.gz`) was translated w
 the English [Marvel's Spider-Man 2 script](https://marvels-spider-man.fandom.com/wiki/Marvel%27s_Spider-Man_2_script)
 and [menu transcript](https://marvels-spider-man.fandom.com/wiki/Marvel%27s_Spider-Man_2_menu_transcript) on the
 Marvel's Spider-Man Wiki (Fandom, text under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/), by its
-contributors), and from English lines CouchSubs users read on screen (shared subtitle pool). Marvel's Spider-Man 2 is
+contributors), and from English lines ViceDub users read on screen (shared subtitle pool). Marvel's Spider-Man 2 is
 a trademark of Marvel and Sony Interactive Entertainment LLC.
 
 ## Windows app only
@@ -110,16 +110,16 @@ runtime are in `windows/xbox-bridge/licenses/` in the source tree and `xbox-brid
 The Xbox helper adapts Greenlight's home-streaming protocol sequence; the full Greenlight application is not bundled.
 
 The Visual C++ runtime DLLs are Microsoft's redistributable files, copied unmodified from the Visual Studio
-`VC\Redist\MSVC\…\x64\Microsoft.VC14x.CRT` folder and placed next to `CouchSubs.exe` (app-local deployment, as
-Microsoft documents). They are system libraries in the sense of the GPL and are not covered by CouchSubs' AGPL license.
+`VC\Redist\MSVC\…\x64\Microsoft.VC14x.CRT` folder and placed next to `ViceDub.exe` (app-local deployment, as
+Microsoft documents). They are system libraries in the sense of the GPL and are not covered by ViceDub' AGPL license.
 
 `DirectML.dll` is Microsoft's redistributable file from the `Microsoft.AI.DirectML` NuGet package, distributed
-unmodified next to `CouchSubs.exe`. Its license terms (in the package as `LICENSE.txt`) allow redistribution only in
-applications for Windows and Xbox; it is not covered by CouchSubs' AGPL license.
+unmodified next to `ViceDub.exe`. Its license terms (in the package as `LICENSE.txt`) allow redistribution only in
+applications for Windows and Xbox; it is not covered by ViceDub' AGPL license.
 
 FFmpeg is built from the unmodified upstream release with the configuration in
-`.github/workflows/windows.yml`. You can rebuild `couchsubs_native.dll` with your own FFmpeg build using
-`windows/native/CMakeLists.txt` and place it next to `CouchSubs.exe`.
+`.github/workflows/windows.yml`. You can rebuild `vicedub_native.dll` with your own FFmpeg build using
+`windows/native/CMakeLists.txt` and place it next to `ViceDub.exe`.
 
 ## Downloaded on first use (Windows)
 
@@ -129,7 +129,7 @@ FFmpeg is built from the unmodified upstream release with the configuration in
 | PP-OCRv6 small text detection and recognition models (advanced text recognition, Windows option only) | Apache-2.0, Baidu / PaddlePaddle | https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx, https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx (pinned revision) |
 | NVIDIA CUDA 12.8 cuBLAS and runtime (Windows GPU option only) | NVIDIA CUDA Toolkit license; downloaded license at `cuda-12.8/CUDA-LICENSE.txt` | https://developer.download.nvidia.com/compute/cuda/redist/ |
 
-The model is downloaded as a SHA-256-verified CTranslate2 float16 conversion from the pinned source above. CouchSubs uses int8 computation on CPU and float16 on a compatible NVIDIA CUDA GPU.
+The model is downloaded as a SHA-256-verified CTranslate2 float16 conversion from the pinned source above. ViceDub uses int8 computation on CPU and float16 on a compatible NVIDIA CUDA GPU.
 
 The PP-OCRv6 models are downloaded unmodified from the pinned revisions above and verified with SHA-256 before use.
 
@@ -139,7 +139,7 @@ The PP-OCRv6 models are downloaded unmodified from the pinned revisions above an
 |---|---|---|
 | Pocket TTS Turkish (model weights, tokenizer and six synthetic voices) | CC BY 4.0, by wite-tech, based on Kyutai's Pocket TTS (CC BY 4.0) | https://huggingface.co/wite-tech/pocket-tts-turkish |
 
-The model and voices are used unmodified. CouchSubs shortens long pauses in the generated audio. The voices are
+The model and voices are used unmodified. ViceDub shortens long pauses in the generated audio. The voices are
 synthetic and are not recordings of real people.
 
 ## Mac app
@@ -160,5 +160,5 @@ notices for the ported projects are in `windows/xbox-bridge/licenses/`.
 
 ## Trademarks
 
-CouchSubs is not affiliated with or endorsed by Sony Interactive Entertainment. "PlayStation" and "PS5"
+ViceDub is not affiliated with or endorsed by Sony Interactive Entertainment. "PlayStation" and "PS5"
 are trademarks of Sony Interactive Entertainment Inc. LG and webOS are trademarks of LG Electronics Inc.

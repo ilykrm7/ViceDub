@@ -1,8 +1,7 @@
 # Third-party notices added by ViceDub / ViceDub'ın eklediği bileşenler
 
-ViceDub is a modified version of CouchSubs (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the components
-it inherits). The components below are used only by ViceDub. ViceDub does not bundle the game translation packs listed
-in THIRD-PARTY-NOTICES.md.
+The components below are used by ViceDub in addition to those listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+ViceDub does not bundle the game translation packs listed there. Copyright for portions of the program is in [NOTICE](NOTICE).
 
 ## Local Turkish dubbing (downloaded on first use, not bundled)
 

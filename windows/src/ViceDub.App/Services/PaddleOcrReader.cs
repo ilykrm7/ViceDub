@@ -2,7 +2,7 @@
 
 using System.IO;
 using System.Runtime.InteropServices;
-using CouchSubs.Core;
+using ViceDub.Core;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 

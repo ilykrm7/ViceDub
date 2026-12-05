@@ -1,8 +1,8 @@
 ﻿// SPDX-License-Identifier: AGPL-3.0-only
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views.Steps;
 

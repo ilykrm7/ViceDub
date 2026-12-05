@@ -8,9 +8,9 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Navigation;
 using ViceDub.App.Services;
-using CouchSubs.Core;
-using CouchSubs.Core.LgTv;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.LgTv;
+using ViceDub.Shell;
 using Microsoft.Win32;
 
 namespace ViceDub.App.Views;
@@ -423,7 +423,7 @@ public partial class SettingsWindow : Window
         var engine = SelectedEngine;
         EngineHint.Text = text[engine switch
         {
-            TranslationEngine.Free => "Free. The translation model built into CouchSubs runs on this computer; subtitle text never leaves it.",
+            TranslationEngine.Free => "Free. The translation model built into ViceDub runs on this computer; subtitle text never leaves it.",
             TranslationEngine.DeepL => "Optional. With your own free DeepL key, translations read more naturally. Subtitle text is sent to DeepL; when DeepL cannot be reached, the translation model on this computer takes over.",
             TranslationEngine.Gemini => "Google's AI translates with the game's tone and keeps names as they are. Subtitle text is sent to Google with your own key, and any cost is billed to your Google account. When Gemini cannot be reached, the free translation takes over.",
             TranslationEngine.OpenAi => "OpenAI's AI translates with the game's tone and keeps names as they are. Subtitle text is sent to OpenAI with your own key, and any cost is billed to your OpenAI account. When OpenAI cannot be reached, the free translation takes over.",
@@ -1045,7 +1045,7 @@ public partial class SettingsWindow : Window
         if (area == 0) return;
         var action = area switch { 1 => HotkeyAction.ExtraRegion1, 2 => HotkeyAction.ExtraRegion2, _ => HotkeyAction.ExtraRegion3 };
         AreaHint.Text = HotkeyText.Sentence(controller.Settings, action,
-            "Draw the area to translate, for example a quest panel. While you play, press its shortcut (%@) to read and translate it once. Choose where the result shows. It works even when CouchSubs is in the background.");
+            "Draw the area to translate, for example a quest panel. While you play, press its shortcut (%@) to read and translate it once. Choose where the result shows. It works even when ViceDub is in the background.");
     }
 
     /// <summary>Kısayolların geçtiği bütün metinler ve Kısayollar'daki düğmeler kullanıcının seçtiği tuşları gösterir.</summary>

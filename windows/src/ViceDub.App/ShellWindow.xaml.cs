@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using ViceDub.App.Services;
 using ViceDub.App.Views;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 using Microsoft.Win32;
 
 namespace ViceDub.App;

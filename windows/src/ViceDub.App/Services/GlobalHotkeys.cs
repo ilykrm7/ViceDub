@@ -2,7 +2,7 @@
 
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 
@@ -74,7 +74,7 @@ public sealed partial class GlobalHotkeys : IDisposable
     }
 
     /// <summary>
-    /// Tuş şu an başka bir uygulamada kullanılmıyor mu. Ayarlar yeni tuşu beklerken CouchSubs kendi kısayollarını bırakır
+    /// Tuş şu an başka bir uygulamada kullanılmıyor mu. Ayarlar yeni tuşu beklerken ViceDub kendi kısayollarını bırakır
     /// (<see cref="AppController.HotkeysPaused"/>), bu yüzden alınamayan tuşu başka bir uygulama tutuyordur.
     /// </summary>
     public static bool IsAvailable(IntPtr window, HotkeyKey key)

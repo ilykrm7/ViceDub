@@ -4,8 +4,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:ViceDub.App.Controls"
              xmlns:t="clr-namespace:ViceDub.App.Theme">
-    <c:StepLayout x:Name="Layout" Title="{t:T 'Welcome to CouchSubs'}"
-                  Message="{t:T 'CouchSubs reads the English subtitles of your PS5 games and shows a Turkish translation on your TV, on top of the game. You keep playing on the TV with your own controller.'}">
+    <c:StepLayout x:Name="Layout" Title="{t:T 'Welcome to ViceDub'}"
+                  Message="{t:T 'ViceDub reads the English subtitles of your PS5 games and shows a Turkish translation on your TV, on top of the game. You keep playing on the TV with your own controller.'}">
         <StackPanel>
             <c:Card Title="{t:T 'Choose your console'}">
                 <StackPanel>

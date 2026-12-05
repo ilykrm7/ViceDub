@@ -4,8 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Navigation;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views.Steps;
 
@@ -34,7 +34,7 @@ public partial class XboxLoginStep : UserControl
             CopyCode();
             Link.NavigateUri = challenge.Url;
             LinkText.Text = challenge.Url.Host.Replace("www.", "") + challenge.Url.AbsolutePath.TrimEnd('/');
-            Steps.Text = text["1. The code is copied and microsoft.com/link is open in your browser. If it didn't open, click the link above.\n2. Paste the code, sign in with the Microsoft account you use on your Xbox and allow access.\n3. Come back to CouchSubs; sign-in finishes on its own."];
+            Steps.Text = text["1. The code is copied and microsoft.com/link is open in your browser. If it didn't open, click the link above.\n2. Paste the code, sign in with the Microsoft account you use on your Xbox and allow access.\n3. Come back to ViceDub; sign-in finishes on its own."];
             CodePanel.Visibility = Visibility.Visible;
             Status.Text = text["Waiting for the sign-in to finish…"];
             await Controller.CompleteXboxLoginAsync();

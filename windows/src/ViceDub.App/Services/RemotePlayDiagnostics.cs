@@ -2,13 +2,13 @@
 
 using System.Collections.Concurrent;
 using System.IO;
-using CouchSubs.Core;
-using CouchSubs.RemotePlay;
+using ViceDub.Core;
+using ViceDub.RemotePlay;
 
 namespace ViceDub.App.Services;
 
 /// <summary>
-/// PS5 bağlantısının (libchiaki) günlüğünü %LOCALAPPDATA%\CouchSubs\remoteplay.log dosyasına yazar. PS5 "Yeniden
+/// PS5 bağlantısının (libchiaki) günlüğünü %LOCALAPPDATA%\ViceDub\remoteplay.log dosyasına yazar. PS5 "Yeniden
 /// bağlanıyor…"da kalınca sebep buradan görülür. Satırlar yerel kütüphanenin iş parçacığını bekletmeden arka planda
 /// yazılır; dosya 1 MB'yi geçince eski yarısı silinir.
 /// </summary>

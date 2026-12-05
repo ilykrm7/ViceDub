@@ -6,9 +6,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using CouchSubs.Core;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.Dubbing;
+using ViceDub.Shell;
 using ViceDub.App.Controls;
 
 namespace ViceDub.App.Views;

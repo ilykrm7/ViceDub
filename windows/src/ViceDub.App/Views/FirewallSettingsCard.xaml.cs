@@ -2,8 +2,8 @@
 
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 
@@ -31,7 +31,7 @@ public partial class FirewallSettingsCard : UserControl
         var text = Localizer.Current;
         Visibility = Visibility.Visible;
         Status.Text = known.HasRule
-            ? text["Local-network permission is ready for CouchSubs on Private networks."]
+            ? text["Local-network permission is ready for ViceDub on Private networks."]
             : text["Configure local-network permission for TV and PS5 connections on a trusted Private network."];
         Allow.Visibility = known.HasRule ? Visibility.Collapsed : Visibility.Visible;
         PublicHint.Visibility = known.PublicNetwork ? Visibility.Visible : Visibility.Collapsed;

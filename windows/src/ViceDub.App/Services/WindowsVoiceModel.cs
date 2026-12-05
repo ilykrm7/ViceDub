@@ -2,8 +2,8 @@
 
 using System.IO;
 using System.Runtime.InteropServices.WindowsRuntime;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.Shell;
+using ViceDub.Core.Dubbing;
+using ViceDub.Shell;
 using Windows.Media.SpeechSynthesis;
 
 namespace ViceDub.App.Services;

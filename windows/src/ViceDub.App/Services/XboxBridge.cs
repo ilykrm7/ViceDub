@@ -5,8 +5,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 
@@ -165,7 +165,7 @@ public sealed class XboxService : IXboxService, IDisposable
             item.GetProperty("model").GetString() ?? "Xbox", item.GetProperty("streamingEnabled").GetBoolean())).ToArray();
     }
 
-    public CouchSubs.RemotePlay.IStreamSession MakeStream(XboxConsole console, string token, bool legacyFrameRate, bool playAudio) =>
+    public ViceDub.RemotePlay.IStreamSession MakeStream(XboxConsole console, string token, bool legacyFrameRate, bool playAudio) =>
         new XboxStreamSession(bridge, console, token, refreshed => TokenUpdated?.Invoke(refreshed), legacyFrameRate, playAudio);
 
     public void Dispose() => bridge.Dispose();

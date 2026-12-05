@@ -6,8 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ViceDub.App.Controls;
 using ViceDub.App.Views.Steps;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 
@@ -75,7 +75,7 @@ public partial class OnboardingView : UserControl
     /// <summary>Adımların adları: her adımın kendi başlığı.</summary>
     private string StepTitle(OnboardingStep step) => step switch
     {
-        OnboardingStep.Welcome => "Welcome to CouchSubs",
+        OnboardingStep.Welcome => "Welcome to ViceDub",
         OnboardingStep.SecondAccount => "A second PSN account",
         OnboardingStep.PsnLogin => controller.IsXbox ? "Sign in to Xbox" : "Sign in with the second account",
         OnboardingStep.Console => controller.IsXbox ? "Choose your Xbox" : "Connect your PS5",

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 

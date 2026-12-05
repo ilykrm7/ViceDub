@@ -4,8 +4,8 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using ViceDub.App.Services;
 using ViceDub.App.Theme;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App;
 

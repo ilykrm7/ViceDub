@@ -7,9 +7,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using ViceDub.App.Services;
-using CouchSubs.Core;
-using CouchSubs.Shell;
-using Frame = CouchSubs.Core.Frame;
+using ViceDub.Core;
+using ViceDub.Shell;
+using Frame = ViceDub.Core.Frame;
 
 namespace ViceDub.App.Views;
 

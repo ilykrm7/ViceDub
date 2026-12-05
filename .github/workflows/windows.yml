@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # ViceDub (Windows): yerel DLL'i (libchiaki + FFmpeg) MSYS2 ile kaynaktan derler, .NET testlerini koşar, uygulamayı
 # yayınlar ve kurulum dosyasını (Velopack) üretir. "v*" etiketinde dosyalar GitHub sürümüne yüklenir.
-# CouchSubs'ın windows.yml'inden uyarlandı (Xbox, TV paketleri ve ekran görüntüleri çıkarıldı; uv ve OmniVoice eklendi).
 name: windows
 
 on:
@@ -102,11 +101,11 @@ jobs:
         run: cmake --build build/native
 
       - name: Yerel testler
-        run: build/native/couchsubs_native_test.exe windows/native/tests/sample-1080p.h264
+        run: build/native/vicedub_native_test.exe windows/native/tests/sample-1080p.h264
 
       - name: DLL yalnız Windows'un kendi DLL'lerine bağlı olmalı
         run: |
-          DLL=build/native/couchsubs_native.dll
+          DLL=build/native/vicedub_native.dll
           objdump -p "$DLL" | grep 'DLL Name' | tee deps.txt
           allowed='^(kernel32|user32|advapi32|shell32|ole32|oleaut32|gdi32|ws2_32|wsock32|iphlpapi|bcrypt|bcryptprimitives|crypt32|secur32|normaliz|msvcrt|ntdll|api-ms-win-.*|ucrtbase)\.dll$'
           bad=$(awk '{print tolower($3)}' deps.txt | grep -Ev "$allowed" || true)
@@ -119,7 +118,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: vicedub-native
-          path: build/native/couchsubs_native.dll
+          path: build/native/vicedub_native.dll
           if-no-files-found: error
 
   dotnet:
@@ -205,7 +204,7 @@ jobs:
         shell: pwsh
         run: |
           $dir = Resolve-Path publish/ViceDub
-          foreach ($f in "ViceDub.exe", "couchsubs_native.dll", "tts/pocket-tts.exe", "uv/uv.exe", "ct2/python.exe", "ct2/worker.py",
+          foreach ($f in "ViceDub.exe", "vicedub_native.dll", "tts/pocket-tts.exe", "uv/uv.exe", "ct2/python.exe", "ct2/worker.py",
                          "omnivoice/server.py", "omnivoice/requirements.txt", "omnivoice/requirements-torch.txt", "omnivoice/voices/jason-3205-e16101fa.wav",
                          "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll") {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "$f yayın klasöründe yok" }
@@ -216,11 +215,11 @@ jobs:
       - name: CTranslate2 gerçek model testi
         shell: pwsh
         run: |
-          $env:COUCHSUBS_DOWNLOAD_TEST_MODELS = '1'
-          $env:COUCHSUBS_CT2_RUNTIME = (Resolve-Path publish/ViceDub/ct2).Path
+          $env:VICEDUB_DOWNLOAD_TEST_MODELS = '1'
+          $env:VICEDUB_CT2_RUNTIME = (Resolve-Path publish/ViceDub/ct2).Path
           $env:CUDA_VISIBLE_DEVICES = '-1'
-          $env:COUCHSUBS_TEST_EXPECT_GPU_FALLBACK = '1'
-          dotnet test windows/tests/CouchSubs.Translation.Tests/CouchSubs.Translation.Tests.csproj -c Release --no-build -m:1 --filter 'FullyQualifiedName~TranslationIntegrationTests'
+          $env:VICEDUB_TEST_EXPECT_GPU_FALLBACK = '1'
+          dotnet test windows/tests/ViceDub.Translation.Tests/ViceDub.Translation.Tests.csproj -c Release --no-build -m:1 --filter 'FullyQualifiedName~TranslationIntegrationTests'
 
       # Kurulum dosyası ve uygulama içi güncelleme paketleri (Velopack, MIT). Etikette önceki sürüm indirilir, yalnız
       # değişen parçalar (delta) da üretilir. Uygulama verisi %LOCALAPPDATA%\ViceDub'da, kurulum ViceDubApp'te: ayrı kalır.
@@ -276,19 +275,32 @@ jobs:
         # Güncelleme denetimi (Velopack) ön sürümleri görmez: beta da normal sürüm olarak yayınlanır, adında "beta" yazar.
         run: |
           cat > notes.md <<'NOTES'
-          **Beta sürüm.** Sorun ve önerilerini Issues sayfasına yazabilirsin.
+          **ViceDub 1.0.0.** Live Turkish subtitles and AI dubbing for GTA 6 on PS5 through Remote Play. It does not touch game files. Delay is about 1–2 seconds. Mouths are not synced.
+
+          **Install**
+          1. Download and open `ViceDub-Setup.exe`.
+          2. If Windows says it protected your PC, choose **More info › Run anyway**. The build is not code-signed; GitHub built it from this repository.
+          3. Finish the first-run setup: game window, translation, Turkish voice, in-game subtitles with speaker names on.
+
+          **Requirements:** Windows 10/11, a PS5, and PS Remote Play or chiaki-ng on this PC. In the game, turn subtitles and speaker names on.
+
+          **Turkish voice:** NVIDIA GTX 16xx / RTX 20xx or newer, at least 4 GB, for the high-quality voice (about 6.5 GB downloaded once, about 7 GB on disk). Other PCs use the light voice (440 MB).
+
+          `ViceDub-Portable.zip` is the no-install build. `SHA256SUMS.txt` is the SHA-256 of `ViceDub-Setup.exe`.
+
+          ---
+
+          **ViceDub 1.0.0.** PS5'te GTA 6 için Remote Play üzerinden canlı Türkçe altyazı ve yapay zekâ dublajı. Oyun dosyalarına dokunmaz. Gecikme yaklaşık 1–2 saniyedir. Ağız senkronu yoktur.
 
           **Kurulum**
-          1. `ViceDub-Setup.exe`'yi indirip aç.
-          2. Windows "Windows kişisel bilgisayarınızı korudu" derse **Ek bilgi › Yine de çalıştır**'a bas. Uygulama henüz dijital imzalı değil; dosya bu depodaki açık koddan GitHub'da derlendi.
-          3. İlk açılıştaki kurulumu izle: oyun penceresi, çeviri, Türkçe ses, oyundaki ayarlar.
+          1. `ViceDub-Setup.exe` dosyasını indirip aç.
+          2. Windows "kişisel bilgisayarınızı korudu" derse **Ek bilgi › Yine de çalıştır**. Kurulum henüz imzasız; dosya bu depodaki koddan GitHub'da derlenir.
+          3. İlk kurulumu bitir: oyun penceresi, çeviri, Türkçe ses, oyunda altyazı ve konuşan adı açık.
 
-          **Gerekenler:** Windows 10/11, PS5 ve bu bilgisayarda PS Remote Play ya da chiaki-ng, oyunda altyazı ve konuşan adı açık.
+          **Gerekenler:** Windows 10/11, PS5 ve bu bilgisayarda PS Remote Play ya da chiaki-ng.
 
-          **Türkçe ses:** NVIDIA GTX 16xx / RTX 20xx ve üstü (en az 4 GB) için yüksek kalite: bir kez ~6,5 GB indirir, diskte ~7 GB. Diğer bilgisayarlarda hafif ses (440 MB).
+          **Türkçe ses:** NVIDIA GTX 16xx / RTX 20xx ve üstü (en az 4 GB) için yüksek kalite: bir kez ~6,5 GB iner, diskte ~7 GB. Diğer bilgisayarlarda hafif ses (440 MB).
 
-          `ViceDub-Portable.zip`: kurulumsuz sürüm.
-
-          `SHA256SUMS.txt`: `ViceDub-Setup.exe` özeti (SHA-256). İndirdikten sonra `Get-FileHash ViceDub-Setup.exe -Algorithm SHA256` ile karşılaştır.
+          `ViceDub-Portable.zip`: kurulumsuz sürüm. `SHA256SUMS.txt`: `ViceDub-Setup.exe` özeti (SHA-256).
           NOTES
           gh release create "$GITHUB_REF_NAME" installer/* --repo "$GITHUB_REPOSITORY" --title "ViceDub ${GITHUB_REF_NAME#v}" --notes-file notes.md

@@ -63,12 +63,6 @@ Once the repository is public, ViceDub checks GitHub Releases at most once a day
 
 **Where are the logs?** `%LOCALAPPDATA%\ViceDub\` — `hata.log` (crashes), `altyazi.log` (subtitle decisions), `remoteplay.log` (the window or the PS5 session). Attach them to a bug report.
 
-## ViceDub vs CouchSubs
-
-ViceDub is a Windows fork of [CouchSubs](https://github.com/yorulmazsinan/couchsubs) by Sinan Yorulmaz (© 2026, AGPL-3.0). CouchSubs is the upstream project: it reads a console picture, OCRs subtitles, and translates them for a TV or a window, with a much wider set of games and platforms.
-
-ViceDub keeps that pipeline and narrows it. It is aimed at GTA 6 on a PS5, played through Remote Play or chiaki-ng on the same PC, with Turkish subtitles and Turkish speech. It does not ship other games' translation packs, and it does not upload lines to CouchSubs' shared pool. Thank you to CouchSubs for the reader, the translators, and the years of subtitle-timing work this stands on.
-
 ## Known limitations
 
 - About 1–2 seconds of delay. Mouths are not synced.
@@ -82,7 +76,7 @@ ViceDub keeps that pipeline and narrows it. It is aimed at GTA 6 on a PS5, playe
 
 ## License
 
-ViceDub is **GNU AGPL-3.0** ([LICENSE](LICENSE)). If you distribute a modified version, you share the source under the same license. ViceDub is built on CouchSubs (© 2026 Sinan Yorulmaz, AGPL-3.0) and has been modified since 2026-11-19 ([NOTICE](NOTICE)).
+ViceDub is **GNU AGPL-3.0** ([LICENSE](LICENSE)). If you distribute a modified version, you share the source under the same license. Copyright and modification notices are in [NOTICE](NOTICE).
 
 - Third-party notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), [THIRD-PARTY-NOTICES-VICEDUB.md](THIRD-PARTY-NOTICES-VICEDUB.md).
 - **OmniVoice model and the bundled reference voices** (k2-fsa) are **CC-BY-NC 4.0**: non-commercial use only. They are not inside the installer; the model is downloaded from Hugging Face on first use. Pocket TTS, used when there is no suitable GPU, is MIT.
@@ -97,7 +91,7 @@ dotnet build ViceDub.slnx -c Release
 dotnet test ViceDub.slnx -c Release --no-build -m:1
 ```
 
-.NET 10 SDK. The native library (`couchsubs_native.dll`: chiaki-ng + FFmpeg), the voice runtime, and the CTranslate2 runtime are produced by `.github/workflows/windows.yml` and are not in git.
+.NET 10 SDK. The native library (`vicedub_native.dll`: chiaki-ng + FFmpeg), the voice runtime, and the CTranslate2 runtime are produced by `.github/workflows/windows.yml` and are not in git.
 
 ---
 
@@ -133,10 +127,6 @@ Depo herkese açık olunca ViceDub günde bir kez yeni sürüme bakar. **Şimdi 
 - **Anahtar geçersiz.** [Google AI Studio](https://aistudio.google.com/apikey)'dan yeni anahtarı Ayarlar › Çeviri'ye yapıştır. Anahtar yalnız bu bilgisayarda durur.
 - **Disk dolu.** Ses motoru için yaklaşık 8 GB boş yer aç.
 - **Günlük.** `%LOCALAPPDATA%\ViceDub\` altındaki `hata.log`, `altyazi.log`, `remoteplay.log`. Hata bildirirken bunları ekle.
-
-### ViceDub ve CouchSubs
-
-ViceDub, Sinan Yorulmaz'ın [CouchSubs](https://github.com/yorulmazsinan/couchsubs) projesinin (© 2026, AGPL-3.0) Windows çatallamasıdır. CouchSubs altyazı okuma ve çeviri hattının aslıdır; birçok oyun ve platform için yazılmıştır. ViceDub o hattı GTA 6, PS5 Remote Play ve Türkçe sese indirger. Başka oyunların çeviri paketlerini taşımaz, satırları ortak havuza göndermez. Okuyucu, çevirmenler ve zamanlama için CouchSubs'a teşekkürler.
 
 ### Lisans
 

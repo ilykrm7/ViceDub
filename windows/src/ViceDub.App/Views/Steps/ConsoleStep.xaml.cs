@@ -5,9 +5,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using CouchSubs.Core;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views.Steps;
 

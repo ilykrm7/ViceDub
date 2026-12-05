@@ -3,8 +3,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 
@@ -78,7 +78,7 @@ public partial class AreaPage : UserControl
         ShowFrame(frame);
     }
 
-    private void ShowFrame(CouchSubs.Core.Frame? frame)
+    private void ShowFrame(ViceDub.Core.Frame? frame)
     {
         Region.Frame = frame;
         FrameState.Text = frame is null ? "görüntü yok · okuma başlayınca gelir" : $"{frame.Width}×{frame.Height} · canlı";

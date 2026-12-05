@@ -14,7 +14,7 @@ public static class WindowPlacement
 {
     public sealed record Bounds(double Left, double Top, double Width, double Height, bool Maximized);
 
-    private static string File => Path.Combine(global::CouchSubs.Core.DataFolder.Root, "vicedub-pencere.json");
+    private static string File => Path.Combine(global::ViceDub.Core.DataFolder.Root, "vicedub-pencere.json");
 
     public static void Save(Window window)
     {

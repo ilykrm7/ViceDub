@@ -5,7 +5,7 @@
              xmlns:c="clr-namespace:ViceDub.App.Controls"
              xmlns:t="clr-namespace:ViceDub.App.Theme"
              Visibility="Collapsed">
-    <c:Card Title="{t:T 'CouchSubs TV app'}">
+    <c:Card Title="{t:T 'ViceDub TV app'}">
         <StackPanel>
             <TextBlock x:Name="Status" TextWrapping="Wrap" />
             <TextBlock x:Name="Detail" Style="{StaticResource HintText}" Margin="0,4,0,0" Visibility="Collapsed" />
@@ -20,7 +20,7 @@
                 <TextBlock x:Name="SamsungHostStep" Style="{StaticResource HintText}" />
                 <TextBlock Style="{StaticResource HintText}" Text="{t:T '4. Restart the TV: hold the power button on the remote for about 2 seconds until the TV turns off, then turn it on again. This screen continues by itself.'}" />
                 <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" Text="{t:T 'Later you sign in once with a free Samsung account; Samsung needs it to sign the app for your TV.'}" />
-                <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" Text="{t:T 'If the TV keeps switching to HDMI 1 or another source while the CouchSubs TV app is open, turn off Anynet+ (HDMI-CEC) and Auto Source Switching on the TV: Settings › All Settings › Connection › External Device Manager.'}" />
+                <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" Text="{t:T 'If the TV keeps switching to HDMI 1 or another source while the ViceDub TV app is open, turn off Anynet+ (HDMI-CEC) and Auto Source Switching on the TV: Settings › All Settings › Connection › External Device Manager.'}" />
             </StackPanel>
             <StackPanel x:Name="AndroidSteps" Visibility="Collapsed" Margin="0,8,0,0">
                 <TextBlock Style="{StaticResource HintText}" Text="{t:T '1. On the TV, open Settings › Device Preferences › About (Google TV: Settings › System › About).'}" />
@@ -28,7 +28,6 @@
                 <TextBlock Style="{StaticResource HintText}" Text="{t:T '3. Go back to Device Preferences (Google TV: System) › Developer options and turn on USB debugging. Turn on Network debugging too if you see it.'}" />
                 <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" Text="{t:T 'Looking for the TV on the network…'}" />
                 <TextBlock Style="{StaticResource HintText}" Text="{t:T 'Menu names differ a little by brand. If the app is already on the TV, you can skip this step.'}" />
-                <Button HorizontalAlignment="Left" Margin="0,8,0,0" Content="{t:T 'Install with a USB stick instead'}" Click="OnGuide" />
             </StackPanel>
             <StackPanel x:Name="PassphraseArea" Visibility="Collapsed" Margin="0,8,0,0">
                 <TextBlock Style="{StaticResource HintText}" Text="{t:T 'Open the Developer Mode app on the TV, turn on Key Server and keep the app on screen. Type the Passphrase it shows.'}" />

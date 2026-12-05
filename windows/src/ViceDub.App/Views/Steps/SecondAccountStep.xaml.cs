@@ -3,7 +3,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views.Steps;
 

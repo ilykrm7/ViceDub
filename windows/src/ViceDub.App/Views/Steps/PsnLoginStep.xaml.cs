@@ -4,9 +4,9 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using CouchSubs.Core;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views.Steps;
 
@@ -42,7 +42,7 @@ public partial class PsnLoginStep : UserControl
         // Giriş penceresi WebView2 ile açılır; kurulum normalde onu da kurar, yine de eksikse çökmek yerine yol gösterilir.
         if (!PsnLoginWindow.IsBrowserAvailable())
         {
-            CouchSubs.RemotePlay.RemotePlayLog.Note("PSN girişi: WebView2 kurulu değil");
+            ViceDub.RemotePlay.RemotePlayLog.Note("PSN girişi: WebView2 kurulu değil");
             Error.Text = Localizer.Current["The sign-in window needs Microsoft's WebView2 component, which is missing on this computer. Install it from the page that just opened, then press Sign in again."];
             try { Process.Start(new ProcessStartInfo(PsnLoginWindow.BrowserDownloadUrl) { UseShellExecute = true }); }
             catch (Exception) { }

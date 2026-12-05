@@ -3,7 +3,7 @@
 using System.Collections;
 using System.ComponentModel;
 using System.Diagnostics;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 

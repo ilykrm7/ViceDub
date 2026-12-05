@@ -2,15 +2,16 @@
 
 using System.IO;
 using System.Text.Json;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.Dubbing;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 
 /// <summary>
 /// Yerel OmniVoice dublajı. Ses sunucusu uygulamayla gelir (omnivoice\server.py); Python ortamı ve model ilk kullanımda
 /// <see cref="VoiceEngineInstaller"/> ile kurulur ("indir" düğmesi). Ortamın yeri veri klasöründeki omnivoice.json'da yazar:
-/// <c>{"python": "...\\venv\\Scripts\\python.exe", "hfHome": "...\\hf"}</c> (ya da COUCHSUBS_OMNIVOICE_PYTHON ortam değişkeni;
+/// <c>{"python": "...\\venv\\Scripts\\python.exe", "hfHome": "...\\hf"}</c> (ya da VICEDUB_OMNIVOICE_PYTHON ortam değişkeni;
 /// VoiceStudio'nun ortamı da gösterilebilir).
 /// </summary>
 internal sealed class LocalDubbingModel(PocketDubbingModel? pocket, LocalTtsConfig? found) : ILocalDubbingModel
@@ -60,8 +61,8 @@ internal sealed class LocalDubbingModel(PocketDubbingModel? pocket, LocalTtsConf
     /// <summary>Bu bilgisayarda yerel motor kurulu mu: Python ortamı ve ses sunucusu yerinde mi. Değilse null.</summary>
     public static LocalTtsConfig? FindConfig()
     {
-        string? python = Environment.GetEnvironmentVariable("COUCHSUBS_OMNIVOICE_PYTHON");
-        string? hfHome = Environment.GetEnvironmentVariable("COUCHSUBS_OMNIVOICE_HF_HOME");
+        string? python = InstallMigration.Variable("VICEDUB_OMNIVOICE_PYTHON");
+        string? hfHome = InstallMigration.Variable("VICEDUB_OMNIVOICE_HF_HOME");
         try
         {
             if (File.Exists(ConfigFile))

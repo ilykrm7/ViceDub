@@ -3,8 +3,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 using ViceDub.App.Services;
 
 namespace ViceDub.App.Views;

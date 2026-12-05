@@ -14,8 +14,8 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using ViceDub.App.Services;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 
@@ -172,7 +172,7 @@ public sealed partial class SubtitleOverlayWindow : Window
     private double screenUntil;
 
     /// <summary>Ek alanların penceredeki çevirileri (kimlik → metin ve oyundaki yeri).</summary>
-    private readonly Dictionary<string, (string Text, CouchSubs.Core.TextBox? Box)> regions = [];
+    private readonly Dictionary<string, (string Text, ViceDub.Core.TextBox? Box)> regions = [];
 
     private void OnHidden() => Guard("gizleme", () =>
     {
@@ -307,7 +307,7 @@ public sealed partial class SubtitleOverlayWindow : Window
     }
 
     /// <summary>Ek alanın çevirisi: altyazıdan küçük, koyu zeminli kutu; oyundaki yazının bulunduğu yana yaslı.</summary>
-    private Border MakeRegionBox(string text, CouchSubs.Core.TextBox? area)
+    private Border MakeRegionBox(string text, ViceDub.Core.TextBox? area)
     {
         var style = controller.Settings.Style;
         var scale = Scale;

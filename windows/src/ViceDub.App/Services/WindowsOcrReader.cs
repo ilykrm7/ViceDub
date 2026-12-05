@@ -2,7 +2,7 @@
 
 using System.IO;
 using System.Runtime.InteropServices.WindowsRuntime;
-using CouchSubs.Core;
+using ViceDub.Core;
 using Windows.Globalization;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;

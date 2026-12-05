@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Navigation;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 

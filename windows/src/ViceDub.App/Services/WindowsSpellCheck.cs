@@ -2,7 +2,7 @@
 
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using CouchSubs.Core;
+using ViceDub.Core;
 
 namespace ViceDub.App.Services;
 

@@ -5,9 +5,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
-using CouchSubs.Core;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
 using Windows.Graphics.Capture;
 using Windows.Graphics.DirectX;
 using Windows.Graphics.DirectX.Direct3D11;
@@ -18,7 +18,7 @@ namespace ViceDub.App.Services;
 /// <summary>
 /// Görüntüyü PS5'e bağlanmadan, bu bilgisayarda açık olan Remote Play penceresinden alır (Windows.Graphics.Capture):
 /// Sony'nin PS Remote Play'i ya da açık kaynak chiaki-ng (bkz. <see cref="RemotePlayApp"/>). Oyun o uygulamada oynanır
-/// ya da izlenir; CouchSubs PS5'e ikinci bir Remote Play oturumu açmadığı için ikinci hesap gerekmez. Yalnız o pencere
+/// ya da izlenir; ViceDub PS5'e ikinci bir Remote Play oturumu açmadığı için ikinci hesap gerekmez. Yalnız o pencere
 /// yakalanır: üstündeki altyazı penceremiz okunmaz. Kareler <see cref="StreamSession"/>'ınkiler gibi
 /// <see cref="FrameReceived"/> ile gelir; okuma hattının geri kalanı aynıdır (Mac'teki RemotePlayWindowStream'in karşılığı).
 /// </summary>
@@ -303,7 +303,7 @@ public sealed class RemotePlayWindowStream : IStreamSession
                 || !Native.GetWindowRect(hwnd, out var rect)
                 || rect.Right - rect.Left < MinimumWidth || rect.Bottom - rect.Top < MinimumHeight) return true;
             Native.GetWindowThreadProcessId(hwnd, out var pid);
-            if (pid == Environment.ProcessId) return true; // CouchSubs altyazı penceresini seçip geri besleme oluşturma.
+            if (pid == Environment.ProcessId) return true; // ViceDub altyazı penceresini seçip geri besleme oluşturma.
             var title = WindowTitle(hwnd);
             if (title.Length == 0) return true;
             try

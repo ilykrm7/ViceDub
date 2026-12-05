@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# couchsubs_native.dll: libchiaki + FFmpeg (h264 çözücü, swscale) tek DLL'de, statik bağlı.
+# vicedub_native.dll: libchiaki + FFmpeg (h264 çözücü, swscale) tek DLL'de, statik bağlı.
 # Windows'ta MSYS2 mingw64 ile derlenir (.github/workflows/windows.yml); Mac'te de derlenir
 # (kod ve testler için; orada paylaşımlı kütüphane .dylib olur).
 #
 #   cmake -S windows/native -B build/native -G Ninja -DFFMPEG_PREFIX=<statik FFmpeg kurulumu>
 #   cmake --build build/native
 cmake_minimum_required(VERSION 3.20)
-project(couchsubs_native C)
+project(vicedub_native C)
 
 set(CHIAKI_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third-party/chiaki-ng" CACHE PATH "chiaki-ng kaynakları")
 set(FFMPEG_PREFIX "" CACHE PATH "FFmpeg kurulumu (include/, lib/)")
-option(COUCHSUBS_NATIVE_TESTS "Yerel testleri derle" ON)
+option(VICEDUB_NATIVE_TESTS "Yerel testleri derle" ON)
 
 if(NOT WIN32)
 	# Statik libchiaki paylaşımlı kütüphanenin (.so, .dylib) içine bağlanır; Linux'ta bunun için konumdan bağımsız
@@ -46,29 +46,29 @@ foreach(lib avcodec swscale avutil)
 endforeach()
 find_path(FFMPEG_INCLUDE_DIR libavcodec/avcodec.h HINTS "${FFMPEG_PREFIX}/include")
 
-add_library(couchsubs_deps INTERFACE)
-target_link_libraries(couchsubs_deps INTERFACE chiaki-lib ${FFMPEG_avcodec} ${FFMPEG_swscale} ${FFMPEG_avutil})
-target_include_directories(couchsubs_deps INTERFACE "${FFMPEG_INCLUDE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
+add_library(vicedub_deps INTERFACE)
+target_link_libraries(vicedub_deps INTERFACE chiaki-lib ${FFMPEG_avcodec} ${FFMPEG_swscale} ${FFMPEG_avutil})
+target_include_directories(vicedub_deps INTERFACE "${FFMPEG_INCLUDE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
 if(WIN32)
 	# Statik OpenSSL, libevent, curl (Schannel) ve FFmpeg'in Windows bağımlılıkları; hepsi sistem DLL'i.
-	target_link_libraries(couchsubs_deps INTERFACE
+	target_link_libraries(vicedub_deps INTERFACE
 		ws2_32 wsock32 iphlpapi bcrypt crypt32 secur32 advapi32 user32 shell32 ole32 gdi32 normaliz)
-	target_link_options(couchsubs_deps INTERFACE -static -static-libgcc)
+	target_link_options(vicedub_deps INTERFACE -static -static-libgcc)
 elseif(APPLE)
-	target_link_libraries(couchsubs_deps INTERFACE z "-framework CoreFoundation" "-framework Security"
+	target_link_libraries(vicedub_deps INTERFACE z "-framework CoreFoundation" "-framework Security"
 		"-framework SystemConfiguration" "-framework CoreServices")
 endif()
 
-add_library(couchsubs_native SHARED couchsubs_native.c couchsubs_native.h)
-target_link_libraries(couchsubs_native PRIVATE couchsubs_deps)
-set_target_properties(couchsubs_native PROPERTIES PREFIX "" C_VISIBILITY_PRESET hidden)
+add_library(vicedub_native SHARED vicedub_native.c vicedub_native.h)
+target_link_libraries(vicedub_native PRIVATE vicedub_deps)
+set_target_properties(vicedub_native PROPERTIES PREFIX "" C_VISIBILITY_PRESET hidden)
 if(WIN32)
 	# Hata ayıklama sembolleri atılır (DLL ~10 MB'tan küçülür).
-	target_link_options(couchsubs_native PRIVATE -Wl,--no-undefined -s)
+	target_link_options(vicedub_native PRIVATE -Wl,--no-undefined -s)
 endif()
 
-if(COUCHSUBS_NATIVE_TESTS)
+if(VICEDUB_NATIVE_TESTS)
 	# Test, iç işlevlere erişmek için kaynak dosyayı doğrudan içerir.
-	add_executable(couchsubs_native_test tests/native_test.c)
-	target_link_libraries(couchsubs_native_test PRIVATE couchsubs_deps)
+	add_executable(vicedub_native_test tests/native_test.c)
+	target_link_libraries(vicedub_native_test PRIVATE vicedub_deps)
 endif()

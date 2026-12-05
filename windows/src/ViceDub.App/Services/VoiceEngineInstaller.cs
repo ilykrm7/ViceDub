@@ -4,8 +4,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 
@@ -135,9 +135,9 @@ internal static class VoiceEngineInstaller
         var venv = Path.Combine(root, "venv");
         var python = Path.Combine(venv, "Scripts", "python.exe");
         // Geliştirici denemesi için var olan önbellekler verilebilir (yeniden indirmesin); verilen önbellek silinmez.
-        var sharedCache = Environment.GetEnvironmentVariable("VICEDUB_UV_CACHE");
+        var sharedCache = InstallMigration.Variable("VICEDUB_UV_CACHE");
         var cache = sharedCache ?? Path.Combine(root, "uv-cache");
-        var hfHome = Environment.GetEnvironmentVariable("VICEDUB_HF_HOME") ?? Path.Combine(root, "hf");
+        var hfHome = InstallMigration.Variable("VICEDUB_HF_HOME") ?? Path.Combine(root, "hf");
         try
         {
             Directory.CreateDirectory(root);
@@ -209,7 +209,7 @@ internal static class VoiceEngineInstaller
         await RunAsync(python, ["-I", "-c", download], environment, log, cancellationToken);
         // Ana model diskte yarım hassasiyette saklanır (~1,2 GB az): sunucu onu zaten float16 yükler, ses bit bit aynı kalır.
         // Geliştiricinin verdiği ortak önbelleğe (VICEDUB_HF_HOME) dokunulmaz.
-        if (Environment.GetEnvironmentVariable("VICEDUB_HF_HOME") is null)
+        if (InstallMigration.Variable("VICEDUB_HF_HOME") is null)
         {
             var snapshot = Path.Combine(hfHome, "hub", $"models--{ModelRepository.Replace("/", "--")}", "snapshots", ModelRevision);
             await RunAsync(python, ["-I", Path.Combine(AppContext.BaseDirectory, "omnivoice", "half_model.py"), snapshot],

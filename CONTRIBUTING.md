@@ -1,6 +1,6 @@
 # Contributing to ViceDub
 
-ViceDub is a Windows app (C# / .NET) forked from [CouchSubs](https://github.com/yorulmazsinan/couchsubs), licensed AGPL-3.0. Small, focused changes are welcome. Please don't rename the app or the logo, and don't add voice cloning of real actors.
+ViceDub is a Windows app (C# / .NET), licensed AGPL-3.0. Small, focused changes are welcome. Please don't rename the app or the logo, and don't add voice cloning of real actors. Copyright for portions of the program is in [NOTICE](NOTICE).
 
 ## Build and test
 
@@ -12,7 +12,7 @@ dotnet build ViceDub.slnx -c Release
 dotnet test ViceDub.slnx -c Release --no-build -m:1
 ```
 
-The native library, voice runtime, and CTranslate2 runtime come from `.github/workflows/windows.yml`. A checkout without them can still build and run most of the unit tests; tests that need `couchsubs_native.dll` skip themselves.
+The native library, voice runtime, and CTranslate2 runtime come from `.github/workflows/windows.yml`. A checkout without them can still build and run most of the unit tests; tests that need `vicedub_native.dll` skip themselves.
 
 ## Cut a release
 
@@ -28,8 +28,8 @@ A private repo or a machine with no network makes the check return nothing. Do n
 
 Translation uses two embedded glossaries, then any `*.json` you put in `%LOCALAPPDATA%\ViceDub\glossary` (later files win):
 
-- `core/Sources/CouchSubsCore/Resources/glossary-en-tr.json` — general game terms. Shared with the original glossary format. Don't add GTA-only names here; the fingerprint of this file is checked against the other platforms.
-- `core/Sources/CouchSubsCore/Resources/glossary-gta6.json` — GTA 6 names and ranks.
+- `core/Sources/ViceDubCore/Resources/glossary-en-tr.json` — general game terms. Shared with the original glossary format. Don't add GTA-only names here; the fingerprint of this file is checked against the other platforms.
+- `core/Sources/ViceDubCore/Resources/glossary-gta6.json` — GTA 6 names and ranks.
 
 Format (JSON, trailing commas allowed):
 

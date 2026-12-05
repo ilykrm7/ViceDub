@@ -2,14 +2,14 @@
 
 using System.IO;
 using System.Runtime.InteropServices;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.Shell;
-using CouchSubs.Translation;
+using ViceDub.Core.Dubbing;
+using ViceDub.Shell;
+using ViceDub.Translation;
 
 namespace ViceDub.App.Services;
 
 /// <summary>
-/// Pocket TTS Turkish (wite-tech, CC-BY-4.0) ilk kullanımda %LOCALAPPDATA%\CouchSubs\models\tts-tr\&lt;sürüm&gt;
+/// Pocket TTS Turkish (wite-tech, CC-BY-4.0) ilk kullanımda %LOCALAPPDATA%\ViceDub\models\tts-tr\&lt;sürüm&gt;
 /// altına indirilir; ses motoru uygulamayla gelen tts\pocket-tts.exe (Kyutai, MIT).
 /// </summary>
 internal sealed class PocketDubbingModel : IDubbingModel
@@ -45,7 +45,7 @@ internal sealed class PocketDubbingModel : IDubbingModel
 
     private string WriteConfig()
     {
-        var path = store.PathOf("couchsubs.yaml");
+        var path = store.PathOf("vicedub.yaml");
         // sentencepiece "C:\Users\Şafak\..." gibi yolları açamaz: sözlüğe ASCII bir yol verilir.
         var local = DubbingModel.LocalConfig(File.ReadAllText(store.PathOf("config.yaml")), store.InstallDirectory,
             NativeToolPath.ForTokenizer(store.PathOf("tokenizer.model")));

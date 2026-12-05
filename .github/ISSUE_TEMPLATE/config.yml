@@ -1,5 +1,1 @@
 blank_issues_enabled: false
-contact_links:
-  - name: CouchSubs (upstream)
-    url: https://github.com/yorulmazsinan/couchsubs
-    about: ViceDub is a fork. Issues about CouchSubs itself belong on the upstream project.

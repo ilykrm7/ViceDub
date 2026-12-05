@@ -3,9 +3,9 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Core.Dubbing;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.Dubbing;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 

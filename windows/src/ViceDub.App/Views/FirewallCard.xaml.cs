@@ -3,8 +3,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 
@@ -57,9 +57,9 @@ public partial class FirewallCard : UserControl
             FirewallPrompt.Failed => text["Local-network permission could not be verified. Approve the Windows prompt, or review existing blocking rules in Windows Firewall."],
             FirewallPrompt.Allowed when running => text["Reconnecting…"],
             FirewallPrompt.Allowed => text["Open Pair Device again on the PS5 and enter the new code."],
-            _ when running && controller.IsXbox => text["CouchSubs needs Windows Firewall permission for incoming connections from the TV."],
-            _ when running => text["CouchSubs needs incoming connections from the PS5 and the TV. Windows asks for permission once."],
-            _ => text["Allow CouchSubs, then open Pair Device again on the PS5 and enter the new code."],
+            _ when running && controller.IsXbox => text["ViceDub needs Windows Firewall permission for incoming connections from the TV."],
+            _ when running => text["ViceDub needs incoming connections from the PS5 and the TV. Windows asks for permission once."],
+            _ => text["Allow ViceDub, then open Pair Device again on the PS5 and enter the new code."],
         };
     }
 

@@ -30,7 +30,7 @@ internal static partial class BrowserLauncher
         {
             // Tarayıcı açılamazsa kart "Sayfayı yeniden aç" ile bekler; neden günlükte görünsün.
             StartupGuard.Log("Tarayıcı açılamadı", error);
-            new CouchSubs.TvInstall.InstallLog(LiveServices.TvInstallLogPath).Write($"Tarayıcı açılamadı: {url.AbsoluteUri}: {error.Message}");
+            new ViceDub.TvInstall.InstallLog(LiveServices.TvInstallLogPath).Write($"Tarayıcı açılamadı: {url.AbsoluteUri}: {error.Message}");
         }
     }
 }

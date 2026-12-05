@@ -8,8 +8,8 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views;
 
@@ -30,7 +30,7 @@ public sealed class StreamWindow : Window
     private readonly StackPanel linesPanel = new() { VerticalAlignment = VerticalAlignment.Bottom };
     /// <summary>Ek alanların (görev, telefon mesajı, bildirim) çevirileri; saydam penceredeki gibi üstte, alanın yanına yaslı.</summary>
     private readonly StackPanel regionsPanel = new() { VerticalAlignment = VerticalAlignment.Top };
-    private readonly Dictionary<string, (string Text, CouchSubs.Core.TextBox? Box)> regions = [];
+    private readonly Dictionary<string, (string Text, ViceDub.Core.TextBox? Box)> regions = [];
     private readonly Border linesHost;
     private readonly Dictionary<int, Border> boxes = [];
     private double screenUntil;
@@ -55,8 +55,8 @@ public sealed class StreamWindow : Window
 
     public static bool IsOpen => open is not null;
 
-    /// <summary>Yayın programının pencere listesinde görünen ad; altyazıya göre değişmez (Türkçede "CouchSubs Yayın").</summary>
-    public static string WindowTitle => Localizer.Current["CouchSubs Stream"];
+    /// <summary>Yayın programının pencere listesinde görünen ad; altyazıya göre değişmez (Türkçede "ViceDub Yayın").</summary>
+    public static string WindowTitle => Localizer.Current["ViceDub Stream"];
 
     private StreamWindow(AppController controller)
     {
@@ -232,7 +232,7 @@ public sealed class StreamWindow : Window
     }
 
     /// <summary>Ek alanın çevirisi: altyazıdan küçük, tam koyu kutu (düz zeminde chroma key bozulmasın); alanın yanına yaslı.</summary>
-    private Border MakeRegionBox(string text, CouchSubs.Core.TextBox? area)
+    private Border MakeRegionBox(string text, ViceDub.Core.TextBox? area)
     {
         var style = controller.Settings.Style;
         var scale = Scale;

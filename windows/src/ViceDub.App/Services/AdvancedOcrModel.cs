@@ -1,15 +1,15 @@
 ﻿// SPDX-License-Identifier: AGPL-3.0-only
 
 using System.IO;
-using CouchSubs.Core;
-using CouchSubs.Shell;
-using CouchSubs.Translation;
+using ViceDub.Core;
+using ViceDub.Shell;
+using ViceDub.Translation;
 
 namespace ViceDub.App.Services;
 
 /// <summary>
 /// Gelişmiş yazı tanımanın modelleri (PP-OCRv6 small, Baidu / PaddlePaddle, Apache-2.0): ilk seçildiğinde
-/// %LOCALAPPDATA%\CouchSubs\models\ocr\&lt;sürüm&gt; altına resmî Hugging Face depolarından indirilir, özetleri denetlenir.
+/// %LOCALAPPDATA%\ViceDub\models\ocr\&lt;sürüm&gt; altına resmî Hugging Face depolarından indirilir, özetleri denetlenir.
 /// </summary>
 internal sealed class AdvancedOcrModel : IOcrModel
 {

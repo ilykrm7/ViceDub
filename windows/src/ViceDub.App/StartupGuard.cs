@@ -17,7 +17,7 @@ internal static class StartupGuard
     static bool Turkish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
 
     static string LogPath =>
-        Path.Combine(global::CouchSubs.Core.DataFolder.Root, "hata.log");
+        Path.Combine(global::ViceDub.Core.DataFolder.Root, "hata.log");
 
     /// <summary>
     /// deps.json'da listelenen ama klasörde olmayan DLL'ler. Antivirüs bir dosyayı karantinaya alınca .NET açılışta

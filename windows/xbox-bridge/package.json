@@ -1,8 +1,8 @@
 {
-  "name": "couchsubs-xbox-bridge",
+  "name": "vicedub-xbox-bridge",
   "private": true,
   "version": "0.1.0",
-  "description": "Xbox home stream signalling for the Windows CouchSubs app",
+  "description": "Xbox home stream signalling for the Windows ViceDub app",
   "scripts": {
     "build": "esbuild bridge.cjs --bundle --platform=node --target=node22 --outfile=dist/bridge.cjs && node copy-player.cjs"
   },

@@ -559,7 +559,7 @@
                 <Button DockPanel.Dock="Right" Content="Hakkında" Style="{StaticResource YGhostButton}" Click="OnAbout"/>
                 <StackPanel>
                   <TextBlock x:Name="VersionText" Style="{StaticResource YRowTitle}"/>
-                  <TextBlock Text="CouchSubs (Sinan Yorulmaz) kodundan türetildi; AGPL-3.0. Ses: OmniVoice (k2-fsa), çeviri: Gemini ve OPUS-MT." Style="{StaticResource YRowHint}"/>
+                  <TextBlock Text="AGPL-3.0. Ses: OmniVoice (k2-fsa), çeviri: Gemini ve OPUS-MT." Style="{StaticResource YRowHint}"/>
                 </StackPanel>
               </DockPanel>
             </Border>

@@ -2,8 +2,8 @@
 
 using System.Windows;
 using System.Windows.Media;
-using CouchSubs.Core;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Shell;
 using Microsoft.Win32;
 
 namespace ViceDub.App.Theme;

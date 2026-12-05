@@ -1,11 +1,10 @@
 ﻿// SPDX-License-Identifier: AGPL-3.0-only
 
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using CouchSubs.Core;
-using CouchSubs.Core.LgTv;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.LgTv;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Views.Steps;
 
@@ -57,7 +56,7 @@ public partial class TvStep : UserControl
         Tvs.IsEnabled = false;
         // Samsung'da izin kutusu ve bekleme süresi açıkça söylenir.
         Waiting.Text = tv.Brand == TvBrand.Samsung
-            ? Localizer.Current["Accept the permission box on the TV with the remote (Allow). CouchSubs waits 60 seconds."]
+            ? Localizer.Current["Accept the permission box on the TV with the remote (Allow). ViceDub waits 60 seconds."]
             : Localizer.Current["Accept the request on the TV…"];
         Waiting.Visibility = Visibility.Visible;
         Error.Text = "";
@@ -80,7 +79,4 @@ public partial class TvStep : UserControl
     private void OnNoTv(object sender, RoutedEventArgs e) => Controller.UseComputerScreen();
 
     private async void OnAndroidTv(object sender, RoutedEventArgs e) => await PairAsync(new LgTv("Android TV", "", TvBrand.AndroidTv));
-
-    private void OnGuide(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo("https://github.com/yorulmazsinan/couchsubs/blob/main/docs/tv-kurulum.md") { UseShellExecute = true });
 }

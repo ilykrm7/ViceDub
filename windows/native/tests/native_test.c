@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-/* couchsubs_native için testler. Kullanım: couchsubs_native_test <sample-1080p.h264>
+/* vicedub_native için testler. Kullanım: vicedub_native_test <sample-1080p.h264>
  * (remoteplay/Tests/RemotePlayTests/Fixtures altındaki ffmpeg testsrc2, 6 kare, Annex-B). */
 
-#include "../couchsubs_native.c"
+#include "../vicedub_native.c"
 
 static int failures = 0;
 

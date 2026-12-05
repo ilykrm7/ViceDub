@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
-using CouchSubs.Shell;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 

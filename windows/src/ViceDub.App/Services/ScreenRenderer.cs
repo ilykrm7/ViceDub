@@ -6,15 +6,15 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ViceDub.App.Theme;
 using ViceDub.App.Views;
-using CouchSubs.Core;
-using CouchSubs.Core.LgTv;
-using CouchSubs.RemotePlay;
-using CouchSubs.Shell;
+using ViceDub.Core;
+using ViceDub.Core.LgTv;
+using ViceDub.RemotePlay;
+using ViceDub.Shell;
 
 namespace ViceDub.App.Services;
 
 /// <summary>
-/// Geliştirme aracı: <c>CouchSubs.exe --render-screens klasör</c> bütün ekranları açık ve koyu temada PNG'ye
+/// Geliştirme aracı: <c>ViceDub.exe --render-screens klasör</c> bütün ekranları açık ve koyu temada PNG'ye
 /// döker ve kapanır. Ekranların görünümü Windows makinesi olmadan (sürekli tümleştirmede) böyle denetlenir.
 /// </summary>
 public static class ScreenRenderer
@@ -79,7 +79,7 @@ public static class ScreenRenderer
             ("Jason: Look, he's not gonna do anything. He just needs some attention.", "Jason: Bak, hiçbir şey yapmayacak. Sadece biraz ilgiye ihtiyacı var."),
         ];
         // Canlı sayfasının önizlemesi için örnek kare (oyun görüntüsü depoya girmez; yalnız yerel denemede verilir).
-        if (Environment.GetEnvironmentVariable("VICEDUB_DEMO_FRAME") is { Length: > 0 } framePath && File.Exists(framePath))
+        if (InstallMigration.Variable("VICEDUB_DEMO_FRAME") is { Length: > 0 } framePath && File.Exists(framePath))
         {
             var image = new System.Windows.Media.Imaging.BitmapImage();
             image.BeginInit();
@@ -89,7 +89,7 @@ public static class ScreenRenderer
             image.Freeze();
             LivePage.DemoFrame = image;
         }
-        var cast = new CouchSubs.Core.Dubbing.OmniCast();
+        var cast = new ViceDub.Core.Dubbing.OmniCast();
         foreach (var (voice, name) in new[] { ("jason", "Jason"), ("lucia", "Lucia"), ("cal", "Cal"), ("erkek-derin", "Brian"), ("erkek-delikanli", "Mattia") })
             cast.Assign(voice, name);
         var settings = new UserSettings
@@ -191,7 +191,7 @@ public static class ScreenRenderer
 
     private static FrameworkElement GoogleDubbingDemo()
     {
-        var cast = new CouchSubs.Core.Dubbing.ChirpCast();
+        var cast = new ViceDub.Core.Dubbing.ChirpCast();
         cast.Assign("Fenrir", "Cal");
         cast.Assign("Algenib", "Police");
         var settings = new UserSettings
@@ -210,7 +210,7 @@ public static class ScreenRenderer
         public bool IsInstalled => true;
         public long DownloadBytes => 0;
         public Task DownloadAsync(IProgress<double> progress, CancellationToken cancellationToken) => Task.CompletedTask;
-        public byte[] VoiceFile(CouchSubs.Core.Dubbing.DubbingVoice voice) => [];
+        public byte[] VoiceFile(ViceDub.Core.Dubbing.DubbingVoice voice) => [];
         public ISpeechSynthesizer CreateSynthesizer() => throw new NotSupportedException();
     }
 
