@@ -19,7 +19,7 @@ Tanıtım sayfası: **[kerimeksi.com/vicedub](https://kerimeksi.com/vicedub/)**
 | Yüksek kalite ses | NVIDIA **GTX 16xx / RTX 20xx ve üstü**, en az **4 GB** ekran kartı belleği. Bir kez ~6,5 GB iner, diskte ~7 GB |
 | Hafif ses | Ekran kartı gerekmez. 440 MB iner |
 | Disk | Ses motoru dışında yaklaşık 1 GB |
-| Ağ | PS5 ile aynı ağ. VPN çoğu zaman Remote Play'i bozar |
+| Ağ | PS5 ile aynı ağ |
 
 GTX 9xx ve 10xx kartlar (ör. GTX 1060) yüksek kalite ses motorunu çalıştıramaz. Bu bilgisayarlarda hafif ses kullanılır.
 
