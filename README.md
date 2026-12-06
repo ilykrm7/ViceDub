@@ -2,7 +2,9 @@
 
 PS5'te GTA 6'yı **Türkçe altyazı ve Türkçe dublajla** oyna.
 
-ViceDub, bilgisayarındaki PS Remote Play ya da chiaki-ng penceresinden İngilizce altyazıyı okur, Türkçeye çevirir, görüntünün üstüne yazar ve karakterlere göre ayrılmış yapay Türkçe seslerle seslendirir. Oyun dosyalarına dokunmaz. Silah, müzik ve efekt sesleri olduğu gibi kalır, Türkçe ses üstüne eklenir. Gecikme yaklaşık 1–2 saniyedir, ağız senkronu yoktur.
+ViceDub, bilgisayarındaki PS Remote Play ya da chiaki-ng penceresinden İngilizce altyazıyı okur, Türkçeye çevirir, görüntünün üstüne yazar ve karakterlere göre ayrılmış yapay Türkçe seslerle seslendirir. Oyun dosyalarına dokunmaz. Silah, müzik ve efekt sesleri olduğu gibi kalır, Türkçe ses üstüne eklenir. Gecikme düşüktür (test bilgisayarında ortalama 0,97 saniye; bilgisayara göre değişir), ağız senkronu yoktur.
+
+Tanıtım sayfası: **[kerimeksi.com/vicedub](https://kerimeksi.com/vicedub/)**
 
 > Kişisel bir hobi projesidir, destek garantisi yoktur. Hata ve öneriler için [GitHub Issues](https://github.com/ilykrm7/ViceDub/issues).
 
@@ -39,7 +41,7 @@ ViceDub günde en çok bir kez GitHub'daki yeni sürüme bakar. Yeni sürüm var
 
 **Ses yok.** Hafif ses küçük indirmesi bitince konuşmaya başlar. Yüksek kalite ses isteğe bağlıdır, başlamak için gerekmez. Oyunda konuşma (diyalog) sesini kıs, müzik ve efekti bırak. İstersen Ayarlar › Dublaj'daki **Dublajda oyun sesini kıs** ile Türkçe cümle çalarken Remote Play sesini kısabilirsin (varsayılan kapalı). Ses motoru kurulamazsa sebebi Ayarlar › Dublaj'daki kurulum bölümünde yazar (disk, ağ, ekran kartı).
 
-**Gecikme.** Çeviri ve ses görüntünün yaklaşık 1–2 saniye gerisinden gelir. Ağız senkronu yoktur. PS5'te ve bilgisayarda kablolu ağ, Wi-Fi'den daha sağlamdır.
+**Gecikme.** Türkçe ses altyazıdan kısa bir süre sonra gelir; test bilgisayarında (RTX 3060 Laptop) ortalama 0,97 saniye. Süre bilgisayara ve ağa göre değişir. Ağız senkronu yoktur. PS5'te ve bilgisayarda kablolu ağ, Wi-Fi'den daha sağlamdır.
 
 **Gemini hakkı.** Ücretsiz anahtarın günlük ve dakikalık hakkı azdır. Hak bitince ekranda **Gemini hakkı doldu – yerel çeviri** yazar ve ViceDub yerel modelle devam eder. Gemini yeniden cevap verince yazı kalkar.
 
@@ -57,7 +59,7 @@ ViceDub günde en çok bir kez GitHub'daki yeni sürüme bakar. Yeni sürüm var
 
 ## Bilinen sınırlar
 
-- Yaklaşık 1–2 saniye gecikme var, ağız senkronu yok.
+- Kısa bir gecikme var (bilgisayara göre değişir), ağız senkronu yok.
 - Oyunda konuşan adı açık olmalı. Kapalıysa ve "Yalnız konuşma satırları" açıksa (varsayılan) konuşmalar atlanır.
 - Yazı tanıma bazen ortamdaki yazıları (tabela, ceket, kimlik kartı) da okur, bazıları hâlâ geçebilir.
 - Gemini'nin ücretsiz hakkı bitebilir, yerel model daha zayıftır.

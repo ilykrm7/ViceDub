@@ -275,7 +275,9 @@ jobs:
         # Güncelleme denetimi (Velopack) ön sürümleri görmez: her sürüm normal sürüm olarak yayınlanır.
         run: |
           cat > notes.md <<'NOTES'
-          PS5'te GTA 6 için Remote Play üzerinden canlı Türkçe altyazı ve Türkçe dublaj. Oyun dosyalarına dokunmaz; oyunun kendi sesleri olduğu gibi kalır. Gecikme yaklaşık 1–2 saniyedir, ağız senkronu yoktur.
+          PS5'te GTA 6 için Remote Play üzerinden canlı Türkçe altyazı ve Türkçe dublaj. Oyun dosyalarına dokunmaz; oyunun kendi sesleri olduğu gibi kalır. Gecikme düşüktür (bilgisayara göre değişir), ağız senkronu yoktur.
+
+          Tanıtım sayfası: https://kerimeksi.com/vicedub/
 
           **Kurulum**
           1. `ViceDub-Setup.exe` dosyasını indirip aç.
