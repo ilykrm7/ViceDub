@@ -2,7 +2,7 @@
 
 PS5'te GTA 6'yı **Türkçe altyazı ve Türkçe dublajla** oyna.
 
-ViceDub, bilgisayarındaki PS Remote Play ya da chiaki-ng penceresinden İngilizce altyazıyı okur, Türkçeye çevirir, görüntünün üstüne yazar ve karakterlere göre ayrılmış yapay Türkçe seslerle seslendirir. Oyun dosyalarına dokunmaz. Silah, müzik ve efekt sesleri olduğu gibi kalır, Türkçe ses üstüne eklenir. Gecikme düşüktür (test bilgisayarında ortalama 0,97 saniye; bilgisayara göre değişir), ağız senkronu yoktur.
+ViceDub, bilgisayarındaki PS Remote Play ya da chiaki-ng penceresinden İngilizce altyazıyı okur, Türkçeye çevirir, görüntünün üstüne yazar ve karakterlere göre ayrılmış yapay Türkçe seslerle seslendirir. Oyun dosyalarına dokunmaz. Silah, müzik ve efekt sesleri olduğu gibi kalır, Türkçe ses üstüne eklenir. Gecikme düşüktür (ortalama 0,97 saniye; bilgisayara göre değişir), ağız senkronu yoktur.
 
 Tanıtım sayfası: **[kerimeksi.com/vicedub](https://kerimeksi.com/vicedub/)**
 
