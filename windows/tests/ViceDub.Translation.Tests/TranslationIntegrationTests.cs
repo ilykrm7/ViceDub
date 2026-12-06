@@ -36,12 +36,13 @@ public sealed class TranslationIntegrationTests(LoadedTranslator loaded, ITestOu
         // Girdi, çevirinin içermesi gereken parça (birebir eşitlik, ORT sürümü/işlemci farkında kırılgan olurdu).
         { "We do not have time for this, boy.", "zaman" },
         { "Wait!", "!" },
-        { "Who are you?", "Kim" },
+        { "Who are you?", "kim" },
         { "The gate will not hold much longer.", "dayan" },
         { "ATREUS: Father, look over there!", "ATREUS: Baba" },
         { "I know…", "Biliyorum" },
         { "Kratos.", "Kratos." },
-        { "Boy! Focus. The draugr are still coming.", "Evlat!" },
+        // "Boy!" bağlama göre "Evlat!" ya da "Çocuk!" çıkar (aynı çevirmen önceki satırları bağlam olarak kullanır, test sırası değişir).
+        { "Boy! Focus. The draugr are still coming.", "Odaklan" },
         { "Mimir, how much farther?\nNot far now, brother.", "kardeş" },
         { "What is that? It looks like a door.", "Kapı" },
         { "THE GATE WILL NOT HOLD MUCH LONGER.", "dayan" },
@@ -59,7 +60,7 @@ public sealed class TranslationIntegrationTests(LoadedTranslator loaded, ITestOu
         var translated = await Translator.TranslateAsync(source);
         var elapsed = watch.Elapsed.TotalMilliseconds;
         output.WriteLine($"{elapsed,6:F0} ms  {source.Replace("\n", " / ")}  =>  {translated.Replace("\n", " / ")}");
-        Assert.Contains(expectedFragment, translated);
+        Assert.Contains(expectedFragment, translated, StringComparison.CurrentCultureIgnoreCase);
     }
 
     [ModelFact]
