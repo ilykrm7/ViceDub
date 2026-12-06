@@ -1,26 +1,26 @@
-name: Feature request
-description: A change that would make ViceDub more useful
-title: "[Feature] "
+name: Öneri
+description: ViceDub'ı daha kullanışlı yapacak bir değişiklik
+title: "[Öneri] "
 labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: What is awkward or missing while you play?
+      label: Sorun
+      description: Oynarken ne zor geliyor ya da ne eksik?
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
-      label: What you want
-      description: The smallest change that would fix it. ViceDub stays a GTA 6 / PS5 Remote Play app; it does not clone real actors' voices.
+      label: Ne istiyorsun
+      description: Bunu çözecek en küçük değişiklik. ViceDub bir GTA 6 / PS5 Remote Play uygulaması olarak kalır; gerçek oyuncuların sesini klonlamaz.
     validations:
       required: true
   - type: textarea
     id: extra
     attributes:
-      label: Anything else
-      description: A screenshot, a line that was translated badly, a glossary term.
+      label: Başka bir şey
+      description: Ekran görüntüsü, kötü çevrilen bir satır, sözlüğe eklenecek bir terim.
     validations:
       required: false

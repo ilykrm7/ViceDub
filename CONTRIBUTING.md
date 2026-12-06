@@ -1,10 +1,10 @@
-# Contributing to ViceDub
+# ViceDub'a katkı
 
-ViceDub is a Windows app (C# / .NET), licensed AGPL-3.0. Small, focused changes are welcome. Please don't rename the app or the logo, and don't add voice cloning of real actors. Copyright for portions of the program is in [NOTICE](NOTICE).
+ViceDub bir Windows uygulamasıdır (C# / .NET), lisansı AGPL-3.0. Küçük ve tek konuya odaklı değişiklikler memnuniyetle karşılanır. Lütfen uygulamanın adını ve logosunu değiştirme, gerçek oyuncuların sesini klonlayan bir özellik ekleme. Programın bazı bölümlerinin telif bilgisi [NOTICE](NOTICE) dosyasındadır.
 
-## Build and test
+## Derleme ve test
 
-.NET 10 SDK, on Windows if you need the WPF app itself:
+.NET 10 SDK gerekir; WPF uygulamasının kendisi için Windows:
 
 ```
 cd windows
@@ -12,26 +12,26 @@ dotnet build ViceDub.slnx -c Release
 dotnet test ViceDub.slnx -c Release --no-build -m:1
 ```
 
-The native library, voice runtime, and CTranslate2 runtime come from `.github/workflows/windows.yml`. A checkout without them can still build and run most of the unit tests; tests that need `vicedub_native.dll` skip themselves.
+Yerel kitaplık, ses çalışma ortamı ve CTranslate2 çalışma ortamı `.github/workflows/windows.yml` ile üretilir. Bunlar olmadan da derlenir ve birim testlerinin çoğu çalışır; `vicedub_native.dll` isteyen testler kendini atlar.
 
-## Cut a release
+## Sürüm çıkarma
 
-Installed copies look at the public GitHub release for `ilykrm7/ViceDub` at most once a day. The running version is the assembly informational version, which the workflow sets from the git tag.
+Kurulu uygulamalar `ilykrm7/ViceDub`'ın GitHub sürümlerine günde en çok bir kez bakar. Çalışan sürüm, derlemenin InformationalVersion değeridir; iş akışı bunu git etiketinden alır.
 
-1. Tag the commit `vX.Y.Z` (or `vX.Y.Z-beta.N`) and push the tag. The `windows` workflow publishes the app with `-p:Version=X.Y.Z` (the `v` is stripped) and packs `ViceDub-Setup.exe`.
-2. The same job writes `SHA256SUMS.txt` (`<sha256>  ViceDub-Setup.exe`) and the release job uploads `installer/*` to that tag, including the Velopack feed files.
-3. After the repo is public, an older install shows **Yeni sürüm var: vX.Y.Z**. **Şimdi güncelle** downloads the setup, checks it against `SHA256SUMS.txt`, starts the installer, and exits. Settings, the data folder, and downloaded voice models stay where they are (`%LOCALAPPDATA%\ViceDub` or the `ViceDub-veri` pointer). **Sonra** hides the prompt until the next day's check. Settings › Genel can turn the check off.
+1. Commit'i `vX.Y.Z` diye etiketle ve etiketi gönder. `windows` iş akışı uygulamayı `-p:Version=X.Y.Z` ile derler (`v` atılır) ve `ViceDub-Setup.exe`'yi paketler.
+2. Aynı iş `SHA256SUMS.txt` dosyasını (`<sha256>  ViceDub-Setup.exe`) yazar; sürüm işi `installer/*` dosyalarını (Velopack dosyaları dahil) o etikete yükler.
+3. Eski kurulumlar **Yeni sürüm var: vX.Y.Z** gösterir. **Şimdi güncelle** kurulum dosyasını indirir, `SHA256SUMS.txt` ile doğrular, kurucuyu açar ve kapanır. Ayarlar, veri klasörü ve indirilen ses modelleri yerinde kalır (`%LOCALAPPDATA%\ViceDub` ya da `veri-klasoru.txt` ile seçilen klasör). **Sonra** bildirimi ertesi günkü denetime kadar gizler. Ayarlar › Genel denetimi kapatabilir.
 
-A private repo or a machine with no network makes the check return nothing. Do not attach a token.
+Depo gizliyse ya da ağ yoksa denetim boş döner. Uygulamaya erişim anahtarı (token) koyma.
 
-## GTA 6 glossary
+## GTA 6 sözlüğü
 
-Translation uses two embedded glossaries, then any `*.json` you put in `%LOCALAPPDATA%\ViceDub\glossary` (later files win):
+Çeviri iki gömülü sözlük, ardından `%LOCALAPPDATA%\ViceDub\glossary` klasörüne koyduğun `*.json` dosyalarını kullanır (sonraki dosya kazanır):
 
-- `core/Sources/ViceDubCore/Resources/glossary-en-tr.json` — general game terms. Shared with the original glossary format. Don't add GTA-only names here; the fingerprint of this file is checked against the other platforms.
-- `core/Sources/ViceDubCore/Resources/glossary-gta6.json` — GTA 6 names and ranks.
+- `core/Sources/ViceDubCore/Resources/glossary-en-tr.json` — genel oyun terimleri. GTA'ya özgü adları buraya değil, aşağıdaki dosyaya ekle.
+- `core/Sources/ViceDubCore/Resources/glossary-gta6.json` — GTA 6 adları ve rütbeleri.
 
-Format (JSON, trailing commas allowed):
+Biçim (JSON, sondaki virgüle izin verilir):
 
 ```json
 {
@@ -44,16 +44,16 @@ Format (JSON, trailing commas allowed):
 }
 ```
 
-- `terms` replaces a whole English word or phrase with the Turkish text. Matching ignores case. Longer phrases win.
-- `keep` leaves a name as written (case-insensitive). Use this for character and place names.
-- `keepExact` is the same, but only when the letters match exactly. Use it when the name is also an ordinary word.
-- `phrases` rewrites slang to plain English *before* translation. The key is a regular expression.
-- `lines` is a finished Turkish line. The model is not called.
+- `terms`: İngilizce bir kelimeyi ya da ifadeyi bütün olarak Türkçesiyle değiştirir. Büyük/küçük harf fark etmez, uzun ifade kazanır.
+- `keep`: adı olduğu gibi bırakır (büyük/küçük harf fark etmez). Karakter ve yer adları için.
+- `keepExact`: aynısı, ama yalnız harfler birebir aynıysa. Ad aynı zamanda sıradan bir kelimeyse bunu kullan.
+- `phrases`: argoyu çeviriden *önce* düz İngilizceye çevirir. Anahtar bir düzenli ifadedir (regex).
+- `lines`: hazır Türkçe satır. Model hiç çağrılmaz.
 
-Ranks in the GTA 6 file use Turkish Armed Forces names (`Staff Sergeant` → `Üstçavuş`). Don't add a one-word rank that is also normal English (`Captain`, `Major`, `General`); it would be rewritten inside ordinary sentences.
+GTA 6 dosyasındaki rütbeler Türk Silahlı Kuvvetleri adlarıyla yazılır (`Staff Sergeant` → `Üstçavuş`). Sıradan İngilizcede de geçen tek kelimelik rütbe ekleme (`Captain`, `Major`, `General`); normal cümlelerin içinde de değiştirilir.
 
-A personal glossary in `%LOCALAPPDATA%\ViceDub\glossary` overrides the embedded files, so you can try a term without a pull request.
+`%LOCALAPPDATA%\ViceDub\glossary` içindeki kişisel sözlük gömülü dosyaların önüne geçer; bir terimi PR açmadan deneyebilirsin.
 
-## Reports
+## Bildirimler
 
-Bugs: use the bug template and attach the logs from `%LOCALAPPDATA%\ViceDub\` (`hata.log`, `altyazi.log`, `remoteplay.log`). Feature ideas: use the feature template. Don't paste Gemini API keys or PSN passwords into an issue.
+Hata: hata şablonunu kullan ve `%LOCALAPPDATA%\ViceDub\` içindeki günlükleri ekle (`hata.log`, `altyazi.log`, `remoteplay.log`). Öneri: öneri şablonunu kullan. Bir bildirime Gemini anahtarı ya da PSN şifresi yapıştırma.

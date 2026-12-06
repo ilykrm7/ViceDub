@@ -272,35 +272,20 @@ jobs:
       - name: GitHub sürümü
         env:
           GH_TOKEN: ${{ github.token }}
-        # Güncelleme denetimi (Velopack) ön sürümleri görmez: beta da normal sürüm olarak yayınlanır, adında "beta" yazar.
+        # Güncelleme denetimi (Velopack) ön sürümleri görmez: her sürüm normal sürüm olarak yayınlanır.
         run: |
           cat > notes.md <<'NOTES'
-          **ViceDub 1.0.0.** Live Turkish subtitles and AI dubbing for GTA 6 on PS5 through Remote Play. It does not touch game files. Delay is about 1–2 seconds. Mouths are not synced.
-
-          **Install**
-          1. Download and open `ViceDub-Setup.exe`.
-          2. If Windows says it protected your PC, choose **More info › Run anyway**. The build is not code-signed; GitHub built it from this repository.
-          3. Finish the first-run setup: game window, translation, Turkish voice, in-game subtitles with speaker names on.
-
-          **Requirements:** Windows 10/11, a PS5, and PS Remote Play or chiaki-ng on this PC. In the game, turn subtitles and speaker names on.
-
-          **Turkish voice:** NVIDIA GTX 16xx / RTX 20xx or newer, at least 4 GB, for the high-quality voice (about 6.5 GB downloaded once, about 7 GB on disk). Other PCs use the light voice (440 MB).
-
-          `ViceDub-Portable.zip` is the no-install build. `SHA256SUMS.txt` is the SHA-256 of `ViceDub-Setup.exe`.
-
-          ---
-
-          **ViceDub 1.0.0.** PS5'te GTA 6 için Remote Play üzerinden canlı Türkçe altyazı ve yapay zekâ dublajı. Oyun dosyalarına dokunmaz. Gecikme yaklaşık 1–2 saniyedir. Ağız senkronu yoktur.
+          PS5'te GTA 6 için Remote Play üzerinden canlı Türkçe altyazı ve Türkçe dublaj. Oyun dosyalarına dokunmaz; oyunun kendi sesleri olduğu gibi kalır. Gecikme yaklaşık 1–2 saniyedir, ağız senkronu yoktur.
 
           **Kurulum**
           1. `ViceDub-Setup.exe` dosyasını indirip aç.
-          2. Windows "kişisel bilgisayarınızı korudu" derse **Ek bilgi › Yine de çalıştır**. Kurulum henüz imzasız; dosya bu depodaki koddan GitHub'da derlenir.
+          2. Windows "Bilgisayarınız korundu" derse **Ek bilgi › Yine de çalıştır**. Kurulum dosyası imzasızdır; bu depodaki koddan GitHub'da derlenir.
           3. İlk kurulumu bitir: oyun penceresi, çeviri, Türkçe ses, oyunda altyazı ve konuşan adı açık.
 
-          **Gerekenler:** Windows 10/11, PS5 ve bu bilgisayarda PS Remote Play ya da chiaki-ng.
+          **Gerekenler:** Windows 10/11, PS5 ve bu bilgisayarda PS Remote Play ya da chiaki-ng. Oyunda altyazı ve konuşan adı açık olmalı.
 
-          **Türkçe ses:** NVIDIA GTX 16xx / RTX 20xx ve üstü (en az 4 GB) için yüksek kalite: bir kez ~6,5 GB iner, diskte ~7 GB. Diğer bilgisayarlarda hafif ses (440 MB).
+          **Türkçe ses:** NVIDIA GTX 16xx / RTX 20xx ve üstü (en az 4 GB) için isteğe bağlı yüksek kalite ses: bir kez ~6,5 GB iner, diskte ~7 GB. Diğer bilgisayarlarda hafif ses (440 MB).
 
-          `ViceDub-Portable.zip`: kurulumsuz sürüm. `SHA256SUMS.txt`: `ViceDub-Setup.exe` özeti (SHA-256).
+          `ViceDub-Portable.zip`: kurulumsuz sürüm. `SHA256SUMS.txt`: `ViceDub-Setup.exe` dosyasının SHA-256 özeti.
           NOTES
           gh release create "$GITHUB_REF_NAME" installer/* --repo "$GITHUB_REPOSITORY" --title "ViceDub ${GITHUB_REF_NAME#v}" --notes-file notes.md
