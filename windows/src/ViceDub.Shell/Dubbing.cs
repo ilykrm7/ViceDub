@@ -59,8 +59,8 @@ public sealed record DubbingSettings
     public bool BatchSpeech { get; init; } = true;
     /// <summary>Üretilen klipler aynı şiddet seviyesine çekilir.</summary>
     public bool NormalizeLoudness { get; init; } = true;
-    /// <summary>Dublaj çalarken Remote Play / chiaki-ng sesi kısılır.</summary>
-    public bool DuckGame { get; init; } = true;
+    /// <summary>Dublaj çalarken Remote Play / chiaki-ng sesi kısılır. Varsayılan kapalı: oyun sesine dokunulmaz, Türkçe ses üstüne eklenir.</summary>
+    public bool DuckGame { get; init; }
     /// <summary>Yalnız konuşmacı adı olan satırlar seslendirilir (oyunun ekran ipuçları okunmaz).</summary>
     public bool OnlyNamedSpeakers { get; init; } = true;
 }
@@ -241,7 +241,7 @@ public sealed class Dubber(IDubbingModel model, IAudioOutput audio, Func<Subtitl
     public bool CatchUpWithSpeed { get; set; } = true;
     public bool BatchSpeech { get; set; } = true;
     public bool NormalizeLoudness { get; set; } = true;
-    public bool DuckGame { get; set; } = true;
+    public bool DuckGame { get; set; }
     public DubbingOutput Output { get; set; } = DubbingOutput.Tv;
     /// <summary>Sıradaki cümle bundan eskiyse ve arkasında daha yenisi bekliyorsa atlanır (dublaj oyunun çok gerisinde kalmasın).</summary>
     public TimeSpan MaxLag { get; set; } = TimeSpan.FromSeconds(6);
