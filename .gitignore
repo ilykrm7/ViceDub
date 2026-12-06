@@ -19,7 +19,7 @@ vicedub-ios/ViceDub.xcodeproj/
 vicedub-ios/Config/Secrets.xcconfig
 vicedub-ios/Config/GoogleService-Info.plist
 
-# Claude Code kişisel ayarları
+# Yerel araç ayarları
 .claude/settings.local.json
 
 # Fork: kurulu resmi uygulamadan kopyalanan ikili dosyalar (tts, ct2, VC++ DLL)
