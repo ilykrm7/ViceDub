@@ -1957,7 +1957,9 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         }, CancellationToken.None);
     }
 
-    private void ConnectPacks(SubtitlePipeline target) => target.PackLookup = PacksActive ? services.FindInPacks : null;
+    /// <summary>Kullanıcının düzelttiği satır paketten gelmez: düzeltme çevirmen yolunda (CorrectedTranslator) uygulanır.</summary>
+    private void ConnectPacks(SubtitlePipeline target) =>
+        target.PackLookup = PacksActive ? text => corrections.TryGet(text, out _) ? null : services.FindInPacks(text) : null;
 
     /// <summary>Gelişmiş ayarlardaki bekleme süreleri (0–2 sn).</summary>
     private void ApplyWaits(SubtitlePipeline target)
