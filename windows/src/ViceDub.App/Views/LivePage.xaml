@@ -1,4 +1,4 @@
-﻿<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Canlı sayfası ("Sade"): başlık ve durum, Remote Play'in canlı görüntüsü üstünde Türkçe altyazı, son konuşmalar; sağda
      altyazı/ses anahtarları, ses motoru kurulumu (gerekirse) ve ana karakterler. -->
 <UserControl x:Class="ViceDub.App.Views.LivePage"
@@ -25,7 +25,9 @@
         <StackPanel>
           <TextBlock Text="Canlı" Style="{StaticResource YPageTitle}"/>
           <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-            <Ellipse x:Name="Led" Width="8" Height="8" VerticalAlignment="Center"/>
+            <Ellipse x:Name="Led" Width="8" Height="8" VerticalAlignment="Center">
+            <Ellipse.Effect><DropShadowEffect x:Name="LedGlow" Color="#2EE6D6" BlurRadius="8" ShadowDepth="0" Opacity="0.9"/></Ellipse.Effect>
+          </Ellipse>
             <TextBlock x:Name="StatusText" Margin="9,0,0,0" Style="{StaticResource YBody}" Foreground="{StaticResource YMuted}"
                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           </StackPanel>
@@ -52,7 +54,10 @@
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Border x:Name="Stage" Background="#111113" CornerRadius="8" Height="300" SizeChanged="OnStageSize">
+        <!-- Önizlemenin pembe neon çerçevesi -->
+        <Border CornerRadius="10" BorderBrush="#66FF3D8B" BorderThickness="1">
+          <Border.Effect><DropShadowEffect Color="#FF3D8B" BlurRadius="22" ShadowDepth="0" Opacity="0.35"/></Border.Effect>
+          <Border x:Name="Stage" Background="#0C0818" CornerRadius="9" Height="300" SizeChanged="OnStageSize">
           <Grid>
             <Image x:Name="Preview" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
             <TextBlock x:Name="PreviewEmpty" Style="{StaticResource YBody}" Foreground="{StaticResource YDim}" HorizontalAlignment="Center"
@@ -75,6 +80,7 @@
               </StackPanel>
             </Border>
           </Grid>
+        </Border>
         </Border>
 
         <TextBlock Grid.Row="1" Text="Son konuşmalar" Style="{StaticResource YSectionTitle}" Margin="0,22,0,10"/>
@@ -164,7 +170,7 @@
                   <DataTemplate>
                     <Border BorderBrush="{StaticResource YLine}" BorderThickness="0,0,0,1" Padding="16,10">
                       <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource YIconButton}" Width="30" Height="30" Background="#0DFFFFFF"
+                        <Button DockPanel.Dock="Right" Style="{StaticResource YIconButton}" Width="30" Height="30" Background="#1F2EE6D6" Foreground="{StaticResource YAqua}"
                                 Tag="{Binding Voice}" Click="OnPreviewVoice" ToolTip="Dinle">
                           <c:LineIcon Data="{StaticResource IconPlay}" Size="11" Filled="True"/>
                         </Button>

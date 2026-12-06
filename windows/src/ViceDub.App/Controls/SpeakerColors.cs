@@ -10,10 +10,10 @@ namespace ViceDub.App.Controls;
 /// </summary>
 public static class SpeakerColors
 {
-    public static readonly Color Jason = Color.FromRgb(0x84, 0xC5, 0xFF);
-    public static readonly Color Lucia = Color.FromRgb(0xFF, 0x8F, 0xB0);
-    public static readonly Color Cal = Color.FromRgb(0xF2, 0xB6, 0x5C);
-    public static readonly Color Unknown = Color.FromRgb(0xC9, 0xC9, 0xCE);
+    public static readonly Color Jason = Color.FromRgb(0x6F, 0xD8, 0xFF);
+    public static readonly Color Lucia = Color.FromRgb(0xFF, 0x7F, 0xB3);
+    public static readonly Color Cal = Color.FromRgb(0xFF, 0xC5, 0x6B);
+    public static readonly Color Unknown = Color.FromRgb(0xB9, 0xA9, 0xD6);
 
     private static readonly Color[] Palette =
     [

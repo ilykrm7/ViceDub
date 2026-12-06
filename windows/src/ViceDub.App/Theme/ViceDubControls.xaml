@@ -23,7 +23,10 @@
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Track" Property="Background" Value="{StaticResource YPink}"/>
               <Setter TargetName="Track" Property="BorderBrush" Value="Transparent"/>
-              <Setter TargetName="Knob" Property="Fill" Value="White"/>
+              <Setter TargetName="Track" Property="Effect">
+                <Setter.Value><DropShadowEffect Color="#FF3D8B" BlurRadius="10" ShadowDepth="0" Opacity="0.5"/></Setter.Value>
+              </Setter>
+              <Setter TargetName="Knob" Property="Fill" Value="{StaticResource YOnPink}"/>
               <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
               <Setter TargetName="Knob" Property="Margin" Value="0,0,2,0"/>
             </Trigger>
@@ -60,7 +63,7 @@
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource YText}"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter Property="Foreground" Value="{StaticResource YText}"/>
-              <Setter TargetName="Root" Property="Background" Value="#3A3A40"/>
+              <Setter TargetName="Root" Property="Background" Value="#3A2D6E"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
@@ -112,7 +115,7 @@
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Root" Property="BorderBrush" Value="#CCFF5C8F"/>
               <Setter TargetName="Root" Property="Background">
-                <Setter.Value><SolidColorBrush Color="#333338"/></Setter.Value>
+                <Setter.Value><SolidColorBrush Color="#2C2257"/></Setter.Value>
               </Setter>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.45"/></Trigger>
@@ -222,8 +225,8 @@
     <Setter Property="Foreground" Value="{StaticResource YText}"/>
   </Style>
   <Style x:Key="YPageTitle" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource YDisplay}"/>
-    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontFamily" Value="{StaticResource YTitleFont}"/>
+    <Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="FontSize" Value="28"/>
     <Setter Property="Foreground" Value="{StaticResource YText}"/>
   </Style>

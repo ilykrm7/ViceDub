@@ -29,6 +29,7 @@ they are provided under the same non-commercial terms as the model.
 |---|---|---|
 | uv (sets up the dubbing engine's Python environment) | MIT or Apache-2.0 | https://github.com/astral-sh/uv |
 | Yellowtail font (used to draw the ViceDub logo image) | Apache-2.0 | https://fonts.google.com/specimen/Yellowtail |
+| Audiowide font, © 2012 Brian J. Bonislawsky DBA Astigmatic (page titles; `Assets/Fonts`) | SIL OFL 1.1 | https://fonts.google.com/specimen/Audiowide |
 
 ## Trademarks
 

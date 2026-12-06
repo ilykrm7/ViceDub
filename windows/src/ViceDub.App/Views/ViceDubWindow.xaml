@@ -1,4 +1,4 @@
-﻿<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- ViceDub penceresi ("Sade"): solda neon logo ve yazılı menü, sağda yuvarlatılmış içerik alanı; başlık çubuğu yok, pencere
      düğmeleri sağ üstte (Windows 11 uygulamaları gibi). -->
 <Window x:Class="ViceDub.App.Views.ViceDubWindow"
@@ -12,11 +12,26 @@
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
   </WindowChrome.WindowChrome>
-  <Grid x:Name="Frame" Background="{StaticResource YBg0}" TextElement.Foreground="{StaticResource YText}" TextElement.FontFamily="{StaticResource YUi}">
+  <Grid x:Name="Frame" TextElement.Foreground="{StaticResource YText}" TextElement.FontFamily="{StaticResource YUi}">
+    <!-- Gece gökyüzü: yukarıdan aşağı koyulaşan lacivert-mor, sağ üstte mor bir ışık. -->
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#160E2C" Offset="0"/>
+        <GradientStop Color="#0E0A1E" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="232"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
+    <Border Grid.ColumnSpan="2" IsHitTestVisible="False">
+      <Border.Background>
+        <RadialGradientBrush Center="0.88,-0.08" GradientOrigin="0.88,-0.08" RadiusX="0.55" RadiusY="0.7">
+          <GradientStop Color="#663A145A" Offset="0"/>
+          <GradientStop Color="#003A145A" Offset="1"/>
+        </RadialGradientBrush>
+      </Border.Background>
+    </Border>
 
     <!-- Sol menü -->
     <DockPanel Grid.Column="0" Margin="8,0,8,8">
@@ -61,7 +76,7 @@
       </StackPanel>
       <!-- Pencere başlığı yalnız görev çubuğu ve erişilebilirlik için; ekranda yazmaz. -->
       <TextBlock x:Name="TitleText" Grid.Row="0" Visibility="Collapsed"/>
-      <Border Grid.Row="1" Background="{StaticResource YBg1}" BorderBrush="{StaticResource YLine}" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
+      <Border Grid.Row="1" Background="#C719122F" BorderBrush="{StaticResource YPaneEdge}" BorderThickness="1,1,0,0" CornerRadius="14,0,0,0">
         <DockPanel>
           <Border x:Name="UpdateBar" DockPanel.Dock="Top" Visibility="Collapsed" Background="#332A2418" Padding="16,10" Margin="12,12,12,0" CornerRadius="8">
             <DockPanel>

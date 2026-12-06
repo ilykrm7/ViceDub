@@ -117,12 +117,14 @@ public partial class LivePage : UserControl
             : running ? controller.DialogueHint : null;
         HintText.Text = hint ?? "";
         HintText.Visibility = string.IsNullOrEmpty(hint) ? Visibility.Collapsed : Visibility.Visible;
-        Led.Fill = new SolidColorBrush(controller.Ps5Tone switch
+        var led = controller.Ps5Tone switch
         {
-            StatusTone.Good => Color.FromRgb(0x5F, 0xCB, 0x7A),
-            StatusTone.Warning => Color.FromRgb(0xF2, 0xA6, 0x5C),
-            _ => Color.FromRgb(0x8D, 0x8D, 0x94),
-        });
+            StatusTone.Good => Color.FromRgb(0x2E, 0xE6, 0xD6),
+            StatusTone.Warning => Color.FromRgb(0xFF, 0xB8, 0x6B),
+            _ => Color.FromRgb(0x7E, 0x6F, 0x9C),
+        };
+        Led.Fill = new SolidColorBrush(led);
+        LedGlow.Color = led;
 
         ToggleText.Text = running ? "Durdur" : controller.IsStarting ? "Başlıyor…" : "Başlat";
         ToggleIcon.Data = (Geometry)FindResource(running ? "IconStop" : "IconPlay");
